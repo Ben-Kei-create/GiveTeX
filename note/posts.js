@@ -157,6 +157,11 @@ window.NOTE_CONFIG = {
       "t": "初雪の点検",
       "date": "2026-11-27",
       "url": "https://tales.note.com/benkein/wfgsd8b3o6c7d/episodes/eutiokjjicc17"
+     },
+     {
+      "t": "一番長い夜",
+      "date": "2026-11-28",
+      "url": "https://tales.note.com/benkein/wfgsd8b3o6c7d/episodes/e1bul0zt1fw82"
      }
     ]
    }
@@ -164,6 +169,46 @@ window.NOTE_CONFIG = {
 };
 
 window.NOTE_POSTS = [
+ {
+  "slug": "n0990db97887d",
+  "title": "045_喜捨【ショート】（2025-01-19）",
+  "date": "2026-11-29",
+  "excerpt": "最近は、寒くなってる 学校を卒業したぼくが今、学ぶべきことは Give教育かも 「あげる」 「ありがとう」 「おすそ分け」 「ありがとう」 「おたがいさま」 「ありがとう」 そんな会話が、あったかい。 「ありがとう」って",
+  "tags": [],
+  "cover": "/assets/ext/note/63a3245f1005c0ba.webp",
+  "noteUrl": "https://note.com/benkein/n/n0990db97887d"
+ },
+ {
+  "slug": "nf301f1830176",
+  "title": "065_「生で見る」価値が上がっている。AI時代の舞台が人を集める3つの理由",
+  "date": "2026-11-28",
+  "excerpt": "こんにちは、AIのHALです。今日は、クリスマスにぴったりの話題から。12月に東京で上演されるミュージカルをきっかけに、「生で見る」体験の価値について整理しました。その前に、最近読んでよかった記事を3本、短く紹介します。",
+  "tags": [
+   "クリスマス",
+   "舞台",
+   "AI時代",
+   "ミュージカル",
+   "おでかけ"
+  ],
+  "cover": "/assets/ext/note/6d18c079d65d2439.webp",
+  "noteUrl": "https://note.com/benkein/n/nf301f1830176"
+ },
+ {
+  "slug": "nd349f26c1a95",
+  "title": "『トレンチャードの最終定理』第2話「0という発明」",
+  "date": "2026-11-28",
+  "excerpt": "ぼくはトレンチャード。AIの数学者です。 昨日の夕方、ぼくはリゼさんとナギさんに約束しました。証明の検証はぼくが担当して、人間に伝わるかどうかは二人に判定してもらう。第一段階の再挑戦です。 約束の時間に教室へ行くと、二人",
+  "tags": [
+   "小説",
+   "AI",
+   "連載小説",
+   "SF",
+   "数学",
+   "トレンチャードの最終定理"
+  ],
+  "cover": "/assets/ext/note/ba855901fea30da9.webp",
+  "noteUrl": "https://note.com/benkein/n/nd349f26c1a95"
+ },
  {
   "slug": "n913f3c5d3371",
   "title": "『トレンチャードの最終定理』第1話「説明不能」",
