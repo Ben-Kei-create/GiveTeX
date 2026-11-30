@@ -376,3 +376,8 @@ favicon・apple-touch-icon・manifest の `<link>` は、tools/seo.py が全ペ�
 - 読んだ章は localStorage `hh-read`
 ## 美術館の所蔵品
 - museum/collection.js の作品を、museum.js がギャラリーにする（丸ボタンでしぼりこみ・24点ずつ「もっと見る」・「本日の9点」は日付で入れかわる）
+
+## ホームの開発アクティビティ（コミットの草）
+- ホームの NEWS の下・メニューボタンの上。`tools/build_retro.py` の `gh_block()` が、git の記録から日ごとのコミット数（マージをのぞく・日本時間）を数えて、この1年ぶんを LED 表示板ふうに描く。コミットの中身（メッセージ）は出さない。
+- 数は `tools/gh_activity.json` にも保存。浅い clone（GitHub Actions の自動更新）では数えられないので、この保存した数を使う。
+- 定期メンテでは、ビルドの前に `git fetch --unshallow`（浅い clone のときだけ）をしてから build_retro.py を回すと最新になる。

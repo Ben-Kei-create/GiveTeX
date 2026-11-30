@@ -566,3 +566,23 @@ html, body { overflow-x: clip; } /* 窓を画面の端まで動かしても、�
 .article .cta-sub{font-size:11px !important;margin-top:6px !important}
 .article .cta-pr{position:absolute;left:8px;top:8px;font:700 10px/1 system-ui,sans-serif;letter-spacing:.08em;padding:3px 5px;background:#808080;color:#fff}
 .article .pr-note{font-size:11.5px;color:#666;margin:-4px 0 14px}
+
+/* ホームの開発アクティビティ（コミットの草。LED 表示板ふう） */
+.r-gh { max-width: 980px; margin: -2px auto 10px; background: #000; border: 2px inset #808080; padding: 6px 10px 5px; font-family: "DotGothic16", monospace; color: #33ff33; text-align: left; box-sizing: border-box; }
+.r-gh-t { margin: 0 0 4px; font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.r-gh-t b { color: #ffff00; font-weight: normal; }
+.r-gh-w { display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+.r-gh-m, .r-gh-g { display: flex; gap: 3px; flex: none; }
+.r-gh-m u { flex: none; width: 13px; height: 13px; font-size: 10px; line-height: 13px; text-decoration: none; color: #66aa66; white-space: nowrap; overflow: visible; }
+.r-gh-g span { display: flex; flex-direction: column; gap: 3px; flex: none; }
+.r-gh-g i, .r-gh-l i { display: block; width: 13px; height: 13px; background: #0a2a0a; }
+.r-gh i.l1 { background: #116611; } .r-gh i.l2 { background: #1fa31f; } .r-gh i.l3 { background: #33dd33; } .r-gh i.l4 { background: #99ff66; box-shadow: 0 0 4px #66ff66; }
+.r-gh i.x { background: transparent; }
+.r-gh-l { margin: 4px 0 0; font-size: 11px; text-align: right; color: #66aa66; }
+.r-gh-l i { display: inline-block; width: 9px; height: 9px; vertical-align: -1px; }
+@media (max-width: 600px) {
+  .r-gh-w { align-items: flex-end; }
+  .r-gh-m, .r-gh-g, .r-gh-g span { gap: 1px; }
+  .r-gh-g i, .r-gh-m u { width: 8px; height: 8px; } .r-gh-m u { height: 11px; line-height: 11px; font-size: 9px; }
+  .r-gh-t { font-size: 11.5px; }
+}

@@ -36,6 +36,48 @@ NEWS = ('★☆★ ようこそ GiveTex のホームページへ！ ★☆★　
 UFO = '<div class="r-ufo" aria-hidden="true"></div>'  # ホームの左上の 3D UFO キャッチャー（assets/home3d.js が中に描く）
 MEISHI = '<button type="button" class="r-meishi" data-meishi aria-haspopup="dialog">名刺</button>'
 
+# ホームの「開発アクティビティ」（GitHub の草のような表）。git の記録から日ごとのコミット数を数える
+# 浅い clone（GitHub Actions の自動更新など）では数えられないので、前回の数を tools/gh_activity.json から使う
+def gh_activity():
+    import subprocess, os
+    R = pathlib.Path(__file__).resolve().parent.parent; J = R / 'tools/gh_activity.json'
+    try:
+        sh = subprocess.run(['git', '-C', str(R), 'rev-parse', '--is-shallow-repository'], capture_output=True, text=True).stdout.strip()
+        if sh == 'false':
+            out = subprocess.run(['git', '-C', str(R), 'log', '--no-merges', '--format=%ad', '--date=format-local:%Y-%m-%d', 'HEAD'],
+                                 capture_output=True, text=True, env={**os.environ, 'TZ': 'Asia/Tokyo'}).stdout.split()
+            days = {}
+            for d in out: days[d] = days.get(d, 0) + 1
+            if days: J.write_text(json.dumps(dict(sorted(days.items())), ensure_ascii=False))
+    except Exception: pass
+    try: return json.loads(J.read_text())
+    except Exception: return {}
+
+def gh_block():
+    days = gh_activity()
+    if not days: return ''
+    today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).date()
+    start = today - datetime.timedelta(days=(today.weekday() + 1) % 7 + 52 * 7)  # 53週前の日曜日から
+    lv = lambda n: 0 if n == 0 else 1 if n <= 2 else 2 if n <= 5 else 3 if n <= 9 else 4
+    cols, total, d, last = [], 0, start, ''
+    mon, pm = [], 0
+    while d <= today:
+        mon.append(f'<u>{d.month}月</u>' if d.month != pm and d.day <= 7 else '<u></u>'); pm = d.month if d.day <= 7 else pm
+        cells = []
+        for _ in range(7):
+            if d > today: cells.append('<i class="x"></i>')
+            else:
+                k = d.isoformat(); n = days.get(k, 0); total += n
+                if n: last = k
+                cells.append(f'<i class="l{lv(n)}" title="{d.month}/{d.day}：{n} コミット"></i>')
+            d += datetime.timedelta(days=1)
+        cols.append('<span>' + ''.join(cells) + '</span>')
+    lm = f'{int(last[5:7])}/{int(last[8:])}' if last else '-'
+    return (f'<div class="r-gh" role="img" aria-label="開発アクティビティ：この1年で {total} コミット">'
+            f'<p class="r-gh-t"><span>▼ 開発アクティビティ（GitHub のコミット）</span> <span>この1年：<b>{total}</b> コミット　さいごの更新：<b>{lm}</b></span></p>'
+            f'<div class="r-gh-w"><div class="r-gh-m" aria-hidden="true">{"".join(mon)}</div><div class="r-gh-g">{"".join(cols)}</div></div>'
+            '<p class="r-gh-l">少 <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> 多</p></div>')
+
 def header(cur):
     AC = ' aria-current="page"'
     nav = ''.join(f'<a href="{h}"{AC if h == cur else ""}>{t}</a>' for h, t in NAV)
@@ -44,7 +86,7 @@ def header(cur):
 {UFO if cur == '/' else ''}<a class="r-logo-link" href="/"><span class="r-logo">GiveTex</span></a>
 <div class="r-sub">～ <b class="give">GIVE教育！</b> <b>教育</b> × <b>IT</b> の ホームページ ～</div>
 <marquee class="r-news" scrollamount="5" scrolldelay="60">{NEWS}</marquee>
-<div class="r-nav" role="navigation" aria-label="メニュー">{nav}{MEISHI if cur in ('/', '/about.html', '/contact/') else ''}</div>
+{gh_block() if cur == '/' else ''}<div class="r-nav" role="navigation" aria-label="メニュー">{nav}{MEISHI if cur in ('/', '/about.html', '/contact/') else ''}</div>
 </div>'''
 
 FOOTER = '''<div class="r-foot" role="contentinfo">
