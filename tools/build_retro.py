@@ -140,7 +140,7 @@ DEV = [
  ('zayping', 'Zayping', '雑学の一文をタイプするMac向けゲーム。'),
  ('terra', 'TERRA', '世界の7人の選択をたどるMac向け物語。'),
  ('yomuemo', 'よむエモ', '名作文学を、感情で読む。'),
- ('doparika', 'ドパリカ！', '中学理科の2択クイズ。'),
+ ('doparika', 'ドパリカ！', '理科の2択クイズで地球・宇宙・深海を探索。App Storeへ申請済み。'),
 ]
 ARTICLES = [
  ('/articles/ai-team-app-development.html', 'AIと分業してiPhoneアプリをつくる方法｜企画は人、実装はAI【実例つき】'),
@@ -165,6 +165,8 @@ if not DIARY:  # すでに90年代版になっている場合は保存データ�
 else:
     (pathlib.Path(__file__).parent / 'diary.json').write_text(json.dumps(DIARY, ensure_ascii=False))
 NEW_ENTRIES = [
+ dict(date='2026-11-29', tag='アプリ', title='ドパリカ！のApp Store申請が完了',
+      body='<p>理科の学習アプリ「<a href="/apps/doparika/">ドパリカ！</a>」のApp Store申請が完了しました。承認・配信開始はまだ確認していません。</p><p>更新版1.1では地球・宇宙・深海をめぐりながら、理科の2択問題に取り組めます。図表を読む問題と、回答を見返すコレクション、分野別の正誤グラフも用意しています。紹介ページとサポートを更新し、地球と本を組み合わせた新しいアイコンを掲載しました。</p>'),
  dict(date='2026-11-28', tag='サイト', title='定期メンテ：HIP HOP ブースを作りなおし、美術館の所蔵品をギャラリーに',
       body='<p>3日に1回の定期メンテ。全ブースをスマホと PC で見回って、エラー・画像切れ・はみ出しがないことを確かめました。今回のクオリティアップは2つ。</p><ul class="r-list"><li><a href="/hiphop/">HIP HOP ブース</a>を作りなおしました。夜の街のポスターみたいな見た目に、指でこするとスクラッチの音が出るターンテーブル。年表は「世界／日本」でしぼりこめて、教科書は8トラックのトラックリストに（読んだ章に ✓）。新しく「ビートラボ」を作り、ブーンバップとトラップを、ブラウザで合成したドラムとベースで聴きくらべられるようにしました。キック・スネア・ハイハット・ベースを消したり足したりできます</li><li><a href="/museum/">美術館</a>の所蔵品を、すっきりした白いカードのギャラリーに。「本日の9点」「すべて」「本の表紙」「LINE スタンプ」「ゲーム」の丸ボタンでしぼりこめて、「もっと見る」で120点ぜんぶ見られます。来館の記録の金の額縁は、そのまま</li></ul>'),
  dict(date='2026-11-28', tag='サイト', title='新ブース「Gakko」：先生と生徒の道具箱',
@@ -465,6 +467,7 @@ N_WATCH = len(_jsarr('movie/watchlist.js', 'WATCHLIST'))
 
 def build_index():
     whats = [
+        ('2026-11-29', '<a href="/apps/doparika/">ドパリカ！</a>のApp Store申請が完了。地球・宇宙・深海の紹介と新アイコンを掲載', True),
         ('2026-11-28', 'サイトのアイコンを一新！ 金色の「G」と、ひらめきの星', True),
         ('2026-11-27', 'ブースのボタンに「作画」の演出！ 押すとドン！ポン！カチッ（ホーム以外）', True),
         ('2026-11-26', '定期メンテ（3日に1回）スタート！ <a href="/diary/">開発日記</a>を種類でしぼりこめるように／地下のブースにもメニュー', True),
@@ -515,7 +518,7 @@ document.write(rGreeting());
 <table class="r-tbl r-stats" summary="数字で見るGiveTex"><tr><th>App Store 公開中</th><th>開発中のアプリ</th><th>ドパ読！</th><th>note</th></tr><tr><td class="r-center"><b>{len(RELEASED)}</b> 本</td><td class="r-center"><b>{len(DEV)}</b> 本</td><td class="r-center"><b>{TOTAL}</b> 冊</td><td class="r-center"><b>{N_NOTE}</b> 本</td></tr><tr><th>TALES 連載</th><th>LINE スタンプ</th><th>unityroom</th><th>開発日記</th></tr><tr><td class="r-center"><b>{N_TALES}</b> 話</td><td class="r-center"><b>{len(STAMP_SETS)}</b> セット</td><td class="r-center"><b>{N_GAMES}</b> 本</td><td class="r-center"><b>{len(DIARY)}</b> 件</td></tr><tr><th>素カフェ（無料）</th><th>教材プリント</th><th>ボードゲーム</th><th>映画の候補</th></tr><tr><td class="r-center"><a href="/socafe/"><b>{N_SOZAI}</b> 品</a></td><td class="r-center"><a href="/socafe/"><b>{N_STUDY}</b> 点</a></td><td class="r-center"><a href="/game/board/"><b>9</b> 種</a></td><td class="r-center"><a href="/movie/#watched"><b>{N_WATCH}</b> 本</a></td></tr></table>
 <p class="r-small r-center">最終更新日：{UPDATED}</p>'''
     apps_icons = ''.join(icon(h or s, img, n, '★公開中', ext=not h) for h, img, n, d, s in RELEASED)
-    apps_icons += ''.join(icon(f'/apps/{k}/', f'/apps/{k}/images/icon.jpg', n, '準備中', dev=True) for k, n, d in DEV)
+    apps_icons += ''.join(icon(f'/apps/{k}/', f'/apps/{k}/images/icon.png' if k == 'doparika' else f'/apps/{k}/images/icon.jpg', n, '申請済み' if k == 'doparika' else '準備中', dev=True) for k, n, d in DEV)
     shelf = ''.join(book(*b) for k in BOOKS['cats'] for b in BOOKS['books'][k][:2])
     diary_top = ''.join(diary_entry(d) for d in DIARY[:3])
     arts = ''.join(f'<li><a href="{h}">{E(t)}</a></li>' for h, t in ARTICLES)
