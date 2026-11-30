@@ -391,4 +391,4 @@ favicon・apple-touch-icon・manifest の `<link>` は、tools/seo.py が全ペ�
 5. TripoSR（github.com/VAST-AI-Research/…）：写真1枚 → 3D オブジェクト
 6. ShaderAgent（github.com/VAST-AI-Research/…）：Blender で編集できるプロシージャルマテリアルを生成
 7. Nerfstudio（github.com/nerfstudio-project/…）：撮った写真 → ニューラル 3D シーン
-※ サイトに載せる 3D は軽く（glb は圧縮・ポリゴン少なめ）。今のホームの 3D は assets/home3d.js（Three.js なし・自作）。
+※ サイトに載せる 3D は軽く（glb は圧縮・ポリゴン少なめ）。今のホームの 3D は assets/home3d.js（Three.js r128 を cdnjs から読みこみ）。
