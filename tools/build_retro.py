@@ -73,10 +73,10 @@ def gh_block():
             d += datetime.timedelta(days=1)
         cols.append('<span>' + ''.join(cells) + '</span>')
     lm = f'{int(last[5:7])}/{int(last[8:])}' if last else '-'
-    return (f'<div class="r-gh" role="img" aria-label="開発アクティビティ：この1年で {total} コミット">'
-            f'<p class="r-gh-t"><span>▼ 開発アクティビティ（GitHub のコミット）</span> <span>この1年：<b>{total}</b> コミット　さいごの更新：<b>{lm}</b></span></p>'
-            f'<div class="r-gh-w"><div class="r-gh-m" aria-hidden="true">{"".join(mon)}</div><div class="r-gh-g">{"".join(cols)}</div></div>'
-            '<p class="r-gh-l">少 <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> 多</p></div>')
+    return (f'<div class="r-gh" role="img" aria-label="開発アクティビティ：この1年で {total} コミット、さいごの更新 {lm}">'
+            f'<p class="r-gh-t">▼ 開発<br class="r-gh-br">アクティビティ<span><b>{total}</b> コミット / 1年</span><span>さいごの更新 <b>{lm}</b></span>'
+            '<span class="r-gh-l">少<i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>多</span></p>'
+            f'<div class="r-gh-w"><div class="r-gh-m" aria-hidden="true">{"".join(mon)}</div><div class="r-gh-g">{"".join(cols)}</div></div></div>')
 
 def header(cur):
     AC = ' aria-current="page"'

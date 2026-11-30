@@ -381,3 +381,14 @@ favicon・apple-touch-icon・manifest の `<link>` は、tools/seo.py が全ペ�
 - ホームの NEWS の下・メニューボタンの上。`tools/build_retro.py` の `gh_block()` が、git の記録から日ごとのコミット数（マージをのぞく・日本時間）を数えて、この1年ぶんを LED 表示板ふうに描く。コミットの中身（メッセージ）は出さない。
 - 数は `tools/gh_activity.json` にも保存。浅い clone（GitHub Actions の自動更新）では数えられないので、この保存した数を使う。
 - 定期メンテでは、ビルドの前に `git fetch --unshallow`（浅い clone のときだけ）をしてから build_retro.py を回すと最新になる。
+
+## 今後使うかもしれない道具（3D・オーナーのメモ）
+オーナーが「今後使うかも」とあげたもの。3D の素材づくり（ブースの飾り・ゲーム・UFO キャッチャーの景品など）で出番があれば検討する。導入するときはライセンス（商用利用の可否）を必ず確かめ、オーナーに相談してから。
+1. MCP for Blender（github.com/ahujasid/…）：Claude から Blender を操作（オブジェクト作成・マテリアル・シーン・レンダリング）
+2. BlendRelay MCP（github.com/shefq/…）：プロンプト・参考画像・スケッチから Blender のシーンを作る／編集
+3. TRELLIS.2（github.com/microsoft/…）：画像 → PBR マテリアルつきの 3D アセット
+4. Hunyuan3D（github.com/Tencent-Hunyuan/…）：参考画像 → テクスチャつき 3D モデル
+5. TripoSR（github.com/VAST-AI-Research/…）：写真1枚 → 3D オブジェクト
+6. ShaderAgent（github.com/VAST-AI-Research/…）：Blender で編集できるプロシージャルマテリアルを生成
+7. Nerfstudio（github.com/nerfstudio-project/…）：撮った写真 → ニューラル 3D シーン
+※ サイトに載せる 3D は軽く（glb は圧縮・ポリゴン少なめ）。今のホームの 3D は assets/home3d.js（Three.js なし・自作）。
