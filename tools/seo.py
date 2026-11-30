@@ -47,6 +47,15 @@ def og_block(t, rel, covers, book_covers={}):
     if desc: tags.append(f'<meta name="twitter:description" content="{X(desc[:200])}">')
     tags.append(f'<meta name="twitter:image" content="{SITE}{img}">')
     for label, href in FEEDS.get(rel, []): tags.append(f'<link rel="alternate" type="application/rss+xml" title="GiveTex {label}" href="{href}">')
+    if rel == 'index.html':  # Google の検索結果のサムネイル用（正方形の画像とサイトの情報）
+        sq = f'{SITE}/assets/og/home-sq.jpg'
+        tags.append(f'<meta name="thumbnail" content="{sq}">')
+        ld = {'@context': 'https://schema.org', '@graph': [
+            {'@type': 'WebSite', '@id': SITE + '/#site', 'url': SITE + '/', 'name': 'GiveTex', 'alternateName': 'ギブテックス', 'inLanguage': 'ja'},
+            {'@type': 'Organization', '@id': SITE + '/#org', 'name': 'GiveTex', 'url': SITE + '/', 'logo': SITE + '/assets/icon/icon-512.png'},
+            {'@type': 'WebPage', '@id': SITE + '/#home', 'url': SITE + '/', 'name': title, 'isPartOf': {'@id': SITE + '/#site'},
+             'primaryImageOfPage': {'@type': 'ImageObject', 'url': sq, 'width': 600, 'height': 600}, 'image': [sq, SITE + img]}]}
+        tags.append('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>')
     # ページの切りかえ・細かい動き（全ページ共通）
     tags += ['<link rel="stylesheet" href="/assets/gt-fx.css">', '<script src="/assets/gt-fx.js" defer></script>']
     if rel != 'index.html': tags.append('<script src="/assets/vfx.js" defer></script>')  # 作画エフェクト（ホームは対象外。90年代風ページでは何もしない）
