@@ -162,6 +162,11 @@ window.NOTE_CONFIG = {
       "t": "一番長い夜",
       "date": "2026-11-28",
       "url": "https://tales.note.com/benkein/wfgsd8b3o6c7d/episodes/e1bul0zt1fw82"
+     },
+     {
+      "t": "スミの冬",
+      "date": "2026-11-29",
+      "url": "https://tales.note.com/benkein/wfgsd8b3o6c7d/episodes/eut8dbruab0t5"
      }
     ]
    }
@@ -169,6 +174,15 @@ window.NOTE_CONFIG = {
 };
 
 window.NOTE_POSTS = [
+ {
+  "slug": "n51f719e96c0a",
+  "title": "046_iT 51 教員業務を片っ端AIで改善する 上巻（2025-01-06）",
+  "date": "2026-11-30",
+  "excerpt": "学校の先生のありとあらゆる業務に関して、とりあえずAIで片付けてみようという計画。上中下の3部作で作成する。 【読んで欲しい対象】 ☀︎現、教員の中でも無駄時間が多いと感じている人 ☀︎教員をこれから目指す人◀︎とくにこ",
+  "tags": [],
+  "cover": "/assets/ext/note/85f14f64d21005fc.webp",
+  "noteUrl": "https://note.com/benkein/n/n51f719e96c0a"
+ },
  {
   "slug": "n0990db97887d",
   "title": "045_喜捨【ショート】（2025-01-19）",
@@ -192,22 +206,6 @@ window.NOTE_POSTS = [
   ],
   "cover": "/assets/ext/note/6d18c079d65d2439.webp",
   "noteUrl": "https://note.com/benkein/n/nf301f1830176"
- },
- {
-  "slug": "nd349f26c1a95",
-  "title": "『トレンチャードの最終定理』第2話「0という発明」",
-  "date": "2026-11-28",
-  "excerpt": "ぼくはトレンチャード。AIの数学者です。 昨日の夕方、ぼくはリゼさんとナギさんに約束しました。証明の検証はぼくが担当して、人間に伝わるかどうかは二人に判定してもらう。第一段階の再挑戦です。 約束の時間に教室へ行くと、二人",
-  "tags": [
-   "小説",
-   "AI",
-   "連載小説",
-   "SF",
-   "数学",
-   "トレンチャードの最終定理"
-  ],
-  "cover": "/assets/ext/note/ba855901fea30da9.webp",
-  "noteUrl": "https://note.com/benkein/n/nd349f26c1a95"
  },
  {
   "slug": "n913f3c5d3371",
