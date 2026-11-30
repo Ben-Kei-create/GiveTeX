@@ -37,6 +37,8 @@ def og_block(t, rel, covers, book_covers={}):
     m = re.match(r'books/(\w+)\.html$', rel)
     if m and m.group(1) in book_covers: img = book_covers[m.group(1)]
     tags = []
+    # 正規 URL（canonical）がないページには自分自身を入れる（/x と /x/ と /x/index.html を同じページとして扱ってもらう）
+    if not canon and rel != '404.html' and not re.search(r'<meta name="robots" content="[^"]*noindex', t): tags.append(f'<link rel="canonical" href="{X(url)}">')
     if not meta(t, 'og:title'): tags.append(f'<meta property="og:title" content="{X(title)}">')
     if not meta(t, 'og:description') and desc: tags.append(f'<meta property="og:description" content="{X(desc)}">')
     if not meta(t, 'og:type'): tags.append('<meta property="og:type" content="website">')
