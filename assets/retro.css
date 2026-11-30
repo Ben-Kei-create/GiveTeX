@@ -558,3 +558,11 @@ html, body { overflow-x: clip; } /* 窓を画面の端まで動かしても、�
 .r-dtags .r-btn[aria-pressed="true"] { background: #000080; color: #fff !important; }
 .r-dtags-n { margin-left: 6px; font: 12px "DotGothic16", sans-serif; color: #000080; }
 .r-dtags-more { font: 12.5px "DotGothic16", sans-serif; padding: 3px 4px; }
+
+/* 記事の A8.net の広告（小さめ・「PR」つき） */
+.article .cta-box{position:relative;padding:12px 16px 12px !important;margin:22px auto !important;max-width:560px}
+.article .cta-box p{font-size:12.5px !important;margin:0 0 8px !important}
+.article .cta-btn{padding:7px 16px !important;font-size:13px !important}
+.article .cta-sub{font-size:11px !important;margin-top:6px !important}
+.article .cta-pr{position:absolute;left:8px;top:8px;font:700 10px/1 system-ui,sans-serif;letter-spacing:.08em;padding:3px 5px;background:#808080;color:#fff}
+.article .pr-note{font-size:11.5px;color:#666;margin:-4px 0 14px}

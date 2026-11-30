@@ -58,11 +58,15 @@ def og_block(t, rel, covers, book_covers={}):
             {'@type': 'WebPage', '@id': SITE + '/#home', 'url': SITE + '/', 'name': title, 'isPartOf': {'@id': SITE + '/#site'},
              'primaryImageOfPage': {'@type': 'ImageObject', 'url': sq, 'width': 600, 'height': 600}, 'image': [sq, SITE + img]}]}
         tags.append('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>')
+    if rel in A8_PAGES: tags.append('<script src="/assets/a8.js" defer></script>')  # A8.net の小さな PR カード（assets/a8.js）
     # ページの切りかえ・細かい動き（全ページ共通）
     tags += ['<link rel="stylesheet" href="/assets/gt-fx.css">', '<script src="/assets/gt-fx.js" defer></script>']
     if rel != 'index.html': tags.append('<script src="/assets/vfx.js" defer></script>')  # 作画エフェクト（ホームは対象外。90年代風ページでは何もしない）
     if rel != 'index.html': tags += ['<link rel="stylesheet" href="/assets/gt-ui.css">', '<script src="/assets/gt-ui.js" defer></script>']  # UI キット（すべるタブ・保存ボタン・本棚など。90年代風ページでは何もしない）
     return '<!-- seo -->\n' + '\n'.join(ICONS + tags) + '\n<!-- /seo -->'
+
+# A8.net の PR カードを出すページ（どこに・どの広告かは assets/a8.js の PLACES）
+A8_PAGES = {'diary/index.html', 'gakko/index.html', 'apps/index.html', 'books/index.html'}
 
 # サイトのアイコン（全ページ共通。ここでまとめて入れる）
 # アイコンを作りなおしたら ICON_V を上げる → ブラウザが古いアイコンを覚えていても、新しい URL なので読みなおす
