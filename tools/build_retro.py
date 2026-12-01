@@ -36,21 +36,10 @@ NEWS = ('★☆★ ようこそ GiveTex のホームページへ！ ★☆★　
 UFO = '<div class="r-ufo" aria-hidden="true"></div>'  # ホームの左上の 3D UFO キャッチャー（assets/home3d.js が中に描く）
 MEISHI = '<button type="button" class="r-meishi" data-meishi aria-haspopup="dialog">名刺</button>'
 
-# ホームの「開発アクティビティ」（GitHub の草のような表）。git の記録から日ごとのコミット数を数える
-# 浅い clone（GitHub Actions の自動更新など）では数えられないので、前回の数を tools/gh_activity.json から使う
+# ホームの「開発アクティビティ」（GitHub の草のような表）
+# 数は tools/gh_activity.py が、オーナーの全リポジトリ（tools/gh_repos.txt）から数えて tools/gh_activity.json に保存する。ここでは読むだけ
 def gh_activity():
-    import subprocess, os
-    R = pathlib.Path(__file__).resolve().parent.parent; J = R / 'tools/gh_activity.json'
-    try:
-        sh = subprocess.run(['git', '-C', str(R), 'rev-parse', '--is-shallow-repository'], capture_output=True, text=True).stdout.strip()
-        if sh == 'false':
-            out = subprocess.run(['git', '-C', str(R), 'log', '--no-merges', '--format=%ad', '--date=format-local:%Y-%m-%d', 'HEAD'],
-                                 capture_output=True, text=True, env={**os.environ, 'TZ': 'Asia/Tokyo'}).stdout.split()
-            days = {}
-            for d in out: days[d] = days.get(d, 0) + 1
-            if days: J.write_text(json.dumps(dict(sorted(days.items())), ensure_ascii=False))
-    except Exception: pass
-    try: return json.loads(J.read_text())
+    try: return json.loads((pathlib.Path(__file__).resolve().parent / 'gh_activity.json').read_text())
     except Exception: return {}
 
 def gh_block():
@@ -58,7 +47,7 @@ def gh_block():
     if not days: return ''
     today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).date()
     start = today - datetime.timedelta(days=(today.weekday() + 1) % 7 + 52 * 7)  # 53週前の日曜日から
-    lv = lambda n: 0 if n == 0 else 1 if n <= 2 else 2 if n <= 5 else 3 if n <= 9 else 4
+    lv = lambda n: 0 if n == 0 else 1 if n <= 3 else 2 if n <= 9 else 3 if n <= 19 else 4  # 全リポジトリぶんなので、段階は 1-3・4-9・10-19・20以上
     cols, total, d, last = [], 0, start, ''
     mon, pm = [], 0
     while d <= today:
@@ -73,8 +62,8 @@ def gh_block():
             d += datetime.timedelta(days=1)
         cols.append('<span>' + ''.join(cells) + '</span>')
     lm = f'{int(last[5:7])}/{int(last[8:])}' if last else '-'
-    return (f'<div class="r-gh" role="img" aria-label="開発アクティビティ：この1年で {total} コミット、さいごの更新 {lm}">'
-            f'<p class="r-gh-t">▼ 開発<br class="r-gh-br">アクティビティ<span><b>{total}</b> コミット / 1年</span><span>さいごの更新 <b>{lm}</b></span>'
+    return (f'<div class="r-gh" role="img" aria-label="開発アクティビティ（GitHub の全リポジトリ）：この1年で {total} コミット、さいごの更新 {lm}">'
+            f'<p class="r-gh-t">▼ 開発<br class="r-gh-br">アクティビティ<span><b>{total:,}</b> コミット / 1年</span><span>さいごの更新 <b>{lm}</b></span>'
             '<span class="r-gh-l">少<i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>多</span></p>'
             f'<div class="r-gh-w"><div class="r-gh-m" aria-hidden="true">{"".join(mon)}</div><div class="r-gh-g">{"".join(cols)}</div></div></div>')
 
