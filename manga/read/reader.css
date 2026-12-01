@@ -1,0 +1,67 @@
+/* マンガブースのリーダー（電子書籍のようにめくる） */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #161616; color: #eee; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; overflow: hidden; overscroll-behavior: none; }
+.rd { position: fixed; inset: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.rd-stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: default; }
+
+/* ページ（1枚 or 見開き） */
+.rd-view { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 8px; will-change: transform, opacity; }
+.rd-view.rtl { flex-direction: row-reverse; }
+.rd-page { position: relative; height: 100%; display: flex; align-items: center; min-width: 0; }
+.rd-page img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; background: #fff; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
+.rd-view.two .rd-page { flex: 0 1 50%; }
+/* 見開き：左のページは右へ、右のページは左へ寄せて、まん中でくっつける（.pl = 見た目の左、.pr = 見た目の右） */
+.rd-view.two .rd-page.pl { justify-content: flex-end; }
+.rd-view.two .rd-page.pr { justify-content: flex-start; }
+.rd-page .gut { position: absolute; top: 0; bottom: 0; width: 26px; pointer-events: none; }
+.rd-page.pl .gut { right: 0; background: linear-gradient(270deg, rgba(0, 0, 0, .3), transparent); }
+.rd-page.pr .gut { left: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .3), transparent); }
+.rd-view.two .rd-page img { box-shadow: 0 10px 40px rgba(0, 0, 0, .5); }
+
+/* めくる動き */
+.rd-view.in-l { animation: rd-in-l .32s cubic-bezier(.2, .8, .3, 1); }
+.rd-view.in-r { animation: rd-in-r .32s cubic-bezier(.2, .8, .3, 1); }
+.rd-view.out-l { animation: rd-out-l .32s cubic-bezier(.4, 0, .6, 1) forwards; }
+.rd-view.out-r { animation: rd-out-r .32s cubic-bezier(.4, 0, .6, 1) forwards; }
+@keyframes rd-in-l { from { transform: translateX(-40%) rotateY(18deg); opacity: 0; } }
+@keyframes rd-in-r { from { transform: translateX(40%) rotateY(-18deg); opacity: 0; } }
+@keyframes rd-out-l { to { transform: translateX(-30%); opacity: 0; } }
+@keyframes rd-out-r { to { transform: translateX(30%); opacity: 0; } }
+.rd-stage { perspective: 1400px; }
+
+/* ズーム */
+.rd.zoom .rd-stage { cursor: grab; }
+.rd.zoom .rd-view { transition: none; }
+
+/* 上と下のバー（真ん中をタップで出たり消えたり） */
+.rd-top, .rd-bot { position: absolute; left: 0; right: 0; z-index: 3; transition: transform .25s, opacity .25s; background: rgba(20, 20, 20, .92); backdrop-filter: blur(8px); }
+.rd-top { top: 0; display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; }
+.rd-bot { bottom: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+body:not(.ui) .rd-top { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+body:not(.ui) .rd-bot { transform: translateY(100%); opacity: 0; pointer-events: none; }
+.rd-title { flex: 1; min-width: 0; margin: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-no { flex: none; font: 600 13px/1 ui-monospace, Menlo, monospace; color: #bbb; }
+.rd-btn { appearance: none; border: 1px solid #444; background: #262626; color: #eee; font: 600 13px/1 inherit; font-family: inherit; padding: 9px 12px; border-radius: 10px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.rd-btn:hover { background: #333; }
+.rd-btn[aria-pressed=true] { background: #ffd23f; color: #111; border-color: #ffd23f; }
+.rd-btn:disabled { opacity: .35; cursor: default; }
+.rd-tools { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+#rd-prev, #rd-next { font-size: 20px; padding: 5px 16px 7px; }
+.rd-slide input { width: 100%; accent-color: #ffd23f; }
+.rd-slide.rtl input { direction: rtl; }
+
+.rd-hint { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); margin: 0; z-index: 4; pointer-events: none; padding: 8px 14px; border-radius: 999px; background: rgba(0, 0, 0, .75); color: #fff; font-size: 13px; opacity: 0; transition: opacity .3s; white-space: nowrap; }
+.rd-hint.on { opacity: 1; }
+
+/* おしまいのページ */
+.rd-end { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; }
+.rd-end .box { max-width: 420px; width: 100%; text-align: center; background: #fffdf6; color: #111; padding: 26px 20px 22px; border: 3px solid #111; box-shadow: 8px 8px 0 #ffd23f; }
+.rd-end .box p.big { margin: 0; font: 900 34px/1.2 "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif; }
+.rd-end .box p { margin: 8px 0 0; font-size: 13.5px; color: #555; }
+.rd-end .acts { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+.rd-end .acts a, .rd-end .acts button { appearance: none; display: block; padding: 12px; border: 2px solid #111; background: #fff; color: #111; font: 700 14px/1 inherit; font-family: inherit; text-decoration: none; cursor: pointer; border-radius: 999px; }
+.rd-end .acts .main { background: #e2483d; color: #fff; }
+.rd-miss { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #ddd; }
+.rd-miss a { color: #ffd23f; }
+
+@media (prefers-reduced-motion: reduce) { .rd-view.in-l, .rd-view.in-r, .rd-view.out-l, .rd-view.out-r { animation: none; } }

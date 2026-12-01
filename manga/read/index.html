@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script src="/assets/ga.js" defer></script>
+<meta name="theme-color" content="#161616">
+<meta name="robots" content="noindex">
+<title>マンガを読む | GiveTex</title>
+<meta name="description" content="GiveTex マンガブースのリーダー。ページをめくってマンガを読めます。">
+<link rel="stylesheet" href="/manga/read/reader.css">
+<script src="/manga/works.js" defer></script>
+<script src="/manga/read/reader.js" defer></script>
+<!-- seo -->
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="/assets/icon/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest?v=2">
+<meta property="og:title" content="マンガを読む | GiveTex">
+<meta property="og:description" content="GiveTex マンガブースのリーダー。ページをめくってマンガを読めます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.givetex.org/manga/read/">
+<meta property="og:site_name" content="GiveTex">
+<meta property="og:image" content="https://www.givetex.org/assets/og/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="マンガを読む | GiveTex">
+<meta name="twitter:description" content="GiveTex マンガブースのリーダー。ページをめくってマンガを読めます。">
+<meta name="twitter:image" content="https://www.givetex.org/assets/og/home.jpg">
+<link rel="stylesheet" href="/assets/gt-fx.css">
+<script src="/assets/gt-fx.js" defer></script>
+<!-- /seo -->
+</head>
+<body class="ui">
+<div class="rd" id="rd">
+  <div class="rd-stage" id="rd-stage" aria-live="polite"></div>
+  <header class="rd-top">
+    <a class="rd-btn" href="/manga/" aria-label="本棚へもどる">← 本棚</a>
+    <p class="rd-title" id="rd-title"></p>
+    <span class="rd-no" id="rd-no"></span>
+  </header>
+  <footer class="rd-bot">
+    <div class="rd-slide"><input type="range" id="rd-range" min="1" max="1" value="1" aria-label="ページ"></div>
+    <div class="rd-tools">
+      <button type="button" class="rd-btn" id="rd-prev" aria-label="前のページ">‹</button>
+      <button type="button" class="rd-btn" id="rd-spread" aria-pressed="false">見開き</button>
+      <button type="button" class="rd-btn" id="rd-zoom" aria-pressed="false">ズーム</button>
+      <button type="button" class="rd-btn" id="rd-fs">全画面</button>
+      <button type="button" class="rd-btn" id="rd-next" aria-label="次のページ">›</button>
+    </div>
+  </footer>
+  <p class="rd-hint" id="rd-hint" aria-hidden="true"></p>
+</div>
+<noscript><p style="color:#fff;text-align:center;padding:40px">マンガを読むには JavaScript が必要です。<a href="/manga/" style="color:#ffd23f">本棚へ</a></p></noscript>
+</body>
+</html>

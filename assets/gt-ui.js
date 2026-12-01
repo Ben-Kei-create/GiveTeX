@@ -28,6 +28,7 @@
     [/^\/note\//, '.nb-item, .nb-more-card, .nb-tale'],
     [/^\/socafe\//, '.sc-item'],
     [/^\/gakko\//, '.gk-r'],
+    [/^\/manga\/$/, '.mg-card'],
     [/^\/hiphop\//, '.hh-el, .lk'],
     [/^\/doron\//, '.rep, .ph'],
     [/^\/ramen\//, '.ticket'],

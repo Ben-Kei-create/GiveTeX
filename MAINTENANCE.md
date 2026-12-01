@@ -404,3 +404,14 @@ favicon・apple-touch-icon・manifest の `<link>` は、tools/seo.py が全ペ�
 ## 頭の中ブース（/head/）
 - 実在のサービスに似せない、オリジナルの「アイデアカード」の見た目（方眼ノート × カード）。head/head.css・head/head.js。
 - つぶやきのデータ：head/posts.js（管理人の固定ぶん）＋ /api/head（その場の投稿）。年ごとに並べ、ぜんぶ／中の人／ゲストでしぼりこめる。「ひらめきガチャ」でランダムに1まい。
+
+## マンガブース（/manga/）
+- 本棚：manga/index.html・manga.css・manga.js。リーダー：manga/read/（reader.css・reader.js。noindex）。作品のデータ：manga/works.js（新しい作品を上に）。
+- **作品を足す**：オーナーからページ画像（jpg・png・webp、ページ順に名前をつけたもの）をもらったら
+  `<PIL 入りの python> tools/manga_add.py <id> "タイトル" <画像のフォルダ> [--ltr] [--no-first-single] [--desc 紹介文] [--tags a,b]`
+  - 長い辺 1400px・WebP 品質70 に縮めて manga/works/<id>/001.webp〜 に置き、works.js のいちばん上に1件足す（同じ id は入れかえ）。マンガは文字を読むので、ほかの画像よりは少し大きめ（1ページ 100〜250KB）。
+  - `dir`：日本のマンガは "rtl"（右から左）。横読み・Web マンガは --ltr。`firstSingle`：見開きで表紙を1枚で出す（ふつうは true）。
+  - `hidden: true` で本棚に出さない（URL を知っている人だけ読める）。
+- リーダーの動き：左右タップ・スワイプ・矢印キーでめくる（rtl は左が次）。横長の画面は見開き（ボタンで切りかえ、選んだ形は `mg-spread` に保存）。まん中ダブルタップでズーム。しおりは `mg-pos-<id>`・`mg-at-<id>`・`mg-done-<id>`。
+- サンプル `sample`（tools/manga_sample.py で描いた SVG・オリジナルキャラクター「テックス」）は、本物の作品が入ったら works.js から外してよい。
+- 解析イベント：`manga_open`・`manga_end`。
