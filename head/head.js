@@ -36,17 +36,15 @@
   }
 
   function tweetEl(p) {
-    var div = document.createElement('div');
-    div.className = 'tweet' + (p.hidden ? ' gone' : '');
+    var div = document.createElement('article');
     var guest = p.who === 'guest';
+    div.className = 'note' + (guest ? ' guest' : '') + (p.hidden ? ' gone' : '');
     var ava = guest ? '？' : 'G';
     var name = guest ? esc(p.name || 'ゲスト') : 'ぎぶてくすの中の人';
-    var un = guest ? 'guest' : 'givetex';
     var when = p.dstr ? whenStatic(p.dstr) : whenMs(p.at);
-    var html = '<div class="ava' + (guest ? ' guest' : '') + '">' + ava + '</div><div class="bd">' +
-      '<div class="hd"><b>' + name + '</b> <span class="un">' + un + '</span>' + (guest ? '<span class="gbadge">ゲスト</span>' : '') + '</div>' +
+    var html = '<div class="top"><span class="ava" aria-hidden="true">' + ava + '</span><b>' + name + '</b>' + (guest ? '<span class="gbadge">ゲスト</span>' : '') + '<time>' + when + '</time></div>' +
       '<p class="tx">' + (p.hidden ? 'このつぶやきは、みんなの通報で非表示になりました。' : esc(p.text)) + '</p>' +
-      '<div class="mt">' + when + ' · 頭の中から送信</div></div>';
+      '<div class="mt"></div>';
     div.innerHTML = html;
     if (!p.hidden && p.id) {
       var mt = div.querySelector('.mt');
@@ -78,11 +76,46 @@
     return div;
   }
   function showCount() { if (cntEl) cntEl.textContent = statics.length + dynamics.filter(function (p) { return !p.hidden; }).length; }
+  var filter = 'all';
+  function yearOf(p) { return new Date(p.at + 9 * 3600e3).getUTCFullYear(); }
   function render() {
     list.innerHTML = '';
-    dynamics.concat(statics).sort(function (a, b) { return b.at - a.at; }).forEach(function (p) { list.appendChild(tweetEl(p)); });
+    var all = dynamics.concat(statics).sort(function (a, b) { return b.at - a.at; });
+    var L = all.filter(function (p) { return filter === 'all' || (filter === 'guest' ? p.who === 'guest' : p.who !== 'guest'); });
+    var grid = null, cur = null, i = 0;
+    L.forEach(function (p) {
+      var y = yearOf(p);
+      if (y !== cur) {
+        cur = y;
+        var h = document.createElement('h3'); h.className = 'yr';
+        h.innerHTML = y + ' <small>' + L.filter(function (q) { return yearOf(q) === y; }).length + ' まい</small>';
+        list.appendChild(h);
+        grid = document.createElement('div'); grid.className = 'cards'; list.appendChild(grid); i = 0;
+      }
+      var el = tweetEl(p); el.style.animationDelay = Math.min(i++, 8) * 0.05 + 's'; grid.appendChild(el);
+    });
+    if (!L.length) { var e = document.createElement('p'); e.className = 'empty'; e.textContent = filter === 'guest' ? 'ゲストのつぶやきは、まだありません。最初のひとことをどうぞ。' : 'まだありません。'; list.appendChild(e); }
     showCount();
+    var ys = {}; all.forEach(function (p) { ys[yearOf(p)] = 1; });
+    var yEl = document.getElementById('hd-years'); if (yEl) yEl.textContent = Object.keys(ys).length;
   }
+  Array.prototype.forEach.call(document.querySelectorAll('.hd-filter button'), function (b, _, arr) {
+    b.addEventListener('click', function () {
+      filter = b.getAttribute('data-f');
+      Array.prototype.forEach.call(document.querySelectorAll('.hd-filter button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      render();
+    });
+  });
+  var gacha = document.getElementById('hd-gacha');
+  if (gacha) gacha.addEventListener('click', function () {
+    var cs = list.querySelectorAll('.note:not(.gone)'); if (!cs.length) return;
+    var c = cs[Math.floor(Math.random() * cs.length)];
+    Array.prototype.forEach.call(list.querySelectorAll('.note.hit'), function (x) { x.classList.remove('hit'); });
+    c.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    void c.offsetWidth; c.classList.add('hit');
+    try { if (window.gtag) gtag('event', 'head_gacha'); } catch (e) {}
+  });
+
   function load() {
     getJSON('/api/head?off=0', { cache: 'no-store' }).then(function (j) {
       if (j.ok) { dynamics = j.items || []; render(); }
@@ -100,6 +133,8 @@
     var n = Array.from(ta.value).length, left = 140 - n;
     cnt.textContent = left;
     cnt.className = 'cnt' + (left < 0 ? ' over' : '');
+    var ring = document.getElementById('hd-ring');
+    if (ring) { ring.style.setProperty('--p', Math.min(100, n / 140 * 100)); ring.className = 'ring' + (left < 0 ? ' over' : left <= 20 ? ' warn' : ''); }
     goBtn.disabled = n === 0 || left < 0;
     goBtn.className = goBtn.disabled ? '' : 'go';
   }

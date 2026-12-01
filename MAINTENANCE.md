@@ -131,7 +131,9 @@ python3 -I tools/migrate_note.py /tmp/note-data .
 - 「当サイトはアフィリエイト広告を利用しています」の帯は、毎日かわる名言「今日のひとこと」に変えました（`assets/quote.js` の一覧に足すだけで増やせます）。
 - A8.net の広告（2026-11-30 から表示）：
   - 記事（/articles/）：本文の中の `.cta-box`（小さめ・左上に「PR」）。記事の冒頭に「この記事にはアフィリエイト広告（PR）が含まれます」。
-  - 開発日記・Gakko・アプリ一覧・ドパ読！：`assets/a8.js` の小さな PR カード（1行・高さ約56px）。広告は `ADS`、出す場所は `PLACES`。読みこむページは `tools/seo.py` の `A8_PAGES`。
+  - 開発日記・アプリ一覧：`assets/a8.js` の小さな PR カード（1行・高さ約56px）。広告は `ADS`、出す場所は `PLACES`。読みこむページは `tools/seo.py` の `A8_PAGES`。
+  - リンク切れの見分け方：`curl -sI 'https://px.a8.net/svt/ejp?a8mat=…'` のリダイレクト先が広告主のサイトなら生きている。`coreda.jp` に飛ぶのは、提携が切れた（終了した）広告。
+  - 2026-12-01 時点で切れていたもの：Skill Hacks・テックキッズスクール（記事の枠は template で非表示、PR カードからも外した）。
   - ホームには出さない。広告には必ず「PR」をつける（ステマ規制）。A8 の広告リンクはオーナーの A8 管理画面のものだけを使う（勝手に作らない）。
   - 新しい広告主と提携したら、A8 管理画面の「広告リンク」から a8mat の値をもらって `ADS` に足す。
 - ホーム右の「ゲームコーナー」：`assets/minigames.js`（ブロックおとし・うちゅうげきたい・クレーンゲーム・じゃんけんポン。すべてオリジナル）。ハイスコアはその人のブラウザに保存。
@@ -392,3 +394,11 @@ favicon・apple-touch-icon・manifest の `<link>` は、tools/seo.py が全ペ�
 6. ShaderAgent（github.com/VAST-AI-Research/…）：Blender で編集できるプロシージャルマテリアルを生成
 7. Nerfstudio（github.com/nerfstudio-project/…）：撮った写真 → ニューラル 3D シーン
 ※ サイトに載せる 3D は軽く（glb は圧縮・ポリゴン少なめ）。今のホームの 3D は assets/home3d.js（Three.js r128 を cdnjs から読みこみ）。
+
+## 特設ステージ（/stage/）
+- 幕があく劇場。stage/stage.css・stage/stage.js。スポットライトはカーソルを追う。扉は押すとひらいてから移動。
+- 入場券：来た回数（localStorage `gt-stage-visits`）と、ホームのどの入口から入ったか（`gt-found`。assets/home-space.js の入口を押したときに記録）。
+- 「本日の演目」：stage.js の `BILL`（日がわりで地上のブースを紹介）。
+## 頭の中ブース（/head/）
+- 実在のサービスに似せない、オリジナルの「アイデアカード」の見た目（方眼ノート × カード）。head/head.css・head/head.js。
+- つぶやきのデータ：head/posts.js（管理人の固定ぶん）＋ /api/head（その場の投稿）。年ごとに並べ、ぜんぶ／中の人／ゲストでしぼりこめる。「ひらめきガチャ」でランダムに1まい。

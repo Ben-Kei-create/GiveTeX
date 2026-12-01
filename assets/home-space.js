@@ -265,6 +265,7 @@
       a.addEventListener('pointerup', function () { a.classList.remove('push'); void a.offsetWidth; a.classList.add('boing'); });
       a.addEventListener('click', function (e) {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (a.classList.contains('going')) return;
+        try { var fd = JSON.parse(localStorage.getItem('gt-found') || '{}'); fd[kind] = 1; localStorage.setItem('gt-found', JSON.stringify(fd)); } catch (er) {} // 特設ステージの「見つけた入口」用
         a.classList.add('going', 'go-' + kind); sfx(kind); buzz(kind === 'pipe' ? [30, 30, 60] : [15, 30, 15]);
         if (kind === 'door') im.src = IMG.door[1];
         var href = a.href; setTimeout(function () { location.href = href; }, calm ? 120 : 720);
