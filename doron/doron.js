@@ -169,3 +169,35 @@
   window.addEventListener('hashchange', function () { select(location.hash.slice(1), false, false); });
   select(location.hash.slice(1), false, false);
 })();
+
+/* 暗がりの目：見出しのまわりの暗いところに、目がいくつか。カーソル（指）を目で追いかけ、ときどきまばたき。
+   近づきすぎると、すっと閉じて消える。動きを減らす設定の人には出さない */
+(function () {
+  'use strict';
+  var hero = document.querySelector('.hero');
+  if (!hero || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  var SPOTS = [[6, 22, 1], [90, 14, .8], [84, 70, .9], [12, 78, .7], [50, 4, .6]]; // [左%, 上%, 大きさ]
+  var layer = document.createElement('div'); layer.className = 'dr-eyes'; layer.setAttribute('aria-hidden', 'true');
+  var eyes = SPOTS.map(function (sp, i) {
+    var e = document.createElement('div'); e.className = 'dr-eye'; e.style.left = sp[0] + '%'; e.style.top = sp[1] + '%'; e.style.setProperty('--s', sp[2]);
+    e.innerHTML = '<i><b></b></i><i><b></b></i>'; layer.appendChild(e);
+    setTimeout(function () { e.classList.add('on'); }, 900 + i * 700);
+    return e;
+  });
+  hero.style.position = 'relative'; hero.appendChild(layer);
+  var px = innerWidth / 2, py = innerHeight / 2, raf = 0;
+  function look() {
+    raf = 0;
+    eyes.forEach(function (e) {
+      var r = e.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, dx = px - cx, dy = py - cy, d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 160);
+      e.style.setProperty('--x', (dx / d * 4 * m).toFixed(2) + 'px'); e.style.setProperty('--y', (dy / d * 3 * m).toFixed(2) + 'px');
+      e.classList.toggle('shy', d < 70); // 近づくと、目をとじる
+    });
+  }
+  function move(x, y) { px = x; py = y; if (!raf) raf = requestAnimationFrame(look); }
+  addEventListener('pointermove', function (ev) { move(ev.clientX, ev.clientY); }, { passive: true });
+  addEventListener('pointerdown', function (ev) { move(ev.clientX, ev.clientY); }, { passive: true });
+  addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(look); }, { passive: true });
+  (function blink() { var e = eyes[Math.floor(Math.random() * eyes.length)]; e.classList.add('blink'); setTimeout(function () { e.classList.remove('blink'); }, 170); setTimeout(blink, 1200 + Math.random() * 2600); })();
+  look();
+})();

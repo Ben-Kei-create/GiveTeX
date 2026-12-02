@@ -207,3 +207,14 @@ body{letter-spacing:.03em}
 .hyaku-end{position:fixed;inset:0;z-index:2147483600;background:#000;display:grid;place-items:center;opacity:0;transition:opacity .9s;cursor:pointer}
 .hyaku-end.in{opacity:1}
 .hyaku-end p{margin:0;padding:0 24px;font:clamp(20px,5vw,34px)/1.8 var(--disp);color:#e9dcc0;letter-spacing:.12em;text-align:center}
+
+/* 暗がりの目（doron.js） */
+.dr-eyes{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.hero>*:not(.dr-eyes){position:relative;z-index:1}
+.dr-eye{position:absolute;display:flex;gap:calc(10px * var(--s));transform:translate(-50%,-50%) scale(var(--s));opacity:0;transition:opacity 1.6s,filter .3s}
+.dr-eye.on{opacity:.9}
+.dr-eye.shy{opacity:0;transition:opacity .35s}
+.dr-eye i{position:relative;display:block;width:22px;height:11px;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,#ffe9a8,#e0a93a 60%,#7a4a10);box-shadow:0 0 10px rgba(255,200,90,.55),0 0 26px rgba(255,170,60,.25);overflow:hidden;transition:transform .12s}
+.dr-eye i b{position:absolute;left:50%;top:50%;width:5px;height:9px;margin:-4.5px 0 0 -2.5px;border-radius:50%;background:#140b06;transform:translate(var(--x,0),var(--y,0));transition:transform .18s ease-out}
+.dr-eye.blink i{transform:scaleY(.08)}
+@media(max-width:600px){.dr-eye:nth-child(5){display:none}}

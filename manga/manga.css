@@ -68,3 +68,17 @@ a { color: inherit; }
   .mg-cont .t span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .mg-hero::before, .mg-card { animation: none; } }
+
+/* 本をひらく動き（manga.js の openBook） */
+.mg-open { position: fixed; inset: 0; z-index: 80; background: rgba(17, 17, 17, 0); transition: background .4s; perspective: 1600px; }
+.mg-open.in { background: rgba(17, 17, 17, .92); }
+.mg-book { position: absolute; transition: left .38s cubic-bezier(.3, .9, .3, 1), top .38s cubic-bezier(.3, .9, .3, 1), width .38s cubic-bezier(.3, .9, .3, 1), height .38s cubic-bezier(.3, .9, .3, 1); transform-style: preserve-3d; }
+.mg-pg, .mg-cv { position: absolute; inset: 0; }
+.mg-pg { background: #fff; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); }
+.mg-pg img, .mg-cv img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mg-cv { transform-origin: left center; transition: transform .62s cubic-bezier(.55, 0, .35, 1); transform-style: preserve-3d; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); }
+.mg-open.rtl .mg-cv { transform-origin: right center; }
+.mg-cv img { backface-visibility: hidden; }
+.mg-cv-back { position: absolute; inset: 0; background: #f3efe4; transform: rotateY(180deg); backface-visibility: hidden; }
+.mg-open.flip .mg-cv { transform: rotateY(-165deg); }
+.mg-open.rtl.flip .mg-cv { transform: rotateY(165deg); }

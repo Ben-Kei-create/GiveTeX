@@ -118,3 +118,8 @@ html.gu button:not(:disabled):active, html.gu [role=tab]:active, html.gu .btn:ac
   .gu-ring, .gu-land, .gu-dl::after, .gu-toast { animation: none !important; transition: none !important; }
   .gu-shelf .kb { transition: none; }
 }
+
+/* ピント合わせ（見出しが ぼやけ → くっきり） */
+.gu-focus { filter: blur(7px); opacity: .25; transform: scale(1.04); transition: filter .9s cubic-bezier(.2, .8, .3, 1), opacity .9s, transform 1s cubic-bezier(.2, .8, .3, 1); }
+.gu-focus.gu-focus-on { filter: none; opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .gu-focus { filter: none; opacity: 1; transition: none; } }

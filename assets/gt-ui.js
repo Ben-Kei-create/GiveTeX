@@ -8,6 +8,7 @@
    - 保存ボタン    ：ダウンロードを押すと、ボタンの中をバーが走って「✓ 保存しました」に変わる
    - トースト      ：下からお知らせが出る。重なって積まれ、横にスワイプで消せる（window.GTUI.toast）
    - 本棚          ：ドパ読！の表紙のならびの下に、背表紙の本棚をもうひとつ置く
+   - ピント合わせ  ：見出し（h2）が、画面に入ったときに「ぼやけ → くっきり」と現れる
    ホーム・90年代風のページでは動かない。動きを減らす設定の人には動きを出さない。音はサイトの音の設定（gt-click）に合わせる */
 (function () {
   'use strict';
@@ -201,11 +202,20 @@
   }
 
   /* ---------- まとめて取りつける ---------- */
+  /* ピント合わせ：見出しが画面に入ると、ぼやけた状態からくっきりに（はじめから見えている見出しはそのまま） */
+  var focusIO = null;
+  function focusIn(h) {
+    if (calm || h.dataset.guf || h.closest('a, button, .gu-shelves, [hidden]')) return; h.dataset.guf = '1';
+    if (!('IntersectionObserver' in window) || h.getBoundingClientRect().top < innerHeight * .9) return;
+    focusIO = focusIO || new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var t = e.target; t.classList.add('gu-focus-on'); focusIO.unobserve(t); setTimeout(function () { t.classList.remove('gu-focus', 'gu-focus-on'); }, 1300); } }); }, { rootMargin: '0px 0px -12% 0px' });
+    h.classList.add('gu-focus'); focusIO.observe(h);
+  }
   function scan() {
     var c = pick(CARDS), m = pick(MAGNET), n = pick(COUNT);
     if (c) $$(c).forEach(function (el) { if (!el.closest('.gu-shelves')) spot(el); });
     if (m) $$(m).forEach(magnet);
     if (n) $$(n).forEach(roll);
+    $$('main h2, section > h2, .sec-hd h2').forEach(focusIn);
   }
   function start() {
     document.documentElement.classList.add('gu');

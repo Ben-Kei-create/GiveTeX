@@ -17,6 +17,31 @@
         Array.prototype.forEach.call(box.querySelectorAll('.ticket'), function (t) { t.hidden = i && t.getAttribute('data-tag') !== tg; }); }); bar.appendChild(b); });
     var mainEl = box.parentNode; mainEl.parentNode.insertBefore(bar, mainEl); // main の外に置く（箸や麺より手前に出すため）
   }
+  /* 半券：食券の下の「きりとり線」から下を、タップ（クリック）でちぎれる。もう一度押すと、新しい半券が出てくる */
+  var AC = null;
+  function rip() { // 紙をやぶく音（雑音を短く。サイトの音の設定 gt-click が ON のときだけ）
+    try { if (localStorage.getItem('gt-click') !== 'on') return; } catch (e) { return; }
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      var n = AC.sampleRate * .22, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
+      for (var k = 0; k < n; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / n, 1.6) * (Math.random() < .3 ? 1 : .4);
+      var src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); src.buffer = b; f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = .7; g.gain.value = .5;
+      src.connect(f); f.connect(g); g.connect(AC.destination); src.start();
+    } catch (e) {}
+  }
+  function stub(t, no) {
+    var sb = el('button', 'rm-stub'); sb.type = 'button'; sb.setAttribute('aria-label', '半券をちぎる');
+    sb.appendChild(el('span', 'cut', '✂ きりとり線')); sb.appendChild(el('b', null, '半券')); sb.appendChild(el('span', 'no', 'No.' + no));
+    sb.addEventListener('click', function () {
+      if (t.classList.contains('torn')) { t.classList.remove('torn'); var dn = t.querySelector('.rm-done'); if (dn) t.removeChild(dn); sb.setAttribute('aria-label', '半券をちぎる'); return; }
+      var r = sb.getBoundingClientRect(), fly = sb.cloneNode(true); fly.className = 'rm-stub rm-fly'; fly.removeAttribute('aria-label'); fly.setAttribute('aria-hidden', 'true');
+      fly.style.left = r.left + 'px'; fly.style.top = r.top + 'px'; fly.style.width = r.width + 'px'; fly.style.setProperty('--rot', (Math.random() < .5 ? -1 : 1) * (14 + Math.random() * 16) + 'deg');
+      document.body.appendChild(fly); t.classList.add('torn'); t.appendChild(el('span', 'rm-done', '受付済')); sb.setAttribute('aria-label', '新しい半券を出す'); rip(); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+      setTimeout(function () { if (fly.parentNode) fly.parentNode.removeChild(fly); }, 1100);
+      try { if (window.gtag) gtag('event', 'ramen_stub'); } catch (e) {}
+    });
+    t.appendChild(sb);
+  }
   if (!P.length) {
     var t = el('article', 'ticket empty'); var h = el('div', 'head'); h.appendChild(el('b', null, '食券')); h.appendChild(el('span', null, 'No.0000')); t.appendChild(h);
     t.appendChild(el('h3', null, 'まだ一杯も記録していません')); t.appendChild(el('p', null, '食べたラーメンを、ここに食券として並べていきます。\nスクロールして、麺だけでもすすっていってください。'));
@@ -37,6 +62,7 @@
       t.appendChild(sc);
     }
     if (p.url) { var a = el('a', null, 'お店のページ ↗'); a.href = p.url; a.target = '_blank'; a.rel = 'noopener'; t.appendChild(a); }
+    stub(t, String(P.length - i).padStart(4, '0'));
     box.appendChild(t);
   });
 
