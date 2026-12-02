@@ -79,11 +79,24 @@
       return a;
     };
     var moreP = el('p', 'mu-coll-more'), mb = el('button'); mb.type = 'button'; moreP.appendChild(mb); cw.parentNode.appendChild(moreP);
+    /* 石組み：CSS の段組み（columns）は iPhone の Safari で重なったり画像が出なかったりするので、
+       列（.mu-col）を自分で作り、いちばん短い列に1枚ずつ入れる（高さは作品の縦横比から見積もる） */
+    var cols = [], hts = [];
+    var nCols = function () { return innerWidth <= 560 ? 2 : innerWidth <= 860 ? 2 : 3; };
+    var makeCols = function () {
+      cw.innerHTML = ''; cols = []; hts = [];
+      for (var c = 0, n = nCols(); c < n; c++) { var d = el('div', 'mu-col'); cw.appendChild(d); cols.push(d); hts.push(0); }
+    };
+    var place = function (c, i) {
+      var k = 0; for (var j = 1; j < hts.length; j++) if (hts[j] < hts[k] - .01) k = j;
+      var r = String(c.ratio || '1/1').split('/'), ar = (+r[0] || 1) / (+r[1] || 1);
+      hts[k] += 1 / ar + .45; cols[k].appendChild(card(c, i));
+    };
     var render = function (reset) {
       var L = list();
-      if (reset) { cw.innerHTML = ''; shown = 0; }
+      if (reset || !cols.length) { makeCols(); shown = 0; }
       var upto = mode === 'today' ? L.length : Math.min(L.length, shown + PAGE);
-      for (var i = shown; i < upto; i++) cw.appendChild(card(L[i], i));
+      for (var i = shown; i < upto; i++) place(L[i], i);
       shown = upto;
       if (mode === 'today') { mb.textContent = '作品をかけかえる（別の9点に）'; moreP.hidden = false; }
       else { mb.textContent = 'もっと見る（あと ' + (L.length - shown) + ' 点）'; moreP.hidden = shown >= L.length; }
@@ -93,6 +106,9 @@
       else render(false);
     });
     render(true);
+    /* 画面の幅で列の数が変わったら、同じところまで並べなおす */
+    var lastN = nCols(), rzT = 0;
+    addEventListener('resize', function () { clearTimeout(rzT); rzT = setTimeout(function () { if (nCols() === lastN) return; lastN = nCols(); var k = shown; makeCols(); shown = 0; var L = list(), upto = mode === 'today' ? L.length : Math.min(L.length, k); for (var i = 0; i < upto; i++) place(L[i], i); shown = upto; }, 200); });
     /* 来館の記録がまだないあいだは、所蔵品を先に見せる（「準備中」の額が最初に来ないように） */
     if (!P.length) { var sec = document.getElementById('coll'), wrap = sec.parentNode; wrap.insertBefore(sec, wrap.firstChild); sec.classList.add('first'); }
   }
