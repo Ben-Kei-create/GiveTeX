@@ -18,7 +18,8 @@
       var list = ['valueai', 'conoha', 'coconala'], e = document.querySelectorAll('.r-diary-entry');
       [[2, 0], [19, 1]].forEach(function (p) { if (e[p[0]]) e[p[0]].after(card(rot(list, p[1]))); });
     }],
-    [/^\/apps\/(index\.html)?$/, function () { end('coconala', 'アプリのアイコンやイラストを頼みたいときに'); }]
+    [/^\/apps\/(index\.html)?$/, function () { end('coconala', 'アプリのアイコンやイラストを頼みたいときに'); }],
+    [/^\/manga\/(index\.html)?$/, function () { var m = document.querySelector('.mg-note'); var c = card('coconala', 'マンガやイラストを描いてもらいたいときに'); if (m) m.parentNode.insertBefore(c, m); else end('coconala'); }]
   ];
   function end(id, lead) { var m = document.querySelector('main'); if (m) m.appendChild(card(id, lead)); }
   function card(id, lead) {

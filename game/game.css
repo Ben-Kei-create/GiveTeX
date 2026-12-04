@@ -39,7 +39,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;ba
 .stage h2{margin:0 0 18px;font:clamp(14px,2.6vw,20px)/1.6 var(--px);color:var(--c)}
 .stage h2 small{display:block;font:15px/1.5 var(--jp);color:var(--sub)}
 /* カートリッジ */
-.carts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px}
+.carts{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:20px}
 .cart{position:relative;display:flex;flex-direction:column;background:#2a2a35;border-radius:10px 10px 4px 4px;padding:14px 14px 16px;box-shadow:0 6px 0 #15151c;text-decoration:none;color:var(--text);transition:transform .1s}
 .cart::before{content:"";position:absolute;left:18%;right:18%;top:-8px;height:10px;background:#2a2a35;border-radius:4px 4px 0 0}
 .cart:hover{transform:translateY(-4px)}

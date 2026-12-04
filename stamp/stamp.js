@@ -53,7 +53,7 @@
     if (s.storeUrl) msg('host', card(s));
   });
   day('今日');
-  sys('あなたが「' + (D.room || 'スタンプブース') + '」に参加しました');
+  sys('スタンプ帖をひらきました');
   msg('host', text('ようこそ、スタンプブースへ！'));
   if (SETS.length) {
     msg('host', text(HOST + ' です。つくったスタンプを紹介しています。下の 😊 から、スタンプを送ってためせるよ。'));
@@ -93,7 +93,7 @@
 
   /* ---------- 送る（この画面の中だけ） ---------- */
   var busy = false;
-  function readLater(m) { setTimeout(function () { if (m._read) m._read.textContent = '既読'; }, 700); }
+  function readLater(m) { setTimeout(function () { if (m._read) m._read.textContent = '✓ とどいた'; }, 700); }
   // 返事は順番待ち（連打されても落とさない。たまりすぎたら「ちょっと待ってね」）
   var queue = [], warned = false;
   function hostReply(fn) {
