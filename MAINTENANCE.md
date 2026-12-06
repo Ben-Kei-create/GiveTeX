@@ -116,6 +116,7 @@ python3 -I tools/migrate_note.py /tmp/note-data .
 
 ### サイトの中で遊べるゲーム（/game/<フォルダ>/）
 - 例：`game/after-school-lab/`（夜の理科室。Three.js のローポリ脱出ホラー。元のソースと作り方はプロジェクトの `itch-games/01_after-school-lab/source/`）。
+- 例：`game/moon-school/`（月の学校。一人称のローポリ脱出ホラー。元のソースはプロジェクトの `itch-games/02_moon-school/source/`。右下の「◀ ゲームブース」は遊んでいる間は隠し、タイトルとエンディングでだけ出す）。
 - ビルドした `index.html`・`game.js`・`style.css` をフォルダに置き、`index.html` には GA・説明・canonical と、右下の「◀ ゲームブース」を足す。カード画像は `game/img/` に WebP で。
 - `game/game-data.js` の `games` に `url: "/game/<フォルダ>/"`・`platform: "Web"` で1件足すと、同じタブで開くカードになる（ホームの「unityroom」の数には入らない）。
 - 全画面のゲームなので、`tools/seo.py` の `PLAIN` に入れて、作画エフェクトと UI キットを読みこまないようにする。

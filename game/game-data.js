@@ -16,6 +16,17 @@ window.GAME = {
   "unityroomUrl": "https://unityroom.com/users/qtnhm79e0xd5plfw28c4",
   "games": [
     {
+      "title": "月の学校（Moon School）",
+      "platform": "Web",
+      "year": 2026,
+      "url": "/game/moon-school/",
+      "img": "/game/img/moon-school.webp",
+      "desc": "目を覚ますと、月の上の学校。満月と新月を切り替えて校舎を変え、顔のない先生の懐中電灯から逃げきる一人称のローポリ脱出ホラー（約10分）。この場ですぐ遊べます。",
+      "tags": [
+        "NIGHT DIORAMA"
+      ]
+    },
+    {
       "title": "夜の理科室（After-School Lab）",
       "platform": "Web",
       "year": 2026,
