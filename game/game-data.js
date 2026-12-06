@@ -3,7 +3,7 @@
   ------------------------------------------------------------
   ■ games（Apple 以外で作ったゲーム）
     { title: "タイトル", platform: "Web" / "unityroom" / "Steam" / "itch.io" など,
-      url: "https://...", desc: "ひとこと紹介", img: "/game/img/xxx.png"（省略可）, year: 2026,
+      url: "https://..."（サイト内のゲームは "/game/<フォルダ>/"）, desc: "ひとこと紹介", img: "/game/img/xxx.png"（省略可）, year: 2026,
       pick: true（イチオシ。ゲームブースの先頭とホームに大きく出る・省略可） }
 
   ■ posts（つぶやき）新しい順でも古い順でもOK（自動で新しい順に並びます）
@@ -15,6 +15,17 @@
 window.GAME = {
   "unityroomUrl": "https://unityroom.com/users/qtnhm79e0xd5plfw28c4",
   "games": [
+    {
+      "title": "夜の理科室（After-School Lab）",
+      "platform": "Web",
+      "year": 2026,
+      "url": "/game/after-school-lab/",
+      "img": "/game/img/after-school-lab.webp",
+      "desc": "夜の理科室に閉じ込められた。炎色反応・回路・てんびん、理科の知識で鍵をあける短いローポリ脱出ホラー（約10〜15分）。この場ですぐ遊べます。",
+      "tags": [
+        "NIGHT DIORAMA"
+      ]
+    },
     {
       "title": "umbrella lovers",
       "platform": "unityroom",
