@@ -13,6 +13,10 @@
 .gt-back{position:fixed;right:12px;bottom:12px;z-index:5;padding:6px 10px;font-size:12px;color:var(--dim);background:rgba(16,21,43,.75);border:1px solid var(--line);border-radius:8px;text-decoration:none}
 .gt-back:hover,.gt-back:focus-visible{color:var(--text)}
 @media (max-width:600px){.gt-back{top:52px;right:12px;bottom:auto}}
+.gt-nogl{position:fixed;inset:0;z-index:6;display:none;place-items:center;padding:24px;text-align:center;background:var(--night)}
+.gt-nogl.show{display:grid}
+.gt-nogl p{max-width:520px;line-height:1.8;color:var(--text)}
+.gt-nogl a{color:var(--accent)}
 </style>
 <!-- seo -->
 <link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
@@ -74,6 +78,16 @@
 <div id="ending"></div>
 
 <a class="gt-back" href="/game/">◀ ゲームブース</a>
-<script src="game.js"></script>
+<div class="gt-nogl" id="gtNoGL" role="alert"><p>このブラウザでは 3D（WebGL）が使えないため、ゲームを表示できませんでした。<br>Chrome・Safari・Edge・Firefox の最新版で開くか、ブラウザの設定で「ハードウェアアクセラレーション」をオンにしてみてください。<br><br><a href="/game/">◀ ゲームブースにもどる</a></p></div>
+<script>
+(function () {
+  function noGL() { document.getElementById('gtNoGL').classList.add('show'); }
+  var ok = false;
+  try { var c = document.createElement('canvas'); ok = !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) {}
+  if (!ok) { noGL(); return; }
+  window.addEventListener('error', function (e) { if (!document.getElementById('startBtn').textContent) noGL(); });
+  var s = document.createElement('script'); s.src = 'game.js'; document.body.appendChild(s);
+})();
+</script>
 </body>
 </html>
