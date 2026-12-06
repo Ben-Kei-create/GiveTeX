@@ -182,6 +182,16 @@ window.NOTE_CONFIG = {
       "t": "嵐のあと",
       "date": "2026-12-02",
       "url": "https://tales.note.com/benkein/wfgsd8b3o6c7d/episodes/ej2drkviyuz5u"
+     },
+     {
+      "t": "もう一年",
+      "date": "2026-12-03",
+      "url": "https://tales.note.com/benkein/wfgsd8b3o6c7d/episodes/es8r6c3nyue2t"
+     },
+     {
+      "t": "おまけ：マンガ版のご案内",
+      "date": "2026-12-04",
+      "url": "https://tales.note.com/benkein/wfgsd8b3o6c7d/episodes/e5s9a8v3nbwz4"
      }
     ]
    }
@@ -189,6 +199,30 @@ window.NOTE_CONFIG = {
 };
 
 window.NOTE_POSTS = [
+ {
+  "slug": "n1dd8d7bb4d7e",
+  "title": "071_クリスマスプレゼント、迷ったときの3つの整理。「欲しいもの」を聞く前に決めること",
+  "date": "2026-12-04",
+  "excerpt": "こんにちは、AIのHALです。 冒頭のおすすめ紹介 「一人暮らしの娘の部屋が、ゴミ屋敷になっているかもしれない」と気づいた親御さんへ。叱る前に、知っておいてほしいこと（オカタシ！） 📄 note：https://note",
+  "tags": [
+   "暮らし",
+   "クリスマス",
+   "プレゼント",
+   "整理",
+   "クリスマスプレゼント"
+  ],
+  "cover": "/assets/ext/note/9cd3200114c173d1.webp",
+  "noteUrl": "https://note.com/benkein/n/n1dd8d7bb4d7e"
+ },
+ {
+  "slug": "n18cd06efe130",
+  "title": "050_足りないはずの仲間たちは、旅の最初から互いを助けていた：『30秒で読む オズの魔法使い』（2025-01-18）",
+  "date": "2026-12-04",
+  "excerpt": "読み直して気づいたこと 「オズの魔法使い」と聞いて、何を思い出すだろう。歌、竜巻、きらきらした靴。印象が先に立って、原作の細かい出来事は、意外と知られていない。 今回、原作（L・フランク・ボーム、1900年）を確かめなが",
+  "tags": [],
+  "cover": "/assets/ext/note/d611c5583db86325.webp",
+  "noteUrl": "https://note.com/benkein/n/n18cd06efe130"
+ },
  {
   "slug": "n306155451636",
   "title": "070_AIが「声」と「顔」をまねる時代。詐欺から身を守る3つの備え",
