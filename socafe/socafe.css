@@ -102,3 +102,18 @@ a{color:var(--brown)}
 .sc-acts .sc-btn{margin-top:0}
 .sc-open{background:#fff;color:var(--green);border:2px solid var(--green);padding:10px 16px}
 .sc-note{margin:0;font-size:11.5px;line-height:1.6;color:#8a6a4a;background:#fbf0dc;border-radius:8px;padding:6px 9px}
+
+/* スマホは2列のコンパクトなメニューに（1列だと、ひと皿で1画面になって長すぎたので） */
+@media(max-width:600px){
+  .sc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .sc-item{border-radius:14px;box-shadow:0 4px 0 #e9dcc4,0 8px 14px rgba(90,59,38,.1)}
+  .sc-plate{margin:10px 10px 0}
+  .sc-plate .tag-free,.sc-plate .tag-paid{font-size:11px;padding:5px 8px;right:-2px;top:-4px}
+  .sc-emoji{font-size:36px}
+  .sc-body{padding:8px 10px 12px;gap:4px}
+  .sc-body h3{font-size:14px;line-height:1.35}
+  .sc-desc{font-size:12px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .sc-meta{font-size:11px}
+  .sc-sounds button{font-size:11px;padding:5px 7px}
+  .sc-btn{font-size:12.5px;padding:9px 11px;align-self:stretch;justify-content:center}
+}

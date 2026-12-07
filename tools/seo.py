@@ -69,7 +69,7 @@ def og_block(t, rel, covers, book_covers={}):
 PLAIN = {'index.html', 'manga/read/index.html', 'game/after-school-lab/index.html', 'game/moon-school/index.html', 'game/ghost-trolley/index.html'}
 
 # A8.net の PR カードを出すページ（どこに・どの広告かは assets/a8.js の PLACES）
-A8_PAGES = {'diary/index.html', 'apps/index.html', 'manga/index.html'}
+A8_PAGES = {'diary/index.html', 'apps/index.html', 'manga/index.html', 'socafe/index.html'}
 
 # サイトのアイコン（全ページ共通。ここでまとめて入れる）
 # アイコンを作りなおしたら ICON_V を上げる → ブラウザが古いアイコンを覚えていても、新しい URL なので読みなおす

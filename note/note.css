@@ -225,3 +225,11 @@ img{max-width:100%;height:auto}
 .nb-more button:hover{background:var(--accent)}
 .nb-more button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .nb-more span{font-size:12.5px;color:var(--sub)}
+
+/* 読んだ記録（note-read.js） */
+.nb-readbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin:10px 0 4px;font-size:12.5px;color:var(--sub,#666)}
+.nb-rand{appearance:none;cursor:pointer;border:1px solid currentColor;background:transparent;color:inherit;font:700 12.5px/1 inherit;font-family:inherit;padding:8px 12px;border-radius:999px}
+.nb-rand:hover{background:#1c1b19;color:#fff;border-color:#1c1b19}
+.nb-item.read h2{opacity:.62}
+.nb-item.read .nb-thumb{filter:saturate(.4);opacity:.75}
+.nb-badge.nb-done{background:#e9f5ee;color:#1f7a4a;border-color:#bfe3cd}

@@ -20,9 +20,10 @@ def sync(name):
     d = CACHE / (name + '.git')
     url = f'https://github.com/{OWNER}/{name}.git'
     if d.exists():
-        r = subprocess.run(['git', '-C', str(d), 'fetch', '-q', '--filter=tree:0', 'origin', '+HEAD:HEAD'], capture_output=True)
-        if r.returncode: subprocess.run(['git', '-C', str(d), 'fetch', '-q', 'origin'], capture_output=True)
-        return name, True
+        # 以前の取り方（+HEAD:HEAD）で「HEAD」という名前のブランチができていたら消す（あると最新が読めない）
+        subprocess.run(['git', '-C', str(d), 'update-ref', '-d', 'refs/heads/HEAD'], capture_output=True)
+        r = subprocess.run(['git', '-C', str(d), 'fetch', '-q', '--prune', '--filter=tree:0', 'origin', '+refs/heads/*:refs/heads/*'], capture_output=True)
+        return name, r.returncode == 0
     r = subprocess.run(['git', 'clone', '-q', '--bare', '--filter=tree:0', url, str(d)], capture_output=True)
     return name, r.returncode == 0
 

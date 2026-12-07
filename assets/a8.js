@@ -19,6 +19,7 @@
       [[2, 0], [19, 1]].forEach(function (p) { if (e[p[0]]) e[p[0]].after(card(rot(list, p[1]))); });
     }],
     [/^\/apps\/(index\.html)?$/, function () { end('coconala', 'アプリのアイコンやイラストを頼みたいときに'); }],
+    [/^\/socafe\/(index\.html)?$/, function () { var r = document.querySelector('.sc-rule'); var c = card('coconala', 'オリジナルの素材やイラストを頼みたいときに'); if (r) r.parentNode.insertBefore(c, r); else end('coconala'); }],
     [/^\/manga\/(index\.html)?$/, function () { var m = document.querySelector('.mg-note'); var c = card('coconala', 'マンガやイラストを描いてもらいたいときに'); if (m) m.parentNode.insertBefore(c, m); else end('coconala'); }]
   ];
   function end(id, lead) { var m = document.querySelector('main'); if (m) m.appendChild(card(id, lead)); }

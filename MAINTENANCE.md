@@ -139,7 +139,7 @@ python3 -I tools/migrate_note.py /tmp/note-data .
 - 「当サイトはアフィリエイト広告を利用しています」の帯は、毎日かわる名言「今日のひとこと」に変えました（`assets/quote.js` の一覧に足すだけで増やせます）。
 - A8.net の広告（2026-11-30 から表示）：
   - 記事（/articles/）：本文の中の `.cta-box`（小さめ・左上に「PR」）。記事の冒頭に「この記事にはアフィリエイト広告（PR）が含まれます」。
-  - 開発日記・アプリ一覧：`assets/a8.js` の小さな PR カード（1行・高さ約56px）。広告は `ADS`、出す場所は `PLACES`。読みこむページは `tools/seo.py` の `A8_PAGES`。
+  - 開発日記・アプリ一覧・マンガ・素カフェ：`assets/a8.js` の小さな PR カード（1行・高さ約56px）。広告は `ADS`、出す場所は `PLACES`。読みこむページは `tools/seo.py` の `A8_PAGES`。
   - リンク切れの見分け方：`curl -sI 'https://px.a8.net/svt/ejp?a8mat=…'` のリダイレクト先が広告主のサイトなら生きている。`coreda.jp` に飛ぶのは、提携が切れた（終了した）広告。
   - 2026-12-01 時点で切れていたもの：Skill Hacks・テックキッズスクール（記事の枠は template で非表示、PR カードからも外した）。
   - 2026-12-04：ZENCHORD1 も切れた（記事の枠を非表示）。生きているのは Value AI Writer・ConoHa AI Canvas・ココナラ。
@@ -438,3 +438,8 @@ favicon・apple-touch-icon・manifest の `<link>` は、tools/seo.py が全ペ�
 - 保存：localStorage `mv-best` と、URL の `#best=`（deflate-raw → base64url。先頭 z = 圧縮、j = そのまま）。登録・サーバー保存なし。人のリンクを開いたとき、自分のリストがあれば「見せてもらう」画面（自分のリストに上書き／もどる）。
 - PDF は jsPDF 2.5.1（cdnjs、SRI つき）を、押したときだけ読みこむ。日本語は canvas に描いた画像として入れている（PDF のフォント埋めこみなし）。
 - 解析イベント：best_add・best_png・best_pdf・best_link・best_share。
+
+## note の読んだ記録・素カフェのスマホ表示（2026-12-07）
+- note：一覧から記事をひらくと「✓ 読んだ」（note/note-read.js、localStorage `nb-read`）。「🎲 まだ読んでない記事から1本」でランダムにひらく。
+- 素カフェ：スマホ（600px 以下）は2列のコンパクトなメニュー（socafe.css の最後）。
+- 開発アクティビティの取り方を修正：控え（~/.cache/givetex-gh）は `+refs/heads/*:refs/heads/*` で取る。以前の `+HEAD:HEAD` は「HEAD」という名前のブランチを作ってしまい、12/1〜12/4 は数が更新されていなかった。

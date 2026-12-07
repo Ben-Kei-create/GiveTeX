@@ -140,11 +140,13 @@
           var h = el('h2', 'nb-year', y); h.id = 'y' + y; listBox.appendChild(h);
           ul = el('ul', 'nb-list'); listBox.appendChild(ul);
         }
-        var li = el('li', 'nb-item'), a = el('a'); a.href = postUrl(p);
+        var li = el('li', 'nb-item' + (READ[postUrl(p)] ? ' read' : '')), a = el('a'); a.href = postUrl(p);
+        a.addEventListener('click', function () { markRead(postUrl(p)); });
         var t = el('time', null, fmt(p.date)); t.dateTime = p.date; a.appendChild(t);
         var h2 = el('h2', null, p.title);
         if (p.paid) h2.appendChild(el('span', 'nb-badge', '有料'));
         else if (p.noteUrl && (CONF.teaserDays == null ? 14 : CONF.teaserDays) > 0 && Date.now() < Date.parse(p.date + 'T00:00:00+09:00') + (CONF.teaserDays == null ? 14 : CONF.teaserDays) * 864e5) h2.appendChild(el('span', 'nb-badge', 'note 先行'));
+        if (READ[postUrl(p)]) h2.appendChild(el('span', 'nb-badge nb-done', '✓ 読んだ'));
         a.appendChild(h2);
         if (p.excerpt) a.appendChild(el('p', null, p.excerpt));
         if (p.cover) { var im = el('img', 'nb-thumb'); im.src = p.cover; im.alt = ''; im.loading = 'lazy'; a.appendChild(im); }
