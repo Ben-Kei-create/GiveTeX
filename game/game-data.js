@@ -16,6 +16,17 @@ window.GAME = {
   "unityroomUrl": "https://unityroom.com/users/qtnhm79e0xd5plfw28c4",
   "games": [
     {
+      "title": "心霊ドローン（Haunt Drone）",
+      "platform": "Web",
+      "year": 2026,
+      "url": "/game/haunt-drone/",
+      "img": "/game/img/haunt-drone.webp",
+      "desc": "地図から消えた村へ、トンネルの向こうからドローンを飛ばす。火の見櫓の上、井戸の底、蔵の通気口。人の体では入れない場所で、肉眼では見えないものを撮って、車まで逃げ帰る一人称のローポリ・ホラー（約10分）。落ちたら懐中電灯で拾いに行く。この場ですぐ遊べます。",
+      "tags": [
+        "NIGHT DIORAMA"
+      ]
+    },
+    {
       "title": "ゴーストトロッコ（Ghost Trolley）",
       "platform": "Web",
       "year": 2026,

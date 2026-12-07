@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script src="/assets/ga.js" defer></script>
+<meta name="theme-color" content="#04050a">
+<title>心霊ドローン（Haunt Drone）| GiveTex ゲームブース</title>
+<meta name="description" content="地図から消えた村へ、旧道のトンネルの向こうからドローンを飛ばす。肉眼では見えないものを写真に撮って、車まで逃げ帰る一人称のローポリ・ホラー（約10分）。ぶつかりすぎて落ちたら、懐中電灯ひとつで拾いに行く。">
+<link rel="canonical" href="https://www.givetex.org/game/haunt-drone/">
+<link rel="stylesheet" href="style.css">
+<style>
+.gt-back{position:fixed;right:12px;bottom:12px;z-index:30;padding:6px 10px;font-size:12px;color:var(--dim);background:rgba(10,12,16,.75);border:1px solid var(--line);border-radius:8px;text-decoration:none}
+.gt-back:hover,.gt-back:focus-visible{color:var(--text)}
+body.playing .gt-back{display:none}
+body.playing #ending.show ~ .gt-back{display:block}
+</style>
+<!-- seo -->
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="/assets/icon/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest?v=2">
+<meta property="og:title" content="心霊ドローン（Haunt Drone）| GiveTex ゲームブース">
+<meta property="og:description" content="地図から消えた村へ、旧道のトンネルの向こうからドローンを飛ばす。肉眼では見えないものを写真に撮って、車まで逃げ帰る一人称のローポリ・ホラー（約10分）。ぶつかりすぎて落ちたら、懐中電灯ひとつで拾いに行く。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.givetex.org/game/haunt-drone/">
+<meta property="og:site_name" content="GiveTex">
+<meta property="og:image" content="https://www.givetex.org/assets/og/game.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="心霊ドローン（Haunt Drone）| GiveTex ゲームブース">
+<meta name="twitter:description" content="地図から消えた村へ、旧道のトンネルの向こうからドローンを飛ばす。肉眼では見えないものを写真に撮って、車まで逃げ帰る一人称のローポリ・ホラー（約10分）。ぶつかりすぎて落ちたら、懐中電灯ひとつで拾いに行く。">
+<meta name="twitter:image" content="https://www.givetex.org/assets/og/game.jpg">
+<link rel="stylesheet" href="/assets/gt-fx.css">
+<script src="/assets/gt-fx.js" defer></script>
+<!-- /seo -->
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<!-- the drone's camera feed frame -->
+<div id="feed">
+  <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+  <div class="rec"><b></b>REC <span id="tc">02:13:00</span></div>
+  <div class="bat" id="bat"><i></i><i></i><i></i></div>
+  <div class="read" id="readout"></div>
+  <div class="sig" id="sig"></div>
+</div>
+<svg id="cracks" viewBox="0 0 100 100" preserveAspectRatio="none">
+  <g class="k1"><path d="M70 0 L66 14 L72 22 L64 36 M66 14 L58 18 M72 22 L82 26" /></g>
+  <g class="k2"><path d="M0 62 L12 58 L18 66 L30 60 L36 70 M18 66 L16 80 M12 58 L8 46 M30 60 L40 52" /><path d="M100 84 L88 80 L84 92 L76 88 M88 80 L92 70" /></g>
+</svg>
+<div id="phone"><span id="phoneTxt"></span></div>
+<div id="arrow"><i></i><span id="dist"></span></div>
+
+<div id="cross"></div>
+<div id="prompt"></div>
+
+<div id="hud">
+  <div class="left">
+    <span class="series"></span><span id="hudTitle"></span>
+    <div id="photos"></div>
+    <div id="holder"></div>
+  </div>
+  <div class="right">
+    <button id="hintBtn"></button>
+    <button id="setBtn"></button>
+    <button id="soundBtn"></button>
+    <button id="langBtn2"></button>
+  </div>
+</div>
+
+<div id="msg"><p id="msgText"></p></div>
+
+<div id="shot"><div class="pol"><canvas id="shotCv" width="320" height="240"></canvas><p id="shotCap"></p></div></div>
+<div id="album"></div>
+<div id="flash"></div>
+
+<div id="touchUI">
+  <div id="stick"><div id="knob"></div></div>
+  <div class="vert"><button id="upBtn"></button><button id="downBtn"></button></div>
+  <button id="shootBtn"></button>
+</div>
+
+<div id="fade"></div>
+<div id="pause"><div id="pauseText"></div></div>
+
+<div id="settings">
+  <div class="panel">
+    <h3 id="setTitle"></h3>
+    <label><span id="flyLabel"></span><button id="flyBtn"></button></label>
+    <label><span id="sensLabel"></span><input id="sens" type="range" min="0.3" max="2.5" step="0.1"></label>
+    <label><span id="fovLabel"></span><input id="fov" type="range" min="60" max="95" step="1"></label>
+    <label><span id="shakeLabel"></span><button id="shakeBtn"></button></label>
+    <label><span id="qLabel"></span><button id="qBtn"></button></label>
+    <button id="closeSet" class="primary"></button>
+  </div>
+</div>
+
+<div id="title">
+  <div class="card">
+    <div class="series"></div>
+    <h1 id="tTitle"></h1>
+    <p id="tSub"></p>
+    <p id="tPlay" class="dim"></p>
+    <p id="tCtrl" class="dim small"></p>
+    <div class="row">
+      <button id="startBtn" class="primary"></button>
+      <button id="langBtn"></button>
+    </div>
+  </div>
+</div>
+
+<div id="ending"></div>
+<a class="gt-back" href="/game/">◀ ゲームブース</a>
+
+<script src="game.js"></script>
+</body>
+</html>
