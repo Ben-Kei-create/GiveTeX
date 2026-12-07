@@ -16,6 +16,17 @@ window.GAME = {
   "unityroomUrl": "https://unityroom.com/users/qtnhm79e0xd5plfw28c4",
   "games": [
     {
+      "title": "ゴーストトロッコ（Ghost Trolley）",
+      "platform": "Web",
+      "year": 2026,
+      "url": "/game/ghost-trolley/",
+      "img": "/game/img/ghost-trolley.webp",
+      "desc": "失踪した探検家の屋敷に敷かれたレールを、トロッコで終点まで。レバーとブレーキと分岐を自分で操り、ときにゆっくり謎を解き、ときに全速で坑道を駆けぬけるローポリ・ホラーライド（約6〜10分）。一人称／三人称を切り替えられます。この場ですぐ遊べます。",
+      "tags": [
+        "NIGHT DIORAMA"
+      ]
+    },
+    {
       "title": "月の学校（Moon School）",
       "platform": "Web",
       "year": 2026,

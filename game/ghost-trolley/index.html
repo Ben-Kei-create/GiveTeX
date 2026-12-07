@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script src="/assets/ga.js" defer></script>
+<meta name="theme-color" content="#04050a">
+<title>ゴーストトロッコ（Ghost Trolley）| GiveTex ゲームブース</title>
+<meta name="description" content="失踪した探検家の屋敷に敷かれたレールを、トロッコで終点まで。レバーとブレーキと分岐を自分で操り、ときにゆっくり謎を解き、ときに全速で坑道を駆けぬけるローポリ・ホラーライド（約6〜10分）。一人称／三人称を切り替えられます。">
+<link rel="canonical" href="https://www.givetex.org/game/ghost-trolley/">
+<link rel="stylesheet" href="style.css">
+<style>
+.gt-back{position:fixed;right:12px;bottom:12px;z-index:30;padding:6px 10px;font-size:12px;color:var(--dim);background:rgba(10,12,16,.75);border:1px solid var(--line);border-radius:8px;text-decoration:none}
+.gt-back:hover,.gt-back:focus-visible{color:var(--text)}
+body.playing .gt-back{display:none}
+body.playing #ending.show ~ .gt-back{display:block}
+</style>
+<!-- seo -->
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="/assets/icon/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest?v=2">
+<meta property="og:title" content="ゴーストトロッコ（Ghost Trolley）| GiveTex ゲームブース">
+<meta property="og:description" content="失踪した探検家の屋敷に敷かれたレールを、トロッコで終点まで。レバーとブレーキと分岐を自分で操り、ときにゆっくり謎を解き、ときに全速で坑道を駆けぬけるローポリ・ホラーライド（約6〜10分）。一人称／三人称を切り替えられます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.givetex.org/game/ghost-trolley/">
+<meta property="og:site_name" content="GiveTex">
+<meta property="og:image" content="https://www.givetex.org/assets/og/game.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ゴーストトロッコ（Ghost Trolley）| GiveTex ゲームブース">
+<meta name="twitter:description" content="失踪した探検家の屋敷に敷かれたレールを、トロッコで終点まで。レバーとブレーキと分岐を自分で操り、ときにゆっくり謎を解き、ときに全速で坑道を駆けぬけるローポリ・ホラーライド（約6〜10分）。一人称／三人称を切り替えられます。">
+<meta name="twitter:image" content="https://www.givetex.org/assets/og/game.jpg">
+<link rel="stylesheet" href="/assets/gt-fx.css">
+<script src="/assets/gt-fx.js" defer></script>
+<!-- /seo -->
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="cross"></div>
+<div id="prompt"></div>
+
+<div id="hud">
+  <div class="left">
+    <span class="series"></span><span id="hudTitle"></span>
+    <div id="pages"></div>
+  </div>
+  <div class="right">
+    <button id="viewBtn2"></button>
+    <button id="hintBtn"></button>
+    <button id="setBtn"></button>
+    <button id="soundBtn"></button>
+    <button id="langBtn2"></button>
+  </div>
+</div>
+
+<div id="meter">
+  <div id="notches"><i></i><i></i><i></i><i></i></div>
+  <div class="read"><span id="speed">0</span><small>km/h</small><b id="notchName"></b></div>
+</div>
+
+<div id="ann"><span class="bell">♪</span><p id="annText"></p></div>
+<div id="msg"><p id="msgText"></p></div>
+
+<div id="touchUI">
+  <div class="lever">
+    <button id="upBtn"></button>
+    <button id="downBtn"></button>
+  </div>
+  <div class="btns">
+    <button id="viewBtn"></button>
+    <button id="useBtn"></button>
+    <button id="crouchBtn"></button>
+    <button id="brakeBtn"></button>
+  </div>
+</div>
+
+<div id="fade"></div>
+<div id="pause"><div id="pauseText"></div></div>
+
+<div id="settings">
+  <div class="panel">
+    <h3 id="setTitle"></h3>
+    <label><span id="sensLabel"></span><input id="sens" type="range" min="0.3" max="2.5" step="0.1"></label>
+    <label><span id="fovLabel"></span><input id="fov" type="range" min="60" max="95" step="1"></label>
+    <label><span id="shakeLabel"></span><button id="shakeBtn"></button></label>
+    <label><span id="qLabel"></span><button id="qBtn"></button></label>
+    <button id="closeSet" class="primary"></button>
+  </div>
+</div>
+
+<div id="title">
+  <div class="card">
+    <div class="series"></div>
+    <h1 id="tTitle"></h1>
+    <p id="tSub"></p>
+    <p id="tPlay" class="dim"></p>
+    <div class="row views"><span id="viewLabel" class="dim small"></span><button id="vFps"></button><button id="vTps"></button></div>
+    <p id="tCtrl" class="dim small"></p>
+    <div class="row">
+      <button id="startBtn" class="primary"></button>
+      <button id="langBtn"></button>
+    </div>
+  </div>
+</div>
+
+<div id="ending"></div>
+<a class="gt-back" href="/game/">◀ ゲームブース</a>
+
+<script src="game.js"></script>
+</body>
+</html>

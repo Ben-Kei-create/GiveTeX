@@ -66,7 +66,7 @@ def og_block(t, rel, covers, book_covers={}):
     return '<!-- seo -->\n' + '\n'.join(ICONS + tags) + '\n<!-- /seo -->'
 
 # 作画エフェクトと UI キットを入れないページ（ホーム・マンガを読む画面・全画面で遊ぶゲーム）
-PLAIN = {'index.html', 'manga/read/index.html', 'game/after-school-lab/index.html', 'game/moon-school/index.html'}
+PLAIN = {'index.html', 'manga/read/index.html', 'game/after-school-lab/index.html', 'game/moon-school/index.html', 'game/ghost-trolley/index.html'}
 
 # A8.net の PR カードを出すページ（どこに・どの広告かは assets/a8.js の PLACES）
 A8_PAGES = {'diary/index.html', 'apps/index.html', 'manga/index.html'}
