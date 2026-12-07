@@ -16,6 +16,17 @@ window.GAME = {
   "unityroomUrl": "https://unityroom.com/users/qtnhm79e0xd5plfw28c4",
   "games": [
     {
+      "title": "天空バスタブ（Bathtub Plunge）",
+      "platform": "Web",
+      "year": 2026,
+      "url": "/game/bathtub-plunge/",
+      "img": "/game/img/bathtub-plunge.webp",
+      "desc": "丘の上の家でのんびりお風呂、のはずが、栓を抜いたらバスタブごと地中海まで滑り落ちる。白い村の洗濯物、手すりのない水道橋、雲の中をまっさかさま。頭の高さに来たらお湯に潜ってくぐる、高いところの怖さの一人称ローポリ・スライダー（約10分）。途中のプールで景色をながめて絵はがきスタンプも。この場ですぐ遊べます。",
+      "tags": [
+        "NIGHT DIORAMA"
+      ]
+    },
+    {
       "title": "心霊ドローン（Haunt Drone）",
       "platform": "Web",
       "year": 2026,
