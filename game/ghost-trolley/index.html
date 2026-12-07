@@ -6,7 +6,7 @@
 <script src="/assets/ga.js" defer></script>
 <meta name="theme-color" content="#04050a">
 <title>ゴーストトロッコ（Ghost Trolley）| GiveTex ゲームブース</title>
-<meta name="description" content="失踪した探検家の屋敷に敷かれたレールを、トロッコで終点まで。レバーとブレーキと分岐を自分で操り、ときにゆっくり謎を解き、ときに全速で坑道を駆けぬけるローポリ・ホラーライド（約6〜10分）。一人称／三人称を切り替えられます。">
+<meta name="description" content="失踪した探検家の屋敷に敷かれたレールを、トロッコで終点まで。レバーと分岐を自分で操り、ときにゆっくり謎を解き、ときに全速で坑道を駆けぬける、一人称のローポリ・ホラーライド（約6〜10分）。">
 <link rel="canonical" href="https://www.givetex.org/game/ghost-trolley/">
 <link rel="stylesheet" href="style.css">
 <style>
@@ -21,7 +21,7 @@ body.playing #ending.show ~ .gt-back{display:block}
 <link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png?v=2">
 <link rel="manifest" href="/site.webmanifest?v=2">
 <meta property="og:title" content="ゴーストトロッコ（Ghost Trolley）| GiveTex ゲームブース">
-<meta property="og:description" content="失踪した探検家の屋敷に敷かれたレールを、トロッコで終点まで。レバーとブレーキと分岐を自分で操り、ときにゆっくり謎を解き、ときに全速で坑道を駆けぬけるローポリ・ホラーライド（約6〜10分）。一人称／三人称を切り替えられます。">
+<meta property="og:description" content="失踪した探検家の屋敷に敷かれたレールを、トロッコで終点まで。レバーと分岐を自分で操り、ときにゆっくり謎を解き、ときに全速で坑道を駆けぬける、一人称のローポリ・ホラーライド（約6〜10分）。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.givetex.org/game/ghost-trolley/">
 <meta property="og:site_name" content="GiveTex">
@@ -30,7 +30,7 @@ body.playing #ending.show ~ .gt-back{display:block}
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ゴーストトロッコ（Ghost Trolley）| GiveTex ゲームブース">
-<meta name="twitter:description" content="失踪した探検家の屋敷に敷かれたレールを、トロッコで終点まで。レバーとブレーキと分岐を自分で操り、ときにゆっくり謎を解き、ときに全速で坑道を駆けぬけるローポリ・ホラーライド（約6〜10分）。一人称／三人称を切り替えられます。">
+<meta name="twitter:description" content="失踪した探検家の屋敷に敷かれたレールを、トロッコで終点まで。レバーと分岐を自分で操り、ときにゆっくり謎を解き、ときに全速で坑道を駆けぬける、一人称のローポリ・ホラーライド（約6〜10分）。">
 <meta name="twitter:image" content="https://www.givetex.org/assets/og/game.jpg">
 <link rel="stylesheet" href="/assets/gt-fx.css">
 <script src="/assets/gt-fx.js" defer></script>
@@ -48,7 +48,6 @@ body.playing #ending.show ~ .gt-back{display:block}
     <div id="pages"></div>
   </div>
   <div class="right">
-    <button id="viewBtn2"></button>
     <button id="hintBtn"></button>
     <button id="setBtn"></button>
     <button id="soundBtn"></button>
@@ -57,7 +56,7 @@ body.playing #ending.show ~ .gt-back{display:block}
 </div>
 
 <div id="meter">
-  <div id="notches"><i></i><i></i><i></i><i></i></div>
+  <div id="notches"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="read"><span id="speed">0</span><small>km/h</small><b id="notchName"></b></div>
 </div>
 
@@ -70,10 +69,8 @@ body.playing #ending.show ~ .gt-back{display:block}
     <button id="downBtn"></button>
   </div>
   <div class="btns">
-    <button id="viewBtn"></button>
     <button id="useBtn"></button>
     <button id="crouchBtn"></button>
-    <button id="brakeBtn"></button>
   </div>
 </div>
 
@@ -97,7 +94,6 @@ body.playing #ending.show ~ .gt-back{display:block}
     <h1 id="tTitle"></h1>
     <p id="tSub"></p>
     <p id="tPlay" class="dim"></p>
-    <div class="row views"><span id="viewLabel" class="dim small"></span><button id="vFps"></button><button id="vTps"></button></div>
     <p id="tCtrl" class="dim small"></p>
     <div class="row">
       <button id="startBtn" class="primary"></button>
