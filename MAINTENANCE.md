@@ -114,6 +114,14 @@ python3 -I tools/migrate_note.py /tmp/note-data .
 - 将棋・チェスは、手の数の検算（perft）で正しさを確認ずみ：将棋 30／900／25,470／719,731、チェス 20／400／8,902。
 - 新しいゲームを足すときは、`board.js` の GAMES に1行足して、`BG.<名前> = { name, rules, sides?, mount(el, ui) }` のファイルを置く。
 
+### サイトの中で遊べるゲーム（/game/<フォルダ>/）
+- 例：`game/after-school-lab/`（夜の理科室。Three.js のローポリ脱出ホラー。元のソースと作り方はプロジェクトの `itch-games/01_after-school-lab/source/`）。
+- 例：`game/moon-school/`（月の学校。一人称のローポリ脱出ホラー。元のソースはプロジェクトの `itch-games/02_moon-school/source/`。右下の「◀ ゲームブース」は遊んでいる間は隠し、タイトルとエンディングでだけ出す）。
+- 例：`game/ghost-trolley/`（ゴーストトロッコ。レールの上だけを進むローポリ・ホラーライド、一人称／三人称切替。元のソースはプロジェクトの `itch-games/03_ghost-trolley/source/`。右下の「◀ ゲームブース」はタイトルとエンディングでだけ出す）。
+- ビルドした `index.html`・`game.js`・`style.css` をフォルダに置き、`index.html` には GA・説明・canonical と、右下の「◀ ゲームブース」を足す。カード画像は `game/img/` に WebP で。
+- `game/game-data.js` の `games` に `url: "/game/<フォルダ>/"`・`platform: "Web"` で1件足すと、同じタブで開くカードになる（ホームの「unityroom」の数には入らない）。
+- 全画面のゲームなので、`tools/seo.py` の `PLAIN` に入れて、作画エフェクトと UI キットを読みこまないようにする。
+
 ### クリック音・お助けツール
 - `assets/retro-extras.js`：90年代風のページでさわるとクリック音（右上の「♪ 音」でオン・オフ、ブラウザに保存）。ホームだけ右下に「▲TOP」、左下に「お助けツール」（手書きメモ・電卓）。
 

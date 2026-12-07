@@ -548,7 +548,7 @@ def build_index():
     ]
     N_NOTE = sum(1 for p in js_json('note/posts.js', 'NOTE_POSTS') if p.get('noteUrl'))
     N_TALES = len(re.findall(r'"url": "https://tales\.note\.com/[^"]*/episodes/', (R / 'note/posts.js').read_text()))
-    N_GAMES = len(js_json('game/game-data.js', 'GAME')['games'])
+    N_GAMES = sum(1 for g in js_json('game/game-data.js', 'GAME')['games'] if g.get('platform') == 'unityroom')  # 表の見出しは「unityroom」なので、サイト内のゲームは数えない
     last = max([DIARY[0]['date'], whats[0][0]] + [p['date'] for p in NOTE_POSTS[:1]])
     UPDATED = f'{int(last[:4])}年{int(last[5:7])}月{int(last[8:10])}日'
     rows = ''.join(f'<tr><td class="date">{d.replace("-", "/")}</td><td>{t} {NEWGIF if n else ""}</td></tr>' for d, t, n in sorted(whats, key=lambda w: w[0], reverse=True)[:6])  # ホームには直近6件まで（それより前は開発日記へ）
