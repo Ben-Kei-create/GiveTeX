@@ -15,6 +15,8 @@
 <script src="/movie/movie.js" defer></script>
 <script src="/movie/watchlist.js" defer></script>
 <script src="/movie/watched.js" defer></script>
+<link rel="stylesheet" href="/movie/best.css">
+<script src="/movie/best.js" defer></script>
 <script src="/assets/img-fallback.js"></script>
 <script src="/assets/gt-menu.js" defer></script>
 <!-- seo -->
@@ -82,6 +84,26 @@
       <div class="wt-admin" hidden><input type="search" class="wt-q" placeholder="リストにない映画をさがして足す" aria-label="映画をさがして足す" autocomplete="off"><div class="wt-found"></div><p class="wt-help">ポスターを押すと「観た ✓」が切りかわります。うすい絵は、まだ観ていない映画です。</p></div>
       <div class="cards wt-grid" id="wt-grid" aria-live="polite"></div>
       <p class="wt-foot"><button type="button" class="wt-login">管理人</button></p>
+    </section>
+    <section class="sec bt" id="best" aria-labelledby="h-bt">
+      <div class="sec-hd"><h2 id="h-bt"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l3.6 8.2 8.9.8-6.7 5.9 2 8.7L16 22.1 8.2 26.6l2-8.7L3.5 12l8.9-.8z" fill="#ffd133" stroke="#1c1b19" stroke-width="1.6" stroke-linejoin="round"/></svg>とっておきの20本</h2><small>〇〇な時に観たい映画を20本えらんで、画像と PDF に</small></div>
+      <div class="bt-card">
+        <p class="bt-view-note">送ってもらったリストを見ています。<button type="button" id="bt-mine">これを自分のリストにする</button><button type="button" id="bt-back">自分のリストにもどる</button></p>
+        <label class="bt-theme"><span class="bt-l">テーマ</span><span class="bt-theme-in"><input id="bt-theme" type="text" maxlength="24" placeholder="雨の日曜日" autocomplete="off"><span>に観たい映画</span></span></label>
+        <div class="bt-ideas" aria-label="テーマのヒント"><button type="button">落ちこんだ時</button><button type="button">眠れない夜</button><button type="button">雨の日曜日</button><button type="button">旅に出たくなった時</button><button type="button">元気がほしい時</button><button type="button">恋をした時</button></div>
+        <label class="bt-search"><span class="bt-l">映画をさがして足す</span><input id="bt-q" type="search" placeholder="映画のタイトル（例：千と千尋）" autocomplete="off" enterkeyhint="search"></label>
+        <div class="bt-found" id="bt-found" aria-live="polite"></div>
+        <div class="bt-head"><h3 id="bt-ttl">〇〇な時に観たい映画</h3><span id="bt-n">0 / 20</span></div>
+        <ol class="bt-list" id="bt-list" aria-label="えらんだ映画（順位つき）"></ol>
+        <div class="bt-acts">
+          <button type="button" class="btn-y" id="bt-png" disabled>画像で保存</button>
+          <button type="button" class="btn-y" id="bt-pdf" disabled>PDF で保存</button>
+          <button type="button" class="bt-sub" id="bt-share" hidden disabled>シェア</button>
+          <button type="button" class="bt-sub" id="bt-link" disabled>リンクをコピー</button>
+          <button type="button" class="bt-sub bt-clear" id="bt-clear">ぜんぶ消す</button>
+        </div>
+        <p class="bt-note" id="bt-out" aria-live="polite">登録はいりません。このブラウザに自動で保存され、ページの URL（リンク）にもリストがまるごと入っています。リンクを送れば、だれでも同じ20本を見られます。</p>
+      </div>
     </section>
     <section class="sec" id="news-sec" aria-labelledby="h-news" hidden>
       <div class="sec-hd"><h2 id="h-news">News</h2><small>C-Log からのお知らせ</small></div>

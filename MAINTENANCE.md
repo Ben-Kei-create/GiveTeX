@@ -423,3 +423,10 @@ favicon・apple-touch-icon・manifest の `<link>` は、tools/seo.py が全ペ�
 - マンガ：本棚で表紙を押すと、まん中で 3D に本がひらいてからリーダーへ（manga/manga.js の `openBook`）。
 - ラーメン：食券の下の「半券」をタップでちぎれる。ひらひら落ちて「受付済」のはんこ。もう一度押すと新しい半券（ramen/ramen.js の `stub`、音は gt-click が ON のときだけ）。
 - どろん：見出しのまわりの暗がりに目がいくつか。カーソルを目で追い、まばたき。近づくと閉じて消える（doron/doron.js の最後）。
+
+## 映画ブース「とっておきの20本」（/movie/#best）
+- movie/best.js・movie/best.css。テーマ＋映画20本をえらび、画像（1200×1650 の JPEG）と PDF（A4 2ページ：ポスターの表・題名の一覧）に保存。
+- 検索は /api/clog?r=search。ポスターは image.tmdb.org。canvas に描くときは `?gt=cors` をつけて読みなおす（ふつうの <img> で読んだものは CORS なしで一時保存されていて、そのままだと描けないため）。
+- 保存：localStorage `mv-best` と、URL の `#best=`（deflate-raw → base64url。先頭 z = 圧縮、j = そのまま）。登録・サーバー保存なし。人のリンクを開いたとき、自分のリストがあれば「見せてもらう」画面（自分のリストに上書き／もどる）。
+- PDF は jsPDF 2.5.1（cdnjs、SRI つき）を、押したときだけ読みこむ。日本語は canvas に描いた画像として入れている（PDF のフォント埋めこみなし）。
+- 解析イベント：best_add・best_png・best_pdf・best_link・best_share。
