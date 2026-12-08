@@ -112,6 +112,17 @@ body.touch.playing #touchUI { display: block; }
 body.canuse #useBtn, body.canlight #lightBtn, body.canfire #fireBtn { display: block; }
 #touchUI button.down { filter: brightness(1.6); }
 
+/* stand up / put away: small pills, on screen whenever they apply (touch: tap; PC: shows the key) */
+#acts { position: fixed; right: max(14px, calc(env(safe-area-inset-right) + 8px)); bottom: max(208px, calc(env(safe-area-inset-bottom) + 200px));
+  display: none; flex-direction: column; align-items: flex-end; gap: 8px; z-index: 6; }
+body.playing #acts { display: flex; }
+#acts button { display: none; border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 700; color: #fff; touch-action: none;
+  background: rgba(4, 20, 30, 0.6); border: 1.5px solid rgba(200, 240, 255, 0.85); }
+body.canstand #standBtn, body.canstow #stowBtn { display: block; }
+#acts button.down { filter: brightness(1.6); }
+#acts kbd { font-family: var(--mono); font-size: 11px; border: 1px solid rgba(255,255,255,0.6); border-radius: 4px; padding: 0 4px; margin-right: 6px; }
+body:not(.touch) #acts { bottom: max(18px, env(safe-area-inset-bottom)); }
+body:not(.touch) #acts button { pointer-events: none; opacity: 0.85; }
 #settings { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0, 10, 20, 0.5); z-index: 12; }
 #settings.show { display: flex; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; width: min(380px, 92vw); }
