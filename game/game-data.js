@@ -16,6 +16,17 @@ window.GAME = {
   "unityroomUrl": "https://unityroom.com/users/qtnhm79e0xd5plfw28c4",
   "games": [
     {
+      "title": "深淵資源（Abyssal Riches）",
+      "platform": "Web",
+      "year": 2026,
+      "url": "/game/abyssal-riches/",
+      "img": "/game/img/abyssal-riches.webp",
+      "desc": "小さな潜水艇「ほおずき号」で、日本海溝の水深6,100メートルに眠る江戸の宝船へ。窓の目の前を横切る深海生物を図鑑に残し、眠る巨大生物の谷は起こさないようにしのび足。艇内を歩いて色ガラスやバルブで謎を解き、最後は魚雷でからくり海龍を振り切って浮上する一人称のローポリ深海探検（約10分）。生き物は撃ちません。この場ですぐ遊べます。",
+      "tags": [
+        "NIGHT DIORAMA"
+      ]
+    },
+    {
       "title": "天空バスタブ（Bathtub Plunge）",
       "platform": "Web",
       "year": 2026,

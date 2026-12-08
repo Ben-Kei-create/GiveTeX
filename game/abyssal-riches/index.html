@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script src="/assets/ga.js" defer></script>
+<meta name="theme-color" content="#04131f">
+<title>深淵資源（Abyssal Riches）| GiveTex ゲームブース</title>
+<meta name="description" content="小さな潜水艇で、日本海溝の水深6,100メートルに眠る江戸の宝船へ。窓の目の前を横切る深海生物、眠る巨大生物の目、光るクダクラゲの壁。起こさないようにくぐり抜け、艇内を歩いて謎を解き、最後は魚雷で浮上する一人称のローポリ深海探検（約10分）。">
+<link rel="canonical" href="https://www.givetex.org/game/abyssal-riches/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Share+Tech+Mono&family=Shippori+Mincho+B1:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.gt-back{position:fixed;right:12px;bottom:12px;z-index:30;padding:6px 10px;font-size:12px;color:var(--dim);background:rgba(4,19,31,.85);border:1px solid var(--line);border-radius:8px;text-decoration:none;font-family:var(--ui)}
+.gt-back:hover,.gt-back:focus-visible{color:var(--ink)}
+body.playing .gt-back{display:none}
+</style>
+<!-- seo -->
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="/assets/icon/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest?v=2">
+<meta property="og:title" content="深淵資源（Abyssal Riches）| GiveTex ゲームブース">
+<meta property="og:description" content="小さな潜水艇で、日本海溝の水深6,100メートルに眠る江戸の宝船へ。窓の目の前を横切る深海生物、眠る巨大生物の目、光るクダクラゲの壁。起こさないようにくぐり抜け、艇内を歩いて謎を解き、最後は魚雷で浮上する一人称のローポリ深海探検（約10分）。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.givetex.org/game/abyssal-riches/">
+<meta property="og:site_name" content="GiveTex">
+<meta property="og:image" content="https://www.givetex.org/assets/og/game.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="深淵資源（Abyssal Riches）| GiveTex ゲームブース">
+<meta name="twitter:description" content="小さな潜水艇で、日本海溝の水深6,100メートルに眠る江戸の宝船へ。窓の目の前を横切る深海生物、眠る巨大生物の目、光るクダクラゲの壁。起こさないようにくぐり抜け、艇内を歩いて謎を解き、最後は魚雷で浮上する一人称のローポリ深海探検（約10分）。">
+<meta name="twitter:image" content="https://www.givetex.org/assets/og/game.jpg">
+<link rel="stylesheet" href="/assets/gt-fx.css">
+<script src="/assets/gt-fx.js" defer></script>
+<!-- /seo -->
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="cross"><i id="ringFill"></i></div>
+<div id="prompt"></div>
+<div id="toast"><small></small><b></b></div>
+
+<div id="hud">
+  <div class="left">
+    <div class="gauge"><b id="depth">0</b><small>m</small></div>
+    <div class="sub"><span id="zoneName"></span></div>
+    <div class="chips"><span id="zk"></span><span id="kb"></span><span id="lt"></span></div>
+  </div>
+  <div class="right">
+    <button id="hintBtn"></button>
+    <button id="setBtn"></button>
+    <button id="soundBtn"></button>
+    <button id="langBtn2"></button>
+  </div>
+</div>
+<div id="noise"><small></small><div class="bar"><i></i></div></div>
+<div id="hull"><small></small><div class="pips"></div></div>
+
+<div id="msg"><span id="who"></span><p id="msgText"></p></div>
+
+<!-- a zukan card for every creature logged -->
+<div id="card"><div class="pc"><canvas id="cardCv" width="360" height="240"></canvas><div class="st"><span id="cardNo"></span></div><p id="cardCap"></p></div></div>
+<div id="flash"></div>
+
+<div id="touchUI">
+  <div id="stick"><div id="ring"></div><div id="knob"></div></div>
+  <button id="useBtn"></button>
+  <button id="lightBtn"></button>
+  <button id="fireBtn"></button>
+</div>
+
+<div id="fade"></div>
+<div id="pause"><div id="pauseText"></div></div>
+
+<div id="settings">
+  <div class="panel">
+    <h3 id="setTitle"></h3>
+    <label><span id="relaxLabel"></span><button id="relaxBtn"></button></label>
+    <label><span id="sensLabel"></span><input id="sens" type="range" min="0.3" max="2.5" step="0.1"></label>
+    <label><span id="fovLabel"></span><input id="fov" type="range" min="60" max="95" step="1"></label>
+    <label><span id="shakeLabel"></span><button id="shakeBtn"></button></label>
+    <label><span id="qLabel"></span><button id="qBtn"></button></label>
+    <button id="closeSet" class="primary"></button>
+  </div>
+</div>
+
+<div id="title">
+  <div class="card">
+    <div class="series"></div>
+    <h1 id="tTitle"></h1>
+    <div id="tEn"></div>
+    <p id="tSub"></p>
+    <p id="tPlay" class="dim"></p>
+    <p id="tCtrl" class="dim small"></p>
+    <div class="row">
+      <button id="startBtn" class="primary"></button>
+      <button id="langBtn"></button>
+    </div>
+  </div>
+</div>
+
+<div id="ending"></div>
+<a class="gt-back" href="/game/">◀ ゲームブース</a>
+
+<script src="game.js"></script>
+</body>
+</html>
