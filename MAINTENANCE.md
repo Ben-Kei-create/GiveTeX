@@ -122,6 +122,7 @@ python3 -I tools/migrate_note.py /tmp/note-data .
 - 例：`game/bathtub-plunge/`（天空バスタブ。バスタブで丘の上から地中海まで滑り降りる一人称のローポリ・スライダー。元のソースはプロジェクトの `itch-games/05_bathtub-plunge/source/`。右下の「◀ ゲームブース」はタイトルとエンディングでだけ出す）。
 - 例：`game/abyssal-riches/`（深淵資源。潜水艇で日本海溝の宝船へ潜る一人称のローポリ深海探検、艇内を歩ける。文字は Google Fonts を読みこむ。元のソースはプロジェクトの `itch-games/06_abyssal-riches/source/`。右下の「◀ ゲームブース」はタイトルとエンディングでだけ出す）。
 - 例：`game/empty-cinema-tag/`（貸切シネマで鬼ごっこ。10階建ての無人映画館を下りる一人称のローポリ・ホラー。スクリーンの映画はプレイ中にウィキメディア・コモンズから読みこみ、読めないときはコードで描いたフィルムに切りかわる。文字は Google Fonts を読みこむ。元のソースはプロジェクトの `itch-games/07_empty-cinema-tag/source/`。右下の「◀ ゲームブース」はタイトルとエンディングでだけ出す）。
+- 例：`game/seven-wonders-two/`（七不思議、ふたりきり。相棒ナギと夜の学校の七不思議を回る一人称のローポリ・ホラー。文字は Google Fonts を読みこむ。元のソースはプロジェクトの `itch-games/08_seven-wonders-two/source/`。右下の「◀ ゲームブース」はタイトルとエンディングでだけ出す）。
 - ビルドした `index.html`・`game.js`・`style.css` をフォルダに置き、`index.html` には GA・説明・canonical と、右下の「◀ ゲームブース」を足す。カード画像は `game/img/` に WebP で。
 - `game/game-data.js` の `games` に `url: "/game/<フォルダ>/"`・`platform: "Web"` で1件足すと、同じタブで開くカードになる（ホームの「unityroom」の数には入らない）。
 - 全画面のゲームなので、`tools/seo.py` の `PLAIN` に入れて、作画エフェクトと UI キットを読みこまないようにする。

@@ -16,6 +16,17 @@ window.GAME = {
   "unityroomUrl": "https://unityroom.com/users/qtnhm79e0xd5plfw28c4",
   "games": [
     {
+      "title": "七不思議、ふたりきり（Seven Wonders, Just Us Two）",
+      "platform": "Web",
+      "year": 2026,
+      "url": "/game/seven-wonders-two/",
+      "img": "/game/img/seven-wonders-two.webp",
+      "desc": "夜の学校に閉じこめられた。下駄箱のそばで待っていたのは、黄色いレインコートでライトを持った女の子ナギ。十三階段、夜中のピアノ、走る人体模型、4時44分の鏡、呼び出しの放送、読書する銅像、のびる廊下。シリーズ初の相棒とふたりで七不思議を回る、王道「学校の怪談」の一人称ローポリ・ホラー（約10〜12分）。ナギは、いつも同じことを言う。この場ですぐ遊べます。",
+      "tags": [
+        "NIGHT DIORAMA"
+      ]
+    },
+    {
       "title": "貸切シネマで鬼ごっこ（Tag in the Empty Cinema）",
       "platform": "Web",
       "year": 2026,
