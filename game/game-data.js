@@ -16,6 +16,17 @@ window.GAME = {
   "unityroomUrl": "https://unityroom.com/users/qtnhm79e0xd5plfw28c4",
   "games": [
     {
+      "title": "貸切シネマで鬼ごっこ（Tag in the Empty Cinema）",
+      "platform": "Web",
+      "year": 2026,
+      "url": "/game/empty-cinema-tag/",
+      "img": "/game/img/empty-cinema-tag.webp",
+      "desc": "目が覚めると、誰もいない10階建ての映画館の客席。上映だけが続くなか、赤い制服のもぎりさんと鬼ごっこ。どの映画を観るかで座ったときのストレスが上がったり下がったり、満タンになると画面に「終」。4つのスクリーンでは本物のパブリックドメイン無声映画（メリエス、ムルナウなど）が流れます。ポップコーン、ヒューズ、映写室の鍵、フィルム缶を見つけて、1階の非常口へ抜け出す一人称のローポリ・ホラー（約10分）。この場ですぐ遊べます。",
+      "tags": [
+        "NIGHT DIORAMA"
+      ]
+    },
+    {
       "title": "深淵資源（Abyssal Riches）",
       "platform": "Web",
       "year": 2026,
