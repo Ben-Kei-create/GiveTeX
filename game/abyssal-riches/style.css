@@ -112,6 +112,29 @@ body.touch.playing #touchUI { display: block; }
 body.canuse #useBtn, body.canlight #lightBtn, body.canfire #fireBtn { display: block; }
 #touchUI button.down { filter: brightness(1.6); }
 
+/* the first-dive tutorial card */
+#tut { position: fixed; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%); width: min(400px, 46vw); z-index: 6;
+  display: none; background: rgba(4, 22, 34, 0.82); border: 1px solid rgba(160, 230, 255, 0.55); border-radius: 10px; padding: 7px 11px 8px;
+  box-shadow: 0 0 14px rgba(80, 200, 255, 0.25); }
+body.playing.tut #tut { display: block; }
+#tut .th { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+#tut small { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--sea); }
+#tut button { padding: 2px 8px; font-size: 11px; background: rgba(255, 255, 255, 0.08); }
+#tut p { margin: 4px 0 5px; font-size: 13px; line-height: 1.55; }
+#tut .dots { display: flex; gap: 4px; }
+#tut .dots i { width: 14px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.18); }
+#tut .dots i.on { background: var(--sea); box-shadow: 0 0 6px rgba(111, 208, 230, 0.7); }
+#tut.flash { animation: tutin 0.45s ease-out; }
+@keyframes tutin { from { box-shadow: 0 0 26px rgba(140, 240, 255, 0.9); } }
+body:not(.touch) #tut button { pointer-events: none; }
+@media (max-width: 640px) {
+  #tut { left: 10px; right: 112px; width: auto; transform: none; top: auto; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 178px); }
+  #tut p { font-size: 12px; }
+}
+@media (max-height: 480px) {
+  #tut { top: 6px; bottom: auto; left: 50%; right: auto; width: 44vw; transform: translateX(-50%); }
+}
+
 /* stand up / put away: small pills, on screen whenever they apply (touch: tap; PC: shows the key) */
 #acts { position: fixed; right: max(14px, calc(env(safe-area-inset-right) + 8px)); bottom: max(208px, calc(env(safe-area-inset-bottom) + 200px));
   display: none; flex-direction: column; align-items: flex-end; gap: 8px; z-index: 6; }
