@@ -120,6 +120,9 @@ body.playing.tut #tut { display: block; }
 #tut.flash { animation: tutin 0.45s ease-out; }
 @keyframes tutin { from { box-shadow: 0 0 26px rgba(255, 230, 140, 0.9); } }
 body:not(.touch) #tut button { pointer-events: none; }
+/* while the tutorial card is up at the top, the hint box and the toast sit below it */
+body.playing.tut #msg { top: calc(max(12px, env(safe-area-inset-top)) + 136px); }
+body.playing.tut #toast { top: calc(max(12px, env(safe-area-inset-top)) + 150px); }
 
 /* the Seven Wonders card */
 #cards, #note { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0, 3, 8, 0.55); z-index: 12; }
@@ -188,11 +191,16 @@ body.en #tEn { font-family: var(--brush); letter-spacing: 0.12em; font-size: 14p
   #ending .card { width: min(520px, 50vw); }
 }
 @media (max-width: 640px) {
-  #tut { left: 10px; right: 112px; width: auto; transform: none; top: auto; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 178px); }
+  #tut { left: 10px; right: 10px; width: auto; transform: none; top: calc(max(8px, env(safe-area-inset-top)) + 70px); bottom: auto; }
   #tut p { font-size: 12px; }
   #hud button { padding: 4px 7px; font-size: 11px; }
   #line { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 180px); width: 94vw; }
   #line p { font-size: 15px; }
+}
+/* phone held upright: the tutorial card sits under the top buttons, the subtitle stays above the stick */
+@media (max-width: 640px) and (min-height: 481px) {
+  body.playing.tut #msg { top: calc(max(8px, env(safe-area-inset-top)) + 168px); }
+  body.playing.tut #toast { top: calc(max(8px, env(safe-area-inset-top)) + 180px); }
 }
 @media (max-height: 480px) {
   #tut { top: 34px; bottom: auto; left: 50%; right: auto; width: 44vw; transform: translateX(-50%); }
