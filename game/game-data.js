@@ -16,6 +16,17 @@ window.GAME = {
   "unityroomUrl": "https://unityroom.com/users/qtnhm79e0xd5plfw28c4",
   "games": [
     {
+      "title": "BAR オ・カルト（BAR O'CULT）",
+      "platform": "Web",
+      "year": 2026,
+      "url": "/game/bar-o-cult/",
+      "img": "/game/img/bar-o-cult.webp",
+      "desc": "終電をのがした夜、路地の奥の紫の看板。カウンターの奥の鉄の扉は、地下へ、地下へと続いている。毎晩地下二十四階から上がってくる注文票「いつもの」の謎を追って、階ごとに姿を変える地下の住人たちと話し、ミニゲームで頼まれごとを解きながら降りていく。おばけもゲームオーバーもない、不気味な一人称ローポリ探索アドベンチャー。第1章（地下八階まで・約45〜60分）、ヒミツのことばで途中から再開できます。この場ですぐ遊べます。",
+      "tags": [
+        "NIGHT DIORAMA"
+      ]
+    },
+    {
       "title": "七不思議、ふたりきり（Seven Wonders, Just Us Two）",
       "platform": "Web",
       "year": 2026,
