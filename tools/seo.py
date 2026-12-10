@@ -26,12 +26,23 @@ def pages():
 def meta(t, name):
     m = re.search(r'<meta (?:name|property)="' + re.escape(name) + r'" content="([^"]*)"', t); return html.unescape(m.group(1)) if m else ''
 
+def og_shot(rel):
+    """assets/og/p/<ページ>.jpg（tools/og_shots.js が撮ったもの）があれば、その URL（中身が変わったら ?v= も変わる）"""
+    if rel == 'index.html': return ''
+    slug = re.sub(r'[^\w-]+', '-', re.sub(r'\.html$', '', re.sub(r'/index\.html$', '', rel)))
+    f = R / 'assets/og/p' / (slug + '.jpg')
+    if not f.exists(): return ''
+    import hashlib
+    return f'/assets/og/p/{slug}.jpg?v=' + hashlib.md5(f.read_bytes()).hexdigest()[:8]
+
 def og_block(t, rel, covers, book_covers={}):
     title = meta(t, 'og:title') or html.unescape((re.search(r'<title>(.*?)</title>', t, re.S) or [0, 'GiveTex'])[1].strip())
     desc = meta(t, 'og:description') or meta(t, 'description')
     canon = (re.search(r'<link rel="canonical" href="([^"]+)"', t) or [0, ''])[1]
     url = canon if canon.startswith(SITE) else SITE + '/' + (rel[:-10] if rel.endswith('index.html') else rel)
     img = next((f'/assets/og/{n}.jpg' for pre, n in OG if rel.startswith(pre)), '/assets/og/home.jpg')
+    shot = og_shot(rel)  # ページ自身のスクリーンショット（tools/og_shots.js）があれば、それを使う
+    if shot: img = shot
     slug = rel[len('note/posts/'):-5] if rel.startswith('note/posts/') else ''
     if slug in covers: img = covers[slug]
     m = re.match(r'books/(\w+)\.html$', rel)
