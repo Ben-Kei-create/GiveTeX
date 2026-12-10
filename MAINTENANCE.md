@@ -5,6 +5,7 @@
 ## 1. 全体
 - **サイト**：https://www.givetex.org/ 。静的HTMLだけで、ビルド工程はありません。
 - **公開の仕組み**：Vercel で配信しています。GitHub `Ben-Kei-create/givetex` の `main` に push すると、1分ほどで本番に反映されます。
+  - push しても Vercel の反映が始まらないことがある（2026-12-10 に一度。コミットに Vercel の状態が付かず、Deployments も増えない）。そのときは Vercel の Deployments で Redeploy するか、次の実際の変更を push すると、まとめて反映される。
 - **作業ブランチ**：`redesign-pop`。2026-11-15 時点で `main` と同じ内容です（創作ブースも公開済み）。
 - **このファイルと `tools/` について**：`.vercelignore` で除外しているので、本番には公開されません。
 
