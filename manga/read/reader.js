@@ -42,9 +42,10 @@
   function viewOf(p) { for (var i = 0; i < views.length; i++) if (views[i] !== 'end' && views[i].indexOf(p) >= 0) return i; return 0; }
 
   /* ---------- 表示 ---------- */
-  var cur = 0, curEl = null, busy = false;
-  function img(p) { var im = new Image(); im.src = W.pages[p]; im.alt = W.title + '　' + (p + 1) + 'ページ'; im.decoding = 'async'; im.draggable = false; return im; }
-  function preload(v) { var x = views[v]; if (x && x !== 'end') x.forEach(function (p) { var im = new Image(); im.src = W.pages[p]; }); }
+  var cur = 0, curEl = null, busy = false, CACHE = {};
+  function img(p) { var im = pageImg(p); im.alt = W.title + '　' + (p + 1) + 'ページ'; im.draggable = false; return im; }
+  function pageImg(p) { var im = CACHE[p]; if (!im) { im = CACHE[p] = new Image(); im.decoding = 'async'; im.src = W.pages[p]; } return im; }
+  function preload(v) { var x = views[v]; if (x && x !== 'end') x.forEach(pageImg); }
   function makeView(v) {
     var el = document.createElement('div'), x = views[v];
     if (x === 'end') { el.className = 'rd-view'; el.appendChild(endCard()); return el; }
@@ -84,7 +85,40 @@
       try { history.replaceState(null, '', '/manga/read/?id=' + encodeURIComponent(W.id) + (x[0] > 0 ? '&p=' + (x[0] + 1) : '')); } catch (e) {}
     }
   }
-  function go(d) { if (busy) return; if (cur + d < 0 || cur + d >= views.length) { hint(cur + d < 0 ? 'ここが最初のページです' : ''); return; } show(cur + d, d); }
+  /* ---------- 紙のめくり（curl.js） ---------- */
+  function canCurl(to) {
+    if (calm || !window.MGCurl || Z > 1 || !curEl || to < 0 || to >= views.length) return false;
+    var a = views[cur], b = views[to];
+    return a !== 'end' && b !== 'end' && a.length === b.length && Math.abs(to - cur) === 1 && curEl.querySelectorAll('img').length === a.length;
+  }
+  function flipTo(to, grabY) {
+    var sr = stage.getBoundingClientRect(), next = to > cur, leafLeft = next === RTL, a = views[cur], b = views[to];
+    function rect(el) { var r = el.getBoundingClientRect(); return { x: r.left - sr.left, y: r.top - sr.top, w: r.width, h: r.height }; }
+    var ims = curEl.querySelectorAll('img'), conf = { freeLeft: leafLeft, grabY: grabY };
+    if (a.length === 2) {
+      var li = RTL ? 1 : 0, ri = 1 - li;                 // 見開きの、左のページ・右のページの番号（views の中の位置）
+      var curL = ims[0].closest('.pl') ? ims[0] : ims[1], curR = curL === ims[0] ? ims[1] : ims[0];
+      var lr = rect(curL), rr = rect(curR);
+      conf.leaf = leafLeft ? lr : rr; conf.otherRect = leafLeft ? rr : lr;
+      conf.front = leafLeft ? curL : curR; conf.otherImg = leafLeft ? curR : curL;
+      conf.under = pageImg(leafLeft ? b[li] : b[ri]); conf.back = pageImg(leafLeft ? b[ri] : b[li]);
+    } else {
+      conf.leaf = rect(ims[0]); conf.front = ims[0]; conf.under = pageImg(b[0]);
+    }
+    busy = true;
+    conf.done = function (ok, cleanup) {
+      if (ok) {
+        show(to, 0);
+        var ims2 = Array.prototype.slice.call(curEl.querySelectorAll('img'));
+        Promise.all(ims2.map(function (im) { return im.decode ? im.decode().catch(function () {}) : null; })).then(function () { requestAnimationFrame(cleanup); });
+      } else { curEl.style.visibility = ''; cleanup(); }
+      busy = false;
+    };
+    var eng = MGCurl.flip(stage, conf);
+    curEl.style.visibility = 'hidden';
+    return eng;
+  }
+  function go(d) { if (busy) return; if (cur + d < 0 || cur + d >= views.length) { hint(cur + d < 0 ? 'ここが最初のページです' : ''); return; } if (canCurl(cur + d)) { flipTo(cur + d, null).auto(); return; } show(cur + d, d); }
 
   /* ---------- おしまい ---------- */
   function endCard() {
@@ -119,17 +153,26 @@
   var down = null, lastTap = 0, tapT = 0;
   stage.addEventListener('pointerdown', function (e) { if (e.target.closest('.rd-end a, .rd-end button')) return; down = { x: e.clientX, y: e.clientY, t: Date.now(), zx: zx, zy: zy, id: e.pointerId }; try { stage.setPointerCapture(e.pointerId); } catch (er) {} });
   stage.addEventListener('pointermove', function (e) {
+    if (down && Z === 1) {
+      var mx = e.clientX - down.x, my = e.clientY - down.y;
+      if (!down.curl && !busy && Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.1) {
+        var to = cur + ((mx > 0) === RTL ? 1 : -1);
+        if (canCurl(to)) { var sr = stage.getBoundingClientRect(); down.curl = flipTo(to, down.y - sr.top); down.gx = down.curl.grab.x; down.gy = down.curl.grab.y; }
+      }
+      if (down.curl) { down.curl.move(down.gx + mx, down.gy + my); return; }
+    }
     if (!down || Z === 1) return;
     zx = down.zx + (e.clientX - down.x); zy = down.zy + (e.clientY - down.y); clamp(); applyZoom();
   });
   stage.addEventListener('pointerup', function (e) {
     if (!down) return;
     var dx = e.clientX - down.x, dy = e.clientY - down.y, dt = Date.now() - down.t, d = down; down = null;
+    if (d.curl) { d.curl.release(); return; }
     if (Z > 1) { if (Math.abs(dx) + Math.abs(dy) < 8) tap(e, true); return; }
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2 && dt < 800) { go((dx > 0) === RTL ? 1 : -1); return; } // rtl：右へスワイプで次へ
     if (Math.abs(dx) + Math.abs(dy) < 10) tap(e, false);
   });
-  stage.addEventListener('pointercancel', function () { down = null; });
+  stage.addEventListener('pointercancel', function () { if (down && down.curl) down.curl.release(); down = null; });
   function tap(e, zoomed) {
     if (e.target.closest('.rd-end')) return;
     var r = stage.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, now = Date.now();
@@ -156,7 +199,7 @@
   });
   $('rd-prev').addEventListener('click', function () { go(-1); });
   $('rd-next').addEventListener('click', function () { go(1); });
-  $('rd-range').addEventListener('input', function () { var p = +this.value - 1, v = viewOf(p); if (v !== cur) show(v, v > cur ? 1 : -1); });
+  $('rd-range').addEventListener('input', function () { var p = +this.value - 1, v = viewOf(p); if (v === cur || busy) return; if (canCurl(v)) flipTo(v, null).auto(); else show(v, v > cur ? 1 : -1); });
   $('rd-spread').addEventListener('click', function () {
     pref = two ? '0' : '1'; set('mg-spread', pref);
     var p = views[cur] === 'end' ? N - 1 : views[cur][0]; build(); curEl = null; stage.innerHTML = ''; show(views[cur] === 'end' ? views.length - 1 : viewOf(p));
