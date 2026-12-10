@@ -21,7 +21,7 @@ window.GAME = {
       "year": 2026,
       "url": "/game/bar-o-cult/",
       "img": "/game/img/bar-o-cult.webp",
-      "desc": "バーの奥の扉から、地下へ地下へと降りていく探索アドベンチャー（第2章まで公開・約2時間）。",
+      "desc": "バーの奥の扉から、地下二十四階まで降りていく探索アドベンチャー（全3章・約3時間）。",
       "tags": [
         "NIGHT DIORAMA"
       ]
