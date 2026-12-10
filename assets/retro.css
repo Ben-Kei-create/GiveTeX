@@ -588,3 +588,42 @@ html, body { overflow-x: clip; } /* 窓を画面の端まで動かしても、�
   .r-gh-g i, .r-gh-m u { width: 6px; } .r-gh-g i { height: 6px; } .r-gh-m u { font-size: 8px; }
 }
 @media (min-width: 601px) { .r-gh-br { display: none; } }
+
+/* ---- ホームの UI 調整（12/10） ---- */
+/* 数字の表：数はぜんぶリンク。スマホでは「見出し・数」を2列ずつ */
+table.r-stats td a { display: block; text-decoration: none; color: #000080; }
+table.r-stats td a b { text-decoration: underline; text-underline-offset: 2px; }
+table.r-stats td a:hover { background: #ffff99; }
+@media (max-width: 600px) {
+  table.r-stats { display: block; padding: 2px; }
+  table.r-stats tbody { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 100%; }
+  table.r-stats tr { display: contents; }
+  table.r-stats th, table.r-stats td { display: block; }
+  table.r-stats th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  table.r-stats td { padding: 6px 4px; font-size: 14px; }
+}
+/* 本棚：PC でも幅いっぱいに均等に並べる（右に大きな空きを作らない） */
+.r-shelf:not(.r-notes):not(.r-stamps) { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 0 8px; justify-items: center; }
+.r-shelf:not(.r-notes):not(.r-stamps) .r-book { margin: 0 0 12px; width: 100%; max-width: 124px; }
+/* note の記事：スマホで2列になるよう、枠の太さも幅にふくめる */
+.r-book.r-note { box-sizing: border-box; }
+@media (max-width: 760px) {
+  .r-shelf:not(.r-notes):not(.r-stamps) { grid-template-columns: repeat(3, 1fr); gap: 0 6px; }
+  .r-shelf:not(.r-notes):not(.r-stamps) .r-book { width: 100%; }
+  .r-shelf.r-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left; }
+  .r-shelf.r-notes .r-book.r-note { width: auto; margin: 0; }
+  /* ブース案内：ブース名が「スタン／プ」のように折れないように */
+  table.r-tbl[summary="ブース一覧"] td:nth-child(2) { white-space: nowrap; }
+  /* MENU：スマホでは2列にして短く */
+  .r-menu { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+  .r-menu a { padding: 8px 4px 8px 16px; }
+  .r-menu a::before { top: 12px; }
+}
+/* 拍手のひとこと：入力欄を少し広く */
+.r-clap input[type=text] { width: min(100%, 420px); box-sizing: border-box; }
+/* スマホ：左下の「お助けツール」は小さな四角にして、本文にかぶりにくく */
+@media (max-width: 700px) {
+  .r-tools { width: 40px; height: 36px; padding: 0; display: grid; place-items: center; font-size: 17px; overflow: hidden; }
+  .r-tools .r-tools-t { display: none; }
+  .r-iruka { width: 84px; height: 74px; }
+}

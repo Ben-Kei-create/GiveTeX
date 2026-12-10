@@ -508,6 +508,16 @@ _SOZAI = _jsarr('socafe/free.js', 'SOCAFE_FREE')
 N_STUDY = sum(1 for x in _SOZAI if x.get('cat') == 'study'); N_SOZAI = len(_SOZAI) + len(_jsarr('bookmarks/downloads.js', 'DOWNLOADS'))  # 素カフェの「無料」の数（素材＋教材＋学習キット）
 N_WATCH = len(_jsarr('movie/watchlist.js', 'WATCHLIST'))
 
+def stats_html(items):
+    """数字の表。PC は4列の表、スマホは CSS（order）で「見出し・数」を2列ずつ並べかえる。数はぜんぶ、そのブースへのリンク。"""
+    out = []
+    for g in range(0, len(items), 4):
+        grp = items[g:g + 4]
+        th = ''.join(f'<th style="order:{g * 2 + (j // 2) * 4 + j % 2}">{t}</th>' for j, (t, n, u, h) in enumerate(grp))
+        td = ''.join(f'<td class="r-center" style="order:{g * 2 + (j // 2) * 4 + 2 + j % 2}"><a href="{h}"><b>{n}</b> {u}</a></td>' for j, (t, n, u, h) in enumerate(grp))
+        out.append(f'<tr>{th}</tr><tr>{td}</tr>')
+    return '<table class="r-tbl r-stats" summary="数字で見るGiveTex">' + ''.join(out) + '</table>'
+
 def build_index():
     whats = [
         ('2026-12-10', '<a href="/manga/">マンガブース</a>のページが、紙みたいにめくれるように！ 指でつかんでめくってみて', True),
@@ -564,7 +574,7 @@ document.write(rGreeting());
 <p class="r-center"><b>GiveTex</b>（ギブテックス）のホームページへ ようこそ！<br>
 ここでは <font color="#d10056"><b>教育 × IT</b></font> をテーマに、自作のアプリ、Kindle電子書籍「ドパ読！」、<br class="pc">オカルトブース「どろん」、それから開発日記などを置いています。<br>
 ゆっくりしていってくださいね。</p>
-<table class="r-tbl r-stats" summary="数字で見るGiveTex"><tr><th>App Store 公開中</th><th>開発中のアプリ</th><th>ドパ読！</th><th>note</th></tr><tr><td class="r-center"><b>{len(RELEASED)}</b> 本</td><td class="r-center"><b>{len(DEV)}</b> 本</td><td class="r-center"><b>{TOTAL}</b> 冊</td><td class="r-center"><b>{N_NOTE}</b> 本</td></tr><tr><th>TALES 連載</th><th>LINE スタンプ</th><th>unityroom</th><th>開発日記</th></tr><tr><td class="r-center"><b>{N_TALES}</b> 話</td><td class="r-center"><b>{len(STAMP_SETS)}</b> セット</td><td class="r-center"><b>{N_GAMES}</b> 本</td><td class="r-center"><b>{len(DIARY)}</b> 件</td></tr><tr><th>素カフェ（無料）</th><th>教材プリント</th><th>ボードゲーム</th><th>映画の候補</th></tr><tr><td class="r-center"><a href="/socafe/"><b>{N_SOZAI}</b> 品</a></td><td class="r-center"><a href="/socafe/"><b>{N_STUDY}</b> 点</a></td><td class="r-center"><a href="/game/board/"><b>9</b> 種</a></td><td class="r-center"><a href="/movie/#watched"><b>{N_WATCH}</b> 本</a></td></tr></table>
+{stats_html([('App Store 公開中', len(RELEASED), '本', '/apps/'), ('開発中のアプリ', len(DEV), '本', '/apps/'), ('ドパ読！', TOTAL, '冊', '/books/'), ('note', N_NOTE, '本', '/note/'), ('TALES 連載', N_TALES, '話', '/note/'), ('LINE スタンプ', len(STAMP_SETS), 'セット', '/stamp/'), ('unityroom', N_GAMES, '本', '/game/'), ('開発日記', len(DIARY), '件', '/diary/'), ('素カフェ（無料）', N_SOZAI, '品', '/socafe/'), ('教材プリント', N_STUDY, '点', '/socafe/'), ('ボードゲーム', 9, '種', '/game/board/'), ('映画の候補', N_WATCH, '本', '/movie/#watched')])}
 <p class="r-small r-center">最終更新日：{UPDATED}</p>'''
     apps_icons = ''.join(icon(h or s, img, n, '★公開中', ext=not h) for h, img, n, d, s in RELEASED)
     apps_icons += ''.join(icon(f'/apps/{k}/', f'/apps/{k}/images/icon.png' if k == 'doparika' else f'/apps/{k}/images/icon.jpg', n, '申請済み' if k == 'doparika' else '準備中', dev=True) for k, n, d in DEV)
@@ -591,7 +601,7 @@ document.write(rGreeting());
             '<a name="booths" id="booths"></a>' + win('ブース案内 - GiveTex のなかみ', '<table class="r-tbl" summary="ブース一覧"><tr><th></th><th>ブース</th><th>なにがある？</th></tr><tr><td>💾</td><td><a href="/apps/">アプリ</a></td><td>iPhone / Mac の学習アプリ</td></tr><tr><td>📚</td><td><a href="/books/">ドパ読！</a></td><td>Kindle「30秒で読む」シリーズ</td></tr><tr><td>✒</td><td><a href="/note/">note</a></td><td>NingentteWinner の創作・TALES</td></tr><tr><td>💬</td><td><a href="/stamp/">スタンプ</a></td><td>LINE スタンプのトーク</td></tr><tr><td>🎮</td><td><a href="/game/">ゲーム</a></td><td>unityroom のゲームとゲームのつぶやき</td></tr><tr><td>🖼</td><td><a href="/museum/">美術館</a></td><td>所蔵品の展示（毎日かわる）と来館記録</td></tr><tr><td>🍜</td><td><a href="/ramen/">ラーメン</a></td><td>食べたラーメン14杯。麺がのびる</td></tr><tr><td>☕</td><td><a href="/socafe/">素カフェ</a></td><td>素材のダウンロード（無料・有料）</td></tr><tr><td>🏫</td><td><a href="/gakko/">Gakko</a></td><td>先生と生徒の道具箱（授業タイマー・計算プリント・クイズ…）</td></tr><tr><td>📖</td><td><a href="/manga/">マンガ</a></td><td>オリジナルマンガを、電子書籍みたいにめくって読める本棚</td></tr><tr><td>🎬</td><td><a href="/movie/">映画</a></td><td>話題の映画と、みんなの匿名の感想ノート</td></tr><tr><td>👻</td><td><a href="/doron/">どろん</a></td><td>オカルトブース</td></tr></table><p class="r-small" style="text-align:right;margin:6px 0 0"><a href="/bookmarks/" title="サイトの裏側">裏口 &gt;_</a></p>', '🗺') +
             '<a name="diary" id="diary"></a>' + win('開発日記 - メモ帳', diary_top + '<p class="r-small">→ <a href="/diary/">日記をぜんぶ読む</a></p>', '📝') +
             '<a name="articles" id="articles"></a>' + win('記事 - AI・学びのお役立ち', f'<ul class="r-list">{arts}</ul>', '📄') +
-            win('Web拍手', '<p class="r-small" style="margin:0 0 6px">このホームページが気に入ったら、拍手で応援してね！</p><div class="r-clap" data-page="home"><button type="button" class="r-btn">👏 拍手する</button> <b class="r-clap-n">0</b> ぱちぱち<br><input type="text" maxlength="100" placeholder="ひとこと（管理人にだけ届きます・なくてもOK）" aria-label="拍手にそえるひとこと"><p class="r-clap-out r-small" aria-live="polite"></p></div>', '👏') +
+            win('Web拍手', '<p class="r-small" style="margin:0 0 6px">このホームページが気に入ったら、拍手で応援してね！</p><div class="r-clap" data-page="home"><button type="button" class="r-btn">👏 拍手する</button> <b class="r-clap-n">0</b> ぱちぱち<br><input type="text" maxlength="100" placeholder="ひとこと（管理人にだけ届く・なくてOK）" aria-label="拍手にそえるひとこと"><p class="r-clap-out r-small" aria-live="polite"></p></div>', '👏') +
             '<div class="r-under"><span>🚧 このホームページは いつでも 工事中 です 🚧</span></div>')
     menu = ''.join(f'<a href="{h}">{t}</a>' for h, t in [('/apps/', 'アプリ置き場'), ('/books/', 'ドパ読！書庫'), ('/doron/', 'どろん（オカルト）'), ('/note/', 'note ブース'), ('/stamp/', 'スタンプブース'), ('/game/', 'ゲームブース'), ('/museum/', '美術館ブース'), ('/ramen/', 'ラーメンブース'), ('/socafe/', '素カフェ（素材）'), ('/gakko/', 'Gakko（先生・生徒）'), ('/manga/', 'マンガブース'), ('/movie/', '映画ブース'), ('/diary/', '開発日記'), ('/guestbook/', 'ゲストブック'), ('/links/', 'リンク集'), ('/sitemap/', 'サイトマップ'), ('/#articles', 'お役立ち記事'), ('/about.html', '管理人のプロフィール'), ('/privacy.html', 'プライバシー')])
     side = (win('MENU', f'<div class="r-menu">{menu}</div>', '📁', bodycls='') +
@@ -709,7 +719,7 @@ def build_diary():
     idx = ' ｜ '.join(f'<a href="#m{k.replace("-", "")}">{int(k[:4])}年{int(k[5:])}月</a>' for k in months)
     parts = ''.join(f'<a name="m{k.replace("-", "")}" id="m{k.replace("-", "")}"></a><h2 class="r-h">{int(k[:4])}年{int(k[5:])}月</h2>' + ''.join(diary_entry(d) for d in v) for k, v in months.items())
     body = f'''<div class="r-page" role="main">
-{win('開発日記 - メモ帳', f'<p>何をつくって、何を直して、何をリリースしたか。GiveTex の制作日記です。新しい順に並んでいます。</p><p class="r-jump">過去ログ：{idx}</p><hr class="r-hr">{parts}<hr class="r-hr"><p class="r-small">日記を読んでくれてありがとう！ よかったら拍手してね。</p><div class="r-clap" data-page="diary"><button type="button" class="r-btn">👏 拍手する</button> <b class="r-clap-n">0</b> ぱちぱち<br><input type="text" maxlength="100" placeholder="ひとこと（管理人にだけ届きます・なくてもOK）" aria-label="拍手にそえるひとこと"><p class="r-clap-out r-small" aria-live="polite"></p></div>', '📝', menu=True, status=[f'{len(DIARY)} 件の日記', '最終更新 ' + DIARY[0]['date'].replace('-', '/')])}
+{win('開発日記 - メモ帳', f'<p>何をつくって、何を直して、何をリリースしたか。GiveTex の制作日記です。新しい順に並んでいます。</p><p class="r-jump">過去ログ：{idx}</p><hr class="r-hr">{parts}<hr class="r-hr"><p class="r-small">日記を読んでくれてありがとう！ よかったら拍手してね。</p><div class="r-clap" data-page="diary"><button type="button" class="r-btn">👏 拍手する</button> <b class="r-clap-n">0</b> ぱちぱち<br><input type="text" maxlength="100" placeholder="ひとこと（管理人にだけ届く・なくてOK）" aria-label="拍手にそえるひとこと"><p class="r-clap-out r-small" aria-live="polite"></p></div>', '📝', menu=True, status=[f'{len(DIARY)} 件の日記', '最終更新 ' + DIARY[0]['date'].replace('-', '/')])}
 </div>'''
     page('diary/index.html', '開発日記 | GiveTex', 'GiveTexの開発日記。学習アプリのリリース、サイト更新、Kindle出版、オカルトブース「どろん」など、つくる過程の記録です。', body, '/diary/')
 
@@ -760,7 +770,7 @@ def build_guestbook():
 <p class="r-center"><b id="gb-total">読みこみ中…</b></p>
 <div id="gb-list" class="gb-list" aria-live="polite"></div>
 <p class="r-center"><button class="r-btn" type="button" id="gb-more" hidden>もっと読む</button></p>
-<hr class="r-hr"><div class="r-clap" data-page="guestbook"><button type="button" class="r-btn">👏 拍手する</button> <b class="r-clap-n">0</b> ぱちぱち<br><input type="text" maxlength="100" placeholder="ひとこと（管理人にだけ届きます・なくてもOK）" aria-label="拍手にそえるひとこと"><p class="r-clap-out r-small" aria-live="polite"></p></div>
+<hr class="r-hr"><div class="r-clap" data-page="guestbook"><button type="button" class="r-btn">👏 拍手する</button> <b class="r-clap-n">0</b> ぱちぱち<br><input type="text" maxlength="100" placeholder="ひとこと（管理人にだけ届く・なくてOK）" aria-label="拍手にそえるひとこと"><p class="r-clap-out r-small" aria-live="polite"></p></div>
 <noscript><p class="r-warn">ゲストブックは JavaScript をオンにすると使えます。</p></noscript>""", '📖')}
 </div>
 <script src="/assets/guestbook.js" defer></script>'''
@@ -792,7 +802,7 @@ def build_links():
 <p class="r-center"><img src="/assets/retro/bnr-givetex.gif" width="88" height="31" alt="GiveTex のバナー"><br><span class="r-small">↑ うちのバナーです。<b>お持ち帰り</b>して使ってね（直リンクはごえんりょください）</span></p>
 <p class="r-small">リンク用のタグ：</p>
 <textarea class="r-code" readonly rows="3" onclick="this.select()">{code}</textarea>
-<hr class="r-hr"><div class="r-clap" data-page="links"><button type="button" class="r-btn">👏 拍手する</button> <b class="r-clap-n">0</b> ぱちぱち<br><input type="text" maxlength="100" placeholder="ひとこと（管理人にだけ届きます・なくてもOK）" aria-label="拍手にそえるひとこと"><p class="r-clap-out r-small" aria-live="polite"></p></div>""", '🔗')}
+<hr class="r-hr"><div class="r-clap" data-page="links"><button type="button" class="r-btn">👏 拍手する</button> <b class="r-clap-n">0</b> ぱちぱち<br><input type="text" maxlength="100" placeholder="ひとこと（管理人にだけ届く・なくてOK）" aria-label="拍手にそえるひとこと"><p class="r-clap-out r-small" aria-live="polite"></p></div>""", '🔗')}
 </div>'''
     page('links/index.html', 'リンク集 | GiveTex', 'GiveTex のリンク集。サイトの中のブースと、管理人の note・TALES・LINE スタンプ・unityroom・GitHub へのバナー。相互リンク募集中。', body, '/links/')
 
