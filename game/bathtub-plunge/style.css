@@ -174,3 +174,6 @@ body.nodive #diveBtn { opacity: 0.35; }
   #msg { bottom: auto; top: 54px; }
   #toast { top: 8%; }
 }
+
+/* WebGL が使えない時の直し方 */
+#title .webgl-fix { font-size: 0.86em; line-height: 1.6; opacity: 0.88; text-align: left; max-width: 34em; margin: 10px auto 0; }

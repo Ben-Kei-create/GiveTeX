@@ -208,3 +208,6 @@ body.en #tEn { font-family: var(--brush); letter-spacing: 0.12em; font-size: 14p
   #line p { font-size: 14px; }
   #toast { top: 8%; }
 }
+
+/* WebGL が使えない時の直し方 */
+#title .webgl-fix { font-size: 0.86em; line-height: 1.6; opacity: 0.88; text-align: left; max-width: 34em; margin: 10px auto 0; }

@@ -86,3 +86,6 @@ button.cube.used { opacity: 0.35; }
   #msg p { font-size: 14px; }
   .dial { width: 62px; height: 62px; }
 }
+
+/* WebGL が使えない時の直し方 */
+#title .webgl-fix { font-size: 0.86em; line-height: 1.6; opacity: 0.88; text-align: left; max-width: 34em; margin: 10px auto 0; }

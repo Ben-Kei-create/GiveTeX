@@ -201,3 +201,6 @@ body:not(.touch) #acts button { pointer-events: none; opacity: 0.85; }
   #toast { top: 8%; }
   #noise, #hull { top: 8px; bottom: auto; }
 }
+
+/* WebGL が使えない時の直し方 */
+#title .webgl-fix { font-size: 0.86em; line-height: 1.6; opacity: 0.88; text-align: left; max-width: 34em; margin: 10px auto 0; }

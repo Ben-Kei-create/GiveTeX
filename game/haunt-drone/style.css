@@ -173,3 +173,6 @@ body.touch #sig { bottom: auto; top: calc(max(9vh, 96px) + 30px); }
   #msg { bottom: auto; top: 54px; }
   #feed .bl, #feed .br { bottom: 4vh; } #readout, #sig { bottom: calc(4vh + 2px); }
 }
+
+/* WebGL が使えない時の直し方 */
+#title .webgl-fix { font-size: 0.86em; line-height: 1.6; opacity: 0.88; text-align: left; max-width: 34em; margin: 10px auto 0; }

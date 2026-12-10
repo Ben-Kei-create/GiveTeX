@@ -8,7 +8,7 @@
 <title>夜の理科室（After-School Lab）| GiveTex ゲームブース</title>
 <meta name="description" content="夜の理科室に閉じ込められた。理科の知識で鍵をあけて脱出するホラー（約10〜15分）。">
 <link rel="canonical" href="https://www.givetex.org/game/after-school-lab/">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <style>
 .gt-back{position:fixed;right:12px;bottom:12px;z-index:5;padding:6px 10px;font-size:12px;color:var(--dim);background:rgba(16,21,43,.75);border:1px solid var(--line);border-radius:8px;text-decoration:none}
 .gt-back:hover,.gt-back:focus-visible{color:var(--text)}
@@ -78,7 +78,7 @@
 <div id="ending"></div>
 
 <a class="gt-back" href="/game/">◀ ゲームブース</a>
-<div class="gt-nogl" id="gtNoGL" role="alert"><p>このブラウザでは 3D（WebGL）が使えないため、ゲームを表示できませんでした。<br>Chrome・Safari・Edge・Firefox の最新版で開くか、ブラウザの設定で「ハードウェアアクセラレーション」をオンにしてみてください。<br><br><a href="/game/">◀ ゲームブースにもどる</a></p></div>
+<div class="gt-nogl" id="gtNoGL" role="alert"><p>このブラウザでは 3D（WebGL）が使えないため、ゲームを表示できませんでした。<br>PCのChromeなら「設定 &gt; システム」の「グラフィック アクセラレーションが使用可能な場合は使用する」をオンにして、Chromeを再起動すると遊べることが多いです。ほかのブラウザにも「ハードウェア アクセラレーション」の設定があります。<br><br><a href="/game/">◀ ゲームブースにもどる</a></p></div>
 <script>
 (function () {
   function noGL() { document.getElementById('gtNoGL').classList.add('show'); }
@@ -86,7 +86,7 @@
   try { var c = document.createElement('canvas'); ok = !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) {}
   if (!ok) { noGL(); return; }
   window.addEventListener('error', function (e) { if (!document.getElementById('startBtn').textContent) noGL(); });
-  var s = document.createElement('script'); s.src = 'game.js'; document.body.appendChild(s);
+  var s = document.createElement('script'); s.src = 'game.js?v=2'; document.body.appendChild(s);
 })();
 </script>
 </body>
