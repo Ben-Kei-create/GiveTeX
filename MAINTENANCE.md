@@ -191,6 +191,7 @@ python3 -I tools/migrate_note.py /tmp/note-data .
   5. 変わっていたら main にコミット（Vercel が自動で公開）。手動実行は Actions 画面の Run workflow。
 - **手で作業したときも、最後に** `python3 -I tools/build_retro.py && node tools/build_index.js && python3 -I tools/seo.py` を実行してください（seo.py がシェア用タグ・RSS・サイトマップを入れます）。
 - **シェア用画像**：`assets/og/*.jpg`。デザインを大きく変えたら、ローカルでサイトを配信して `node tools/build_og.js http://127.0.0.1:8787` で撮り直し。note の記事は記事の表紙画像を使います。
+  - ページ自身の画像（`assets/og/p/`）がないときは、いちばん近い親のブースの画像を使う（例：アプリのサポート・プライバシー → そのアプリの画像）。創作ブースとゲストブックは `og_shots.js` が撮らないので、`assets/og/sousaku.jpg`・`guestbook.jpg` を手で置いている（ゲストブックはみんなの書きこみが写らない上のほうだけ）。
 - **RSS**：`/note/feed.xml`（note の新着30本・リンク先は note）、`/diary/feed.xml`（開発日記）。
 - **sitemap.xml** は seo.py が自動生成（noindex・創作ブース・note が本家の記事は入れない）。
 
