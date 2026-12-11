@@ -588,3 +588,8 @@ html, body { overflow-x: clip; } /* 窓を画面の端まで動かしても、�
   .r-gh-g i, .r-gh-m u { width: 6px; } .r-gh-g i { height: 6px; } .r-gh-m u { font-size: 8px; }
 }
 @media (min-width: 601px) { .r-gh-br { display: none; } }
+/* 記事の一覧（/articles/） */
+ul.r-arts li.r-art { margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px dashed #c0c0c0; line-height: 1.7; overflow-wrap: anywhere; }
+ul.r-arts li.r-art:last-child { border-bottom: 0; }
+ul.r-arts li.r-art > a b { font-size: 15px; }
+.r-art-tag { display: inline-block; margin: 4px 6px 0 0; padding: 0 6px; font-size: 11px; background: #ffffcc; border: 1px solid #c9b200; color: #6b5a00; }

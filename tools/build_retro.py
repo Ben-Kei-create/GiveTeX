@@ -796,6 +796,27 @@ def build_links():
 </div>'''
     page('links/index.html', 'リンク集 | GiveTex', 'GiveTex のリンク集。サイトの中のブースと、管理人の note・TALES・LINE スタンプ・unityroom・GitHub へのバナー。相互リンク募集中。', body, '/links/')
 
+# ================= 記事の一覧（/articles/） =================
+def build_articles():
+    """記事（/articles/*.html）の一覧ページ。並びは ARTICLES の順（新しい順）。説明・日付・タグ・読む時間は各記事から読む"""
+    rows = []
+    for h, title in ARTICLES:
+        f = R / h.lstrip('/')
+        if not f.exists(): continue
+        a = f.read_text(encoding='utf-8')
+        desc = html.unescape((re.search(r'<meta name="description" content="([^"]*)"', a) or [0, ''])[1])
+        meta = re.search(r'<div class="article-meta">\s*<span>([\d.]+)</span>\s*<span>(?:約)?(\d+)(?: min read|分で読めます)</span>', a)
+        date, mins = (meta.group(1), meta.group(2)) if meta else ('', '')
+        tags = re.findall(r'<span class="tag">([^<]+)</span>', a)[:4]
+        pr = 'アフィリエイト広告（PR）' in a
+        tg = ''.join(f'<span class="r-art-tag">{E(x)}</span>' for x in tags)
+        info = ' ／ '.join(x for x in [date.replace('.', '/'), f'約{mins}分で読めます' if mins else '', 'PR を含みます' if pr else ''] if x)
+        rows.append(f'<li class="r-art"><a href="{h}"><b>{E(title)}</b></a><br><span class="r-small">{E(info)}</span><br>{E(desc)}<br>{tg}</li>')
+    body = f"""<div class="r-page" role="main">
+{win('記事 - AI・学びのお役立ち', f'<p>AI の使い方、プログラミングの学び方、ブログやアプリづくりのことを、<b>教育 × IT</b> の目線でまとめた記事です。新しい順に並んでいます。</p><hr class="r-hr"><ul class="r-list r-arts">{"".join(rows)}</ul><hr class="r-hr"><p class="r-small">※ 一部の記事には、アフィリエイト広告（PR）が含まれます。くわしくは<a href="/privacy.html">プライバシーポリシー</a>をごらんください。</p>', '📄', status=[f'{len(rows)} 本の記事'])}
+</div>"""
+    page('articles/index.html', '記事一覧 - AI・学びのお役立ち | GiveTex', 'GiveTex の記事一覧。AI の使い方、プログラミングの学び方、AI での画像生成、ブログの始め方など、教育 × IT のお役立ち記事をまとめています。', body, '/#articles')
+
 # ================= 手で書いたページのヘッダーも最新に =================
 def sync_static_headers():
     """記事・404・お問い合わせ・プライバシーの上部（ロゴ・テロップ・メニュー）を、ほかのページと同じ最新のものにそろえる"""
@@ -836,7 +857,7 @@ def build_sitemap_page():
             ('/doron/', 'どろん（オカルト）', [('/doron/#relics', 'relics'), ('/doron/#reikai', '霊界案内所'), ('/doron/#c-circle', 'Cサークル')]),
             ('/note/', 'note ブース', []), ('/stamp/', 'スタンプブース', []), ('/game/', 'ゲームブース', []), ('/museum/', '美術館ブース', []),
             ('/ramen/', 'ラーメンブース', []), ('/socafe/', '素カフェ（素材カフェ）', []), ('/gakko/', 'Gakko ブース（先生と生徒の道具箱）', [('/gakko/#sensei', '先生の道具'), ('/gakko/#seito', '生徒の道具')]), ('/manga/', 'マンガブース', []), ('/movie/', '映画ブース（C-Log Web）', []), ('/bookmarks/', 'ブックマーク（裏口）', []),
-            ('/#articles', 'お役立ち記事', [(h, t) for h, t in ARTICLES])]
+            ('/articles/', 'お役立ち記事', [(h, t) for h, t in ARTICLES])]
     def node(h, t, kids, last):
         k = ''.join(node(a, b, [], i == len(kids) - 1) for i, (a, b) in enumerate(kids))
         return f'<li><a href="{h}">{E(t)}</a>' + (f'<ul>{k}</ul>' if k else '') + '</li>'
@@ -895,7 +916,7 @@ def build_activities():
 </div>'''
     page('activities/index.html', '活動一覧 | GiveTex', 'GiveTexの管理人の活動一覧。アプリ開発、Kindle出版、マンガ・小説、YouTube、技術記事などの入口と、今日の活動の記録です。', body, '/activities/')
 
-build_index(); build_diary(); build_about(); build_guestbook(); build_links(); build_activities(); sync_static_headers(); build_app_diaries(); build_sitemap_page()  # books は pop デザインのまま（再生成しない）
+build_index(); build_diary(); build_about(); build_guestbook(); build_links(); build_activities(); build_articles(); sync_static_headers(); build_app_diaries(); build_sitemap_page()  # books は pop デザインのまま（再生成しない）
 
 def build_diary_feed():
     """開発日記の RSS（/diary/feed.xml）"""
