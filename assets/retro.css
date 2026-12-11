@@ -593,3 +593,12 @@ ul.r-arts li.r-art { margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px 
 ul.r-arts li.r-art:last-child { border-bottom: 0; }
 ul.r-arts li.r-art > a b { font-size: 15px; }
 .r-art-tag { display: inline-block; margin: 4px 6px 0 0; padding: 0 6px; font-size: 11px; background: #ffffcc; border: 1px solid #c9b200; color: #6b5a00; }
+/* ホームの「数字で見る GiveTex」：ラベルと数字を1枚のカードに（スマホ2列・PC4列） */
+ul.r-stats { list-style: none; margin: 10px auto 6px; padding: 4px; max-width: 640px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: #c0c0c0; border: 2px outset #ffffff; }
+ul.r-stats li { margin: 0; min-width: 0; }
+ul.r-stats a { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; text-decoration: none; color: #000; background: #ffffff; border: 2px inset #808080; }
+ul.r-stats a:hover, ul.r-stats a:focus-visible { background: #ffffcc; }
+.r-st-l { display: block; background: #000080; color: #ffffff; font: 12px/1.35 "DotGothic16", sans-serif; padding: 3px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r-st-n { display: block; padding: 4px 6px 5px; text-align: center; white-space: nowrap; font-size: 12px; color: #333; }
+.r-st-n b { font: normal 28px/1 "VT323", monospace; color: #000080; margin-right: 3px; }
+@media (max-width: 600px) { ul.r-stats { grid-template-columns: repeat(2, 1fr); } .r-st-l { font-size: 12.5px; } }

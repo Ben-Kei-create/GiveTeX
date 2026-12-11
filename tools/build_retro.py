@@ -564,7 +564,10 @@ document.write(rGreeting());
 <p class="r-center"><b>GiveTex</b>（ギブテックス）のホームページへ ようこそ！<br>
 ここでは <font color="#d10056"><b>教育 × IT</b></font> をテーマに、自作のアプリ、Kindle電子書籍「ドパ読！」、<br class="pc">オカルトブース「どろん」、それから開発日記などを置いています。<br>
 ゆっくりしていってくださいね。</p>
-<table class="r-tbl r-stats" summary="数字で見るGiveTex"><tr><th>App Store 公開中</th><th>開発中のアプリ</th><th>ドパ読！</th><th>note</th></tr><tr><td class="r-center"><b>{len(RELEASED)}</b> 本</td><td class="r-center"><b>{len(DEV)}</b> 本</td><td class="r-center"><b>{TOTAL}</b> 冊</td><td class="r-center"><b>{N_NOTE}</b> 本</td></tr><tr><th>TALES 連載</th><th>LINE スタンプ</th><th>unityroom</th><th>開発日記</th></tr><tr><td class="r-center"><b>{N_TALES}</b> 話</td><td class="r-center"><b>{len(STAMP_SETS)}</b> セット</td><td class="r-center"><b>{N_GAMES}</b> 本</td><td class="r-center"><b>{len(DIARY)}</b> 件</td></tr><tr><th>素カフェ（無料）</th><th>教材プリント</th><th>ボードゲーム</th><th>映画の候補</th></tr><tr><td class="r-center"><a href="/socafe/"><b>{N_SOZAI}</b> 品</a></td><td class="r-center"><a href="/socafe/"><b>{N_STUDY}</b> 点</a></td><td class="r-center"><a href="/game/board/"><b>9</b> 種</a></td><td class="r-center"><a href="/movie/#watched"><b>{N_WATCH}</b> 本</a></td></tr></table>
+<ul class="r-stats" aria-label="数字で見る GiveTex">{"".join(f'<li><a href="{h}"{x}><span class="r-st-l">{l}</span><span class="r-st-n"><b>{n}</b>{u}</span></a></li>' for l, n, u, h, x in [
+  ('App Store 公開中', len(RELEASED), '本', '/apps/', ''), ('開発中のアプリ', len(DEV), '本', '/apps/', ''), ('ドパ読！', TOTAL, '冊', '/books/', ''), ('note', N_NOTE, '本', '/note/', ''),
+  ('TALES 連載', N_TALES, '話', 'https://tales.note.com/benkein', ' target="_blank" rel="noopener"'), ('LINE スタンプ', len(STAMP_SETS), 'セット', '/stamp/', ''), ('unityroom', N_GAMES, '本', '/game/', ''), ('開発日記', len(DIARY), '件', '/diary/', ''),
+  ('素カフェ（無料）', N_SOZAI, '品', '/socafe/', ''), ('教材プリント', N_STUDY, '点', '/socafe/', ''), ('ボードゲーム', 9, '種', '/game/board/', ''), ('映画の候補', N_WATCH, '本', '/movie/#watched', '')])}</ul>
 <p class="r-small r-center">最終更新日：{UPDATED}</p>'''
     apps_icons = ''.join(icon(h or s, img, n, '★公開中', ext=not h) for h, img, n, d, s in RELEASED)
     apps_icons += ''.join(icon(f'/apps/{k}/', f'/apps/{k}/images/icon.png' if k == 'doparika' else f'/apps/{k}/images/icon.jpg', n, '申請済み' if k == 'doparika' else '準備中', dev=True) for k, n, d in DEV)
