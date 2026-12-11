@@ -10,7 +10,8 @@ SITE = 'https://www.givetex.org'
 X = lambda s: html.escape(str(s), quote=True)
 # パスの先頭 → シェア用画像
 OG = [('apps/', 'apps'), ('books/', 'books'), ('doron/', 'doron'), ('note/', 'note'), ('stamp/', 'stamp'), ('game/', 'game'), ('museum/', 'museum'),
-      ('ramen/', 'ramen'), ('movie/', 'movie'), ('bookmarks/', 'bookmarks'), ('diary/', 'diary'), ('contact/', 'contact')]
+      ('ramen/', 'ramen'), ('movie/', 'movie'), ('bookmarks/', 'bookmarks'), ('diary/', 'diary'), ('contact/', 'contact'),
+      ('sousaku/', 'sousaku'), ('guestbook/', 'guestbook')]  # 創作ブースとゲストブックは og_shots.js が撮らないので、ここに置いた画像を使う
 FEEDS = {'index.html': [('note', '/note/feed.xml'), ('開発日記', '/diary/feed.xml')], 'note/index.html': [('note', '/note/feed.xml')], 'diary/index.html': [('開発日記', '/diary/feed.xml')]}
 
 def js_json(path, var):
@@ -42,6 +43,10 @@ def og_block(t, rel, covers, book_covers={}):
     url = canon if canon.startswith(SITE) else SITE + '/' + (rel[:-10] if rel.endswith('index.html') else rel)
     img = next((f'/assets/og/{n}.jpg' for pre, n in OG if rel.startswith(pre)), '/assets/og/home.jpg')
     shot = og_shot(rel)  # ページ自身のスクリーンショット（tools/og_shots.js）があれば、それを使う
+    if not shot and not rel.startswith(('note/', 'books/')):  # なければ、いちばん近い親のブースの画像（例：apps/uzacal/privacy/ → アプリ「uzacal」、manga/read/ → マンガブース）
+        parts = rel.split('/')[:-1]
+        while parts and not shot:
+            shot = og_shot('/'.join(parts) + '/index.html'); parts.pop()
     if shot: img = shot
     slug = rel[len('note/posts/'):-5] if rel.startswith('note/posts/') else ''
     if slug in covers: img = covers[slug]
