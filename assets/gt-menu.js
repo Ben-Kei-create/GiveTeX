@@ -56,7 +56,7 @@
     if (!isBooth || booth === 'stamp' || !new RegExp('^/' + booth + '/(index\\.html)?$').test(here)) return; // ブースの入口のページの、いちばん下にだけ出す
     var box = document.createElement('nav'); box.className = 'gtt'; box.setAttribute('aria-label', 'ブースめぐり');
     var h = document.createElement('p'); h.className = 'gtt-h'; h.innerHTML = '<b>ブースめぐり</b>';
-    h.appendChild(document.createTextNode(nSeen >= TOUR.length ? '全ブース制覇！ おめでとう！' : TOUR.length + 'つのうち ' + nSeen + 'つ まわりました'));
+    h.appendChild(document.createTextNode(nSeen >= TOUR.length ? '全ブース制覇！ おめでとう！' : TOUR.length + 'ブースのうち ' + nSeen + 'ブース まわりました'));
     box.appendChild(h);
     var ul = document.createElement('ul'); ul.className = 'gtt-dots';
     TOUR.forEach(function (t) { var li = document.createElement('li'), a = document.createElement('a'); a.href = '/' + t[0] + '/'; a.textContent = (seen.indexOf(t[0]) >= 0 ? '✓ ' : '') + t[1];
