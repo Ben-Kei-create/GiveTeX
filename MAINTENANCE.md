@@ -146,6 +146,8 @@ python3 -I tools/migrate_note.py /tmp/note-data .
 - 「当サイトはアフィリエイト広告を利用しています」の帯は、毎日かわる名言「今日のひとこと」に変えました（`assets/quote.js` の一覧に足すだけで増やせます）。
 - A8.net の広告（2026-11-30 から表示）：
   - 記事（/articles/）：本文の中の `.cta-box`（小さめ・左上に「PR」）。記事の冒頭に「この記事にはアフィリエイト広告（PR）が含まれます」。
+  - 記事の一覧ページ `/articles/` は `tools/build_retro.py` の `build_articles()` が生成（並びは `ARTICLES`、日付・読む時間・タグ・PR の有無は各記事から読む）。各記事の「← 記事一覧に戻る」はここへ。
+  - note ブースの記事：本文に Amazon（amzn.to など）・もしも・A8 のリンクがあると、見出しの下に「この記事には広告（アフィリエイトリンク）が含まれます。」を自動で出す（`tools/build_note.py` の `AFF`）。
   - 開発日記・アプリ一覧・マンガ・素カフェ：`assets/a8.js` の小さな PR カード（1行・高さ約56px）。広告は `ADS`、出す場所は `PLACES`。読みこむページは `tools/seo.py` の `A8_PAGES`。
   - リンク切れの見分け方：`curl -sI 'https://px.a8.net/svt/ejp?a8mat=…'` のリダイレクト先が広告主のサイトなら生きている。`coreda.jp` に飛ぶのは、提携が切れた（終了した）広告。
   - 2026-12-01 時点で切れていたもの：Skill Hacks・テックキッズスクール（記事の枠は template で非表示、PR カードからも外した）。
