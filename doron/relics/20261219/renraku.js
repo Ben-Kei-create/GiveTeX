@@ -227,7 +227,7 @@
     if (e.button > 0 || drag) return;
     var li = e.target.closest('.rc'); if (!li || e.target.closest('button:not(.rc-img)')) return;
     var it = find(li.getAttribute('data-i')); if (!it || it.pend || items.length < 2) return;
-    press = { li: li, it: it, id: e.pointerId, x: e.clientX, y: e.clientY, t: setTimeout(function () { lift(e.pointerId); }, 420) };
+    press = { li: li, it: it, id: e.pointerId, x: e.clientX, y: e.clientY, t: setTimeout(function () { lift(e.pointerId); }, window.REN_HOLD >= 0 ? window.REN_HOLD : 420) };
   });
   function cancelPress() { if (press) { clearTimeout(press.t); press = null; } }
   function lift(pid) {

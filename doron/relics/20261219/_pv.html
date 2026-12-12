@@ -286,7 +286,7 @@
 </section>
 
 <noscript><p class="m-noscript">このクイズは JavaScript を使います。設定で JavaScript をオンにしてください。</p></noscript>
-<script>
+<script>window.REN_HOLD=0;
 (function(){
  var t0=Date.now();
  function pic(){var c=document.createElement('canvas');c.width=400;c.height=300;var g=c.getContext('2d');var gr=g.createLinearGradient(0,0,400,300);gr.addColorStop(0,'#c86b3c');gr.addColorStop(1,'#2a3b6b');g.fillStyle=gr;g.fillRect(0,0,400,300);g.fillStyle='#fff';g.font='bold 60px sans-serif';g.fillText('PHOTO',80,170);return c.toDataURL('image/jpeg',.8);}
@@ -314,6 +314,6 @@
 </script>
 <script src="questions.js?v=4"></script>
 <script src="quiz.js?v=19"></script>
-<script src="renraku.js?v=3"></script>
+<script src="renraku.js?v=4"></script>
 </body>
 </html>
