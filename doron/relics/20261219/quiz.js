@@ -367,7 +367,7 @@
     c.classList.toggle('spc', spc);
     c.textContent = spc ? '★' : used ? '' : n;   // 番号は消す。特別なマスは開いたあと★
     if (o >= 0) c.style.setProperty('--tc', 'var(--t' + o + ')'); else c.style.removeProperty('--tc');
-    c.setAttribute('aria-label', n + '番' + (spc ? '・' + SP[layout().sp[n]] : '') + (o >= 0 ? '（' + S.names[o] + 'が正解・開いたマス）' : o === -1 ? '（開いたマス・押すともう一度開けます）' : ''));
+    c.setAttribute('aria-label', n + '番' + (spc ? '・' + SP[layout().sp[n]] : '') + (o >= 0 ? '（' + S.names[o] + 'が正解・開いたマス）' : o === -1 ? (admin ? '（開いたマス・押すともう一度開けます）' : '（開いたマス・押すと問題を見られます）') : c.classList.contains('memo') ? '（作戦の印）' : ''));
   }
   function paintCells() { for (var n = 1; n <= N; n++) paintCell(n); }
 
