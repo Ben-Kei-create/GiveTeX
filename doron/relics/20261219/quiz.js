@@ -78,7 +78,7 @@
     if (mode !== 'board' && mode !== 'score' && mode !== 'kikaku') mode = 'menu';
     closeQ(true);
     document.body.setAttribute('data-mode', mode);
-    if (mode === 'menu') { unlock(); paintMenu(); window.scrollTo(0, 0); } else lockLandscape();
+    if (mode === 'menu') { unlock(); paintMenu(); window.scrollTo(0, 0); requestAnimationFrame(fitTitle); } else lockLandscape();
     if (history.replaceState) history.replaceState(null, '', mode === 'menu' ? location.pathname : '#' + mode);
     paintTeams();
     if (mode === 'kikaku') requestAnimationFrame(function () { snapGame(false); });
@@ -378,6 +378,16 @@
   }
   setInterval(checkLife, 60 * 1000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) checkLife(); });
+
+  // タイトルは1行のまま。幅が足りないときは改行せず文字を小さくする
+  function fitTitle() {
+    var h1 = $('.m-event'), sp = h1 && h1.firstElementChild; if (!sp || !h1.clientWidth) return;
+    h1.style.fontSize = '';
+    var w = h1.clientWidth, fs = parseFloat(getComputedStyle(h1).fontSize);
+    while (sp.scrollWidth > w && fs > 14) { fs -= 1; h1.style.fontSize = fs + 'px'; }
+  }
+  fitTitle(); window.addEventListener('resize', fitTitle);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
 
   paintCells(); paintTeams(); paintMenu();
   var h = location.hash.slice(1);
