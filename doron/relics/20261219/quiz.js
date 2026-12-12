@@ -86,9 +86,7 @@
         var li = document.createElement('li'); li.style.setProperty('--tc', 'var(--t' + t + ')');
         if (box === mList) {
           var r = document.createElement('i'); r.className = 'm-rank';
-          r.textContent = anyScore ? rank(t) + '位' : '−';
-          if (anyScore && rank(t) === 1) li.className = 'top';
-          li.appendChild(r);
+          if (anyScore) { r.textContent = rank(t) + '位'; li.appendChild(r); if (rank(t) === 1) li.className = 'top'; }
         }
         var s = document.createElement('span'); s.textContent = S.names[t];
         var b = document.createElement('b'); b.textContent = S.scores[t];
@@ -265,7 +263,7 @@
     var el = nums[t];
     if (reduce || from === to) { el.textContent = to; return; }
     var t0 = performance.now(), dur = 380;
-    (function step(now) { var k = Math.min(1, (now - t0) / dur), v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); el.textContent = v; if (k < 1) requestAnimationFrame(step); })(t0);
+    (function step(now) { var k = Math.max(0, Math.min(1, (now - t0) / dur)), v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); el.textContent = v; if (k < 1) requestAnimationFrame(step); })(t0);
     var tk = document.createElement('span'); tk.className = 'tick ' + (to > from ? 'up' : 'down'); tk.textContent = (to > from ? '+' : '−') + Math.abs(to - from);
     el.parentNode.appendChild(tk); setTimeout(function () { tk.remove(); }, 850);
   }
