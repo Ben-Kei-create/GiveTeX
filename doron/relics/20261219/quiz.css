@@ -39,8 +39,9 @@ body:not([data-mode=menu]) .menu{display:none}
 .m-list li{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:end;column-gap:6px;padding:10px 12px 10px 14px;border-radius:12px;background:#ffffff08;border-left:6px solid var(--tc);min-width:0}
 .m-list li.top{background:color-mix(in srgb,var(--tc) 16%,#ffffff08);box-shadow:0 0 0 1.5px var(--acc)}
 .m-rank{grid-column:1;grid-row:1;font:700 11px/1 var(--mono);font-style:normal;color:var(--acc);padding:3px 6px;border:1px solid var(--line);border-radius:999px;align-self:center}
-.m-list span{grid-column:2;grid-row:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center}
-.m-list li:not(:has(.m-rank)) span{grid-column:1/3}
+.m-list .m-name{grid-column:2;grid-row:1;min-width:0;width:100%;font:700 14px/1.3 var(--serif);color:var(--ink);background:none;border:none;border-bottom:1.5px dashed #e0b25a44;border-radius:0;padding:2px 0;align-self:center;text-overflow:ellipsis}
+.m-list .m-name:focus{outline:none;border-bottom-color:var(--acc);background:#ffffff0a}
+.m-list li:not(:has(.m-rank)) .m-name{grid-column:1/3}
 .m-list b{grid-column:1/3;grid-row:2;justify-self:end;margin-top:4px;font:700 clamp(30px,10vw,40px)/1 var(--mono);color:#fff2cf;font-variant-numeric:tabular-nums;padding-right:1.1em}
 .m-list small{position:absolute;right:12px;bottom:12px;font-size:12px;color:var(--sub)}
 .m-tools{display:flex;justify-content:center;gap:10px;margin:0}
@@ -97,8 +98,8 @@ body[data-mode=score] .score{display:grid;grid-template-rows:1fr auto;gap:max(8p
 .tick.up{color:#ffd27a}.tick.down{color:#ff9e88}
 @keyframes tick{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-60%)}}
 .sc-ctrl{display:flex;align-items:center;gap:max(8px,1.4cqw)}
-.sc-sel{flex:1;margin:0;text-align:center;font-size:clamp(13px,4.4cqh,22px);color:var(--sub)}
-.sc-sel b{color:var(--ink)}
+.sc-sel{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sc-ctrl .sc-step{margin-left:auto}
 .sc-step{flex:none;display:flex;gap:max(3px,.5cqw);padding:3px;border:1.5px solid var(--line);border-radius:999px}
 .sc-step button{border:none;background:none;border-radius:999px;min-width:max(40px,11cqh);padding:max(6px,1.8cqh) max(6px,.8cqw);font:700 clamp(13px,4.4cqh,22px)/1 var(--mono);color:var(--sub)}
 .sc-step button[aria-checked=true]{background:var(--acc);color:#2a1a0c}

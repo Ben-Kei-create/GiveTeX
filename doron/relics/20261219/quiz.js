@@ -79,16 +79,19 @@
   var bTeams = $('.b-teams'), mList = $('.m-list');
   function rank(t) { var r = 1; for (var u = 0; u < 4; u++) if (S.scores[u] > S.scores[t]) r++; return r; }
   function paintTeams(bumpT) {
-    bTeams.innerHTML = ''; mList.innerHTML = '';
+    var editing = mList.contains(document.activeElement) && document.activeElement.tagName === 'INPUT';
+    bTeams.innerHTML = ''; if (!editing) mList.innerHTML = '';
     var anyScore = S.scores.some(function (v) { return v !== 0; });
     for (var t = 0; t < 4; t++) {
-      [bTeams, mList].forEach(function (box) {
+      (editing ? [bTeams] : [bTeams, mList]).forEach(function (box) {
         var li = document.createElement('li'); li.style.setProperty('--tc', 'var(--t' + t + ')');
         if (box === mList) {
           var r = document.createElement('i'); r.className = 'm-rank';
           if (anyScore) { r.textContent = rank(t) + '位'; li.appendChild(r); if (rank(t) === 1) li.className = 'top'; }
         }
-        var s = document.createElement('span'); s.textContent = S.names[t];
+        var s;
+        if (box === mList) { s = nameInput(t); s.className = 'm-name'; }
+        else { s = document.createElement('span'); s.textContent = S.names[t]; }
         var b = document.createElement('b'); b.textContent = S.scores[t];
         if (bumpT === t && !reduce) b.className = 'bump';
         li.appendChild(s); li.appendChild(b);
@@ -97,6 +100,18 @@
       });
     }
     paintScore(); paintQTeams();
+  }
+  // チーム名は、名前を押すとその場で書きかえられる（メニューと得点板）
+  function nameInput(t) {
+    var name = document.createElement('input'); name.type = 'text'; name.maxLength = 12; name.value = S.names[t];
+    name.setAttribute('aria-label', (t + 1) + '番目のチームの名前（押すと変えられます）');
+    name.addEventListener('change', function () { setName(t, name.value); });
+    name.addEventListener('keydown', function (e) { if (e.key === 'Enter') name.blur(); });
+    name.addEventListener('blur', function () { setTimeout(function () { paintTeams(); }, 0); });
+    return name;
+  }
+  function setName(t, v) {
+    S.names[t] = String(v).trim() || 'チーム' + 'ABCD'.charAt(t); save(); paintTeams(); paintCells();
   }
   function paintMenu() {
     var n = Object.keys(S.opened).length;
@@ -231,9 +246,7 @@
   for (var p = 0; p < 4; p++) (function (t) {
     var d = document.createElement('div'); d.className = 'sc-p'; d.setAttribute('role', 'radio'); d.tabIndex = t === 0 ? 0 : -1;
     d.style.setProperty('--tc', 'var(--t' + t + ')');
-    var name = document.createElement('input'); name.className = 'sc-name'; name.type = 'text'; name.maxLength = 12; name.value = S.names[t];
-    name.setAttribute('aria-label', (t + 1) + '番目のチームの名前');
-    name.addEventListener('change', function () { S.names[t] = name.value.trim() || 'チーム' + 'ABCD'.charAt(t); name.value = S.names[t]; save(); paintTeams(); paintCells(); });
+    var name = nameInput(t); name.className = 'sc-name';
     name.addEventListener('click', function (e) { e.stopPropagation(); pick(t); });
     var num = document.createElement('div'); num.className = 'sc-num'; num.textContent = S.scores[t];
     d.appendChild(name); d.appendChild(num); nums[t] = num;
@@ -255,9 +268,7 @@
       var inp = d.querySelector('input'); if (document.activeElement !== inp) inp.value = S.names[t];
       if (t !== rolling) nums[t].textContent = S.scores[t];
     });
-    $('.sc-sel').innerHTML = '';
-    var b = document.createElement('b'); b.textContent = S.names[sel];
-    $('.sc-sel').appendChild(b); $('.sc-sel').appendChild(document.createTextNode(' をえらんでいます'));
+    $('.sc-sel').textContent = S.names[sel] + 'をえらんでいます'; // 読み上げ用（画面には出さない）
   }
   function roll(t, from, to) {
     var el = nums[t];
