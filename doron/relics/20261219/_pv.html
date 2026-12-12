@@ -285,7 +285,7 @@
 </section>
 
 <noscript><p class="m-noscript">このクイズは JavaScript を使います。設定で JavaScript をオンにしてください。</p></noscript>
-<script>window.REN_HOLD=0;
+<script>window.REN_HOLD=/hold0/.test(location.search)?0:-1;
 (function(){
  var t0=Date.now();
  function pic(){var c=document.createElement('canvas');c.width=400;c.height=300;var g=c.getContext('2d');var gr=g.createLinearGradient(0,0,400,300);gr.addColorStop(0,'#c86b3c');gr.addColorStop(1,'#2a3b6b');g.fillStyle=gr;g.fillRect(0,0,400,300);g.fillStyle='#fff';g.font='bold 60px sans-serif';g.fillText('PHOTO',80,170);return c.toDataURL('image/jpeg',.8);}
