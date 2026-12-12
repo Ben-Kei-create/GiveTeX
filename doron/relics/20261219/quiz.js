@@ -34,7 +34,7 @@
   if (!okRank(S.rank)) S.rank = [1, 1, 1, 1];
   if (!S.rup || typeof S.rup !== 'object') S.rup = {};
   // 問題文が流れる速さ（1 とてもゆっくり 〜 5 とてもはやい）。管理人が問題画面で変え、「確定」でみんなの画面もそろう
-  var SPDS = ['とてもゆっくり', 'ゆっくり', 'ふつう', 'はやい', 'とてもはやい'], SPF = [2.1, 1.45, 1, .7, .45];
+  var SPDS = ['かなり遅い', '遅め', 'ふつう', '速め', 'かなり速い'], SPF = [2.1, 1.45, 1, .7, .45];
   S.spd = Math.max(1, Math.min(5, Math.round(Number(S.spd)) || 3));
   function used() { return S.scores.some(function (v) { return v !== 0; }) || Object.keys(S.opened || {}).length > 0 || S.rank.some(function (v) { return v !== 1; }); }
   function expired() { return used() && Number(S.since) > 0 && Date.now() - Number(S.since) > LIFE; }
