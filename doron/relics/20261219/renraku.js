@@ -105,14 +105,16 @@
   function render(enter) {
     var before = reduce ? null : rects();
     var seen = {};
-    items.forEach(function (it, n) {
-      seen[it.i] = 1;
+    items.forEach(function (it) { seen[it.i] = 1; });
+    for (var k in nodes) if (!seen[k]) { burn(nodes[k]); delete nodes[k]; }   // 消えたカードは、その場で燃えるように消す
+    var cur = list.firstChild;
+    items.forEach(function (it) {
       var li = nodes[it.i];
       if (!li) { li = nodes[it.i] = build(it); if (enter !== false && !reduce) li.classList.add('in'); }
       fill(li, it);
-      if (list.children[n] !== li) list.insertBefore(li, list.children[n] || null);
+      while (cur && cur.classList.contains('out')) cur = cur.nextSibling;
+      if (cur === li) cur = cur.nextSibling; else list.insertBefore(li, cur);
     });
-    for (var k in nodes) if (!seen[k]) { burn(nodes[k]); delete nodes[k]; }
     empty.hidden = items.length > 0;
     if (before) items.forEach(function (it) {   // 並びが変わったカードは、前の位置からすっと動かす
       var li = nodes[it.i], b = before[it.i]; if (b === undefined) return;
