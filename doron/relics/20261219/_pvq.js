@@ -409,11 +409,21 @@
   function karaoke(text) {
     clearInterval(timer);
     qText.innerHTML = '';
-    var spans = Array.from(text).map(function (ch) {
+    // 行頭に来てはいけない文字（、。？）ょ など）は前の文字と、行末に残してはいけない文字（「（ など）は次の文字と、
+    // 英数字の単語はひとかたまりにして、途中で改行しないようにする
+    var NOSTART = '、。，．,.!?！？」』）)】〕〉》・ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ々〜～…:：;；', NOEND = '「『（(【〔〈《';
+    var spans = [], grp = null, prev = '';
+    Array.from(text).forEach(function (ch) {
       var s = document.createElement('span');
-      if (ch === '\n') s.className = 'br'; else if (/\s/.test(ch)) s.className = 'sp'; else { s.className = 'ch'; s.textContent = ch; }
-      qText.appendChild(s); return s;
-    }).filter(function (s) { return s.className === 'ch'; });
+      if (ch === '\n' || /\s/.test(ch)) { s.className = ch === '\n' ? 'br' : 'sp'; qText.appendChild(s); grp = null; prev = ''; return; }
+      s.className = 'ch'; s.textContent = ch; spans.push(s);
+      var join = grp && (NOSTART.indexOf(ch) >= 0 || NOEND.indexOf(prev) >= 0 || (/[A-Za-z0-9]/.test(ch) && /[A-Za-z0-9]/.test(prev)));
+      if (join) {
+        if (grp.className !== 'kw') { var w = document.createElement('span'); w.className = 'kw'; qText.replaceChild(w, grp); w.appendChild(grp); grp = w; }
+        grp.appendChild(s);
+      } else { qText.appendChild(s); grp = s; }
+      prev = ch;
+    });
     qText.setAttribute('aria-label', text);
     fitQ();
     if (reduce) { spans.forEach(function (s) { s.classList.add('on', 'old'); }); return; }
@@ -432,7 +442,7 @@
     var size = parseFloat(getComputedStyle(qText).fontSize), min = 12, guard = 0;
     function over() { return qText.scrollHeight > qText.clientHeight + 1 || qText.scrollWidth > qText.clientWidth + 1; }
     function orphan() {   // 改行（\n）で区切ったどの段落でも、最後の行が1〜2文字だけなら縮める
-      var segs = [[]], kids = qText.children;
+      var segs = [[]], kids = qText.querySelectorAll('.ch, .br');
       for (var i = 0; i < kids.length; i++) { if (kids[i].classList.contains('br')) segs.push([]); else if (kids[i].classList.contains('ch')) segs[segs.length - 1].push(kids[i]); }
       return segs.some(function (g) {
         if (g.length < 2) return false;
@@ -445,7 +455,7 @@
     while ((over() || orphan()) && size > min && guard++ < 60) { size = Math.max(min, size * 0.95); qText.style.fontSize = size + 'px'; }
   }
   window.addEventListener('resize', function () { if (cur && !qd.hidden) fitQ(); });
-  function showAll() { clearInterval(timer); Array.prototype.forEach.call(qText.children, function (s) { s.classList.add('on', 'old'); }); }
+  function showAll() { clearInterval(timer); Array.prototype.forEach.call(qText.querySelectorAll('.ch'), function (s) { s.classList.add('on', 'old'); }); }
   function openQ(n, c) {
     if (opening) clearTimeout(opening), opening = 0;
     clearTimeout(winT); winning = false; $('.qd-win').hidden = true;

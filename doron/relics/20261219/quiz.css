@@ -227,6 +227,7 @@ body[data-role=admin] .b-teams button{pointer-events:none}
 .qd-text .ch.on.old{color:var(--ink);text-shadow:0 0 10px #ff9d3c44}
 .qd-text .sp{display:inline-block;width:.4em}
 .qd-text .br{flex-basis:100%;height:0}
+.qd-text .kw{display:inline-flex;white-space:nowrap}
 .qd-kind{grid-row:1;grid-column:1/-1;justify-self:center;margin:max(6px,2cqh) 0 0;padding:.3em 1.1em;border-radius:999px;font:800 clamp(13px,4.4cqh,24px)/1.2 var(--serif);letter-spacing:.12em;border:1.5px solid currentColor}
 .qd-kind[hidden]{display:none}
 .qd-kind[data-k=jama]{color:#ff8a7a;background:#c1502e22}
