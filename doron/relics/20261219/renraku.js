@@ -1,6 +1,7 @@
 /* relics 企画ブース：連絡（だれでも書けて、みんなが見られる掲示板）
    ・新しい連絡が上に積み重なる。横長のカードに文字・写真・イラスト（チョークで描く）
-   ・長押しで持ち上げて並べかえ。ロックすると、ロックを外すまで消せない
+   ・長押しで持ち上げて並べかえ。横にスワイプで消す（数秒は「もどす」で取り消せる）。ロック中はロックを外すまで消せない
+   ・時刻は1時間までは「◯秒前・◯分前」、それより前は 18:24:35 の形（日がちがえば 12/19 18:24:35）
    ・写真は端末で縮小（長い辺1000pxの JPEG、約180KBまで）してから送る
    ・同期は得点板が先。連絡を開いているときは3秒ごと、メニューでは15秒ごとに読み、ほかの画面では読まない */
 (function () {
@@ -21,19 +22,24 @@
     return s;
   }
   function hash(s) { var h = 0; for (var k = 0; k < s.length; k++) h = (h * 31 + s.charCodeAt(k)) | 0; return Math.abs(h); }
-  function ago(ms) {
-    var s = Math.max(0, Math.floor(ms / 1000));
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function when(ts) {
+    var s = Math.max(0, Math.floor((now() - ts) / 1000));
     if (s < 10) return 'たった今';
     if (s < 60) return s + '秒前';
     if (s < 3600) return Math.floor(s / 60) + '分前';
-    if (s < 86400) return Math.floor(s / 3600) + '時間前';
-    return Math.floor(s / 86400) + '日前';
+    var d = new Date(ts), t = new Date(now());
+    var hms = d.getHours() + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
+    return d.toDateString() === t.toDateString() ? hms : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hms;
   }
   function now() { return Date.now() + off; }
   var toastT = 0;
-  function toast(msg) {
-    toastEl.textContent = msg; toastEl.classList.add('on');
-    clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('on'); }, 2600);
+  function toast(msg, act, fn, ms) {
+    toastEl.textContent = msg;
+    toastEl.classList.toggle('act', !!act);
+    if (act) { var b = document.createElement('button'); b.type = 'button'; b.textContent = act; b.addEventListener('click', function () { toastEl.classList.remove('on'); fn(); }); toastEl.appendChild(b); }
+    toastEl.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('on'); }, ms || 2600);
   }
   function api(body) {
     ops++;
@@ -56,8 +62,7 @@
       '<button type="button" class="rc-img" aria-label="画像を大きく見る" hidden><img alt="" decoding="async"></button>' +
       '<p class="rc-t"></p>' +
       '<div class="rc-foot"><time class="rc-at"></time>' +
-      '<button type="button" class="rc-lock" aria-pressed="false"></button>' +
-      '<button type="button" class="rc-del" aria-label="この連絡を消す">×</button></div>' +
+      '<button type="button" class="rc-lock" aria-pressed="false"></button></div>' +
       '<span class="rc-seal" aria-hidden="true">封</span></div>';
     return li;
   }
@@ -79,9 +84,9 @@
     var lb = $('.rc-lock', li);
     if (lb.getAttribute('data-k') !== String(!!it.lk)) { lb.setAttribute('data-k', String(!!it.lk));
     lb.setAttribute('aria-pressed', it.lk ? 'true' : 'false');
-    lb.innerHTML = lockSvg(!!it.lk) + '<span>' + (it.lk ? 'ロック中' : 'ロック') + '</span>';
+    lb.innerHTML = lockSvg(!!it.lk);
     lb.setAttribute('aria-label', it.lk ? 'ロックを外す' : 'ロックする（外すまで消せなくなる）'); }
-    $('.rc-at', li).textContent = it.pend ? '貼っています…' : ago(now() - it.at);
+    $('.rc-at', li).textContent = it.pend ? '貼っています…' : when(it.at);
   }
   /* 最後の行が2文字以下だけはみ出すときは、改行させずに文字を少し小さくする */
   var fitQueue = [];
@@ -128,6 +133,7 @@
   }
   function burn(li) {
     if (reduce) { li.remove(); return; }
+    if (li.classList.contains('sw')) { li.style.height = li.offsetHeight + 'px'; li.classList.add('out', 'sw-out'); setTimeout(function () { li.remove(); }, 380); return; }
     li.style.height = li.offsetHeight + 'px'; li.classList.add('out');
     setTimeout(function () { li.remove(); }, 650);
   }
@@ -154,7 +160,7 @@
         srvAt = j.at || srvAt;
         if (ops || drag) return;   // 自分の操作が届くまでは、手元の並びを優先する
         var pend = items.filter(function (it) { return it.pend; });
-        items = pend.concat(j.items || []);
+        items = pend.concat((j.items || []).filter(function (it) { return !(delQ && delQ.it.i === it.i); }));
         render();
       })
       .catch(function () {})
@@ -167,14 +173,14 @@
     if (gap && Date.now() - last >= gap) { last = Date.now(); pull(); }
   }, 500);
   setInterval(function () {
-    if (mode === 'ren') { items.forEach(function (it) { var li = nodes[it.i]; if (li && !it.pend) $('.rc-at', li).textContent = ago(now() - it.at); }); }
+    if (mode === 'ren') { items.forEach(function (it) { var li = nodes[it.i]; if (li && !it.pend) $('.rc-at', li).textContent = when(it.at); }); }
     paintAgo();
   }, 1000);
-  function paintAgo() { $('.ren-ago').textContent = srvAt ? ago(now() - srvAt) : 'まだありません'; paintSub(); }
+  function paintAgo() { $('.ren-ago').textContent = srvAt ? when(srvAt) : 'まだありません'; paintSub(); }
   function paintSub() {
     if (!sub) return;
     var n = items.filter(function (it) { return !it.pend; }).length;
-    sub.textContent = n ? n + '件・' + (srvAt ? ago(now() - srvAt) : '') : 'まだありません';
+    sub.textContent = n ? n + '件・' + (srvAt ? when(srvAt) : '') : 'まだありません';
   }
   document.addEventListener('quiz:mode', function (e) {
     mode = e.detail;
@@ -186,7 +192,6 @@
 
   /* ---------- カードの操作 ---------- */
   function find(i) { for (var k = 0; k < items.length; k++) if (items[k].i === i) return items[k]; return null; }
-  var armed = null, armT = 0;
   list.addEventListener('click', function (e) {
     var li = e.target.closest('.rc'); if (!li || drag) return;
     var it = find(li.getAttribute('data-i')); if (!it || it.pend) return;
@@ -200,27 +205,61 @@
       });
       return;
     }
-    var del = e.target.closest('.rc-del');
-    if (del) {
-      var adm = document.body.getAttribute('data-role') === 'admin';
-      if (it.lk && !adm) { toast('ロックを外すと消せます'); li.classList.remove('shake'); void li.offsetWidth; li.classList.add('shake'); return; }
-      if (armed !== del) {
-        if (armed) { armed.classList.remove('armed'); armed.textContent = '×'; }
-        armed = del; del.classList.add('armed'); del.textContent = '消す？';
-        clearTimeout(armT); armT = setTimeout(function () { if (armed) { armed.classList.remove('armed'); armed.textContent = '×'; armed = null; } }, 3000);
-        return;
-      }
-      armed = null; clearTimeout(armT);
-      var keep = items.slice();
-      items = items.filter(function (x) { return x !== it; }); render();
-      var body = { act: 'ls_del', i: it.i };
-      if (it.lk && adm) { try { body.pin = localStorage.getItem(AKEY) || ''; } catch (err) {} }
-      api(body).then(function (j) {
-        if (!j.ok && j.status !== 404) { items = keep; render(false); toast(j.error || '消せませんでした。'); }
-        pull(true);
-      });
-    }
   });
+  function isAdm() { return document.body.getAttribute('data-role') === 'admin'; }
+
+  /* ---------- スワイプで消す（数秒は「もどす」で取り消せる） ---------- */
+  var delQ = null;
+  function sendDel(q) {
+    var body = { act: 'ls_del', i: q.it.i };
+    if (q.it.lk) { try { body.pin = localStorage.getItem(AKEY) || ''; } catch (err) {} }
+    return api(body).then(function (j) {
+      if (!j.ok && j.status !== 404) {
+        if (!find(q.it.i)) { items.push(q.it); items.sort(function (x, y) { return y.o - x.o; }); render(); }
+        toast(j.error || '消せませんでした。');
+      }
+      pull(true);
+    });
+  }
+  function flushDel() { if (!delQ) return; var q = delQ; delQ = null; clearTimeout(q.t); sendDel(q); }
+  function swipeDel(it) {
+    flushDel();
+    items = items.filter(function (x) { return x !== it; }); render();
+    var q = delQ = { it: it, t: setTimeout(flushDel, 4200) };
+    toast('消しました', 'もどす', function () {
+      if (delQ !== q) return;
+      clearTimeout(q.t); delQ = null;
+      items.push(it); items.sort(function (x, y) { return y.o - x.o; }); render();
+    }, 4200);
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) flushDel(); });
+  window.addEventListener('pagehide', flushDel);
+  document.addEventListener('quiz:mode', function (e) { if (e.detail !== 'ren') flushDel(); });
+  var swipe = null;
+  function swipeMove(e) {
+    var w = swipe.li.offsetWidth, dx = e.clientX - swipe.x;
+    if (swipe.it.lk && !isAdm()) dx = dx * .22;   // ロック中は少ししか動かない
+    swipe.dx = dx;
+    swipe.li.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 40).toFixed(2) + 'deg)';
+    swipe.li.style.opacity = String(Math.max(.25, 1 - Math.abs(dx) / w * .8));
+  }
+  function swipeEnd(ok) {
+    var sw = swipe; swipe = null;
+    var li = sw.li, it = sw.it, w = li.offsetWidth;
+    root.classList.add('just'); setTimeout(function () { root.classList.remove('just'); }, 60);
+    li.style.transition = '';
+    var locked = it.lk && !isAdm();
+    if (ok && !locked && Math.abs(sw.dx) > w * .32) {
+      li.style.transition = 'transform .22s ease-in, opacity .22s';
+      li.style.transform = 'translateX(' + (sw.dx > 0 ? 1 : -1) * w * 1.15 + 'px) rotate(' + (sw.dx > 0 ? 8 : -8) + 'deg)';
+      li.style.opacity = '0';
+      setTimeout(function () { swipeDel(it); }, 200);
+      return;
+    }
+    li.style.transform = ''; li.style.opacity = '';
+    setTimeout(function () { li.classList.remove('sw'); }, 300);
+    if (locked && Math.abs(sw.dx) > 14) { toast('ロックを外すと消せます'); li.classList.remove('shake'); void li.offsetWidth; li.classList.add('shake'); }
+  }
   list.addEventListener('contextmenu', function (e) { if (e.target.closest('.rc')) e.preventDefault(); });
 
   /* ---------- 長押しで並べかえ ---------- */
@@ -228,8 +267,9 @@
   list.addEventListener('pointerdown', function (e) {
     if (e.button > 0 || drag) return;
     var li = e.target.closest('.rc'); if (!li || e.target.closest('button:not(.rc-img)')) return;
-    var it = find(li.getAttribute('data-i')); if (!it || it.pend || items.length < 2) return;
-    press = { li: li, it: it, id: e.pointerId, x: e.clientX, y: e.clientY, t: setTimeout(function () { lift(e.pointerId); }, window.REN_HOLD >= 0 ? window.REN_HOLD : 420) };
+    var it = find(li.getAttribute('data-i')); if (!it || it.pend) return;
+    var pid = e.pointerId;
+    press = { li: li, it: it, id: pid, x: e.clientX, y: e.clientY, t: items.length < 2 ? 0 : setTimeout(function () { lift(pid); }, window.REN_HOLD >= 0 ? window.REN_HOLD : 420) };
   });
   function cancelPress() { if (press) { clearTimeout(press.t); press = null; } }
   function lift(pid) {
@@ -245,7 +285,18 @@
     if (navigator.vibrate) navigator.vibrate(12);
   }
   list.addEventListener('pointermove', function (e) {
-    if (press && press.id === e.pointerId && (Math.abs(e.clientX - press.x) > 8 || Math.abs(e.clientY - press.y) > 8)) cancelPress();
+    if (swipe && swipe.id === e.pointerId) { e.preventDefault(); swipeMove(e); return; }
+    if (press && press.id === e.pointerId) {
+      var mx = e.clientX - press.x, my = e.clientY - press.y;
+      if (Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.3) {   // 横に動かしたら、スワイプで消す
+        swipe = { li: press.li, it: press.it, id: press.id, x: press.x, dx: 0 };
+        cancelPress();
+        swipe.li.classList.add('sw'); swipe.li.style.transition = 'none';
+        try { swipe.li.setPointerCapture(swipe.id); } catch (x) {}
+        swipeMove(e); return;
+      }
+      if (Math.abs(mx) > 8 || Math.abs(my) > 8) cancelPress();
+    }
     if (!drag) return;
     e.preventDefault();
     var dy = e.clientY - drag.y, k = drag.kids, me = k[drag.from];
@@ -268,9 +319,10 @@
     var sc = $('.ren-scroll'), r = sc.getBoundingClientRect();   // 端に近づいたら少しずつスクロール
     if (e.clientY < r.top + 60) sc.scrollTop -= 8; else if (e.clientY > r.bottom - 60) sc.scrollTop += 8;
   });
-  list.addEventListener('touchmove', function (e) { if (drag) e.preventDefault(); }, { passive: false });
-  function drop() {
+  list.addEventListener('touchmove', function (e) { if (drag || swipe) e.preventDefault(); }, { passive: false });
+  function drop(e) {
     cancelPress();
+    if (swipe) { swipeEnd(!e || e.type !== 'pointercancel'); return; }
     if (!drag) return;
     var d = drag; drag = null;
     root.classList.remove('dragging');
