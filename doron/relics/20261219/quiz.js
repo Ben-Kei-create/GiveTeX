@@ -249,6 +249,14 @@
     if (history.replaceState) history.replaceState(null, '', mode === 'menu' ? location.pathname : '#' + mode);
     paintTeams();
     if (mode === 'kikaku') requestAnimationFrame(function () { snapGame(false); });
+    if (mode === 'board' && !reduce) waveIn();
+  }
+  // 100マスを開いたとき、左上から斜めに波のように並べる
+  var waveT = 0;
+  function waveIn() {
+    cells.forEach(function (c, n) { if (c) { var i = n - 1; c.style.setProperty('--d', (((i % 10) + Math.floor(i / 10)) * 0.018).toFixed(3) + 's'); } });
+    grid.classList.remove('enter'); void grid.offsetWidth; grid.classList.add('enter');
+    clearTimeout(waveT); waveT = setTimeout(function () { grid.classList.remove('enter'); }, 900);
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-go]');
