@@ -1,6 +1,8 @@
 /* relics 企画ブース — 早押し100問クイズ（2026.12.19）
    ・メニュー（縦長）→ 100マス／得点板（横向き。縦持ちのスマホでは画面ごと90°まわす）
    ・マスを押すと、全画面の問題。問題文はカラオケのように1文字ずつ流れて出る
+   ・開いたマスは、とじると番号が消えて押せなくなる（メニューの「記録をリセット」で戻る）
+   ・正解したチームを押すと、その問題の配点（questions.js の pt）が入る
    ・得点・開いたマス・チーム名は、この端末だけに保存（localStorage: relics-quiz-20261219） */
 (function () {
   'use strict';
@@ -15,7 +17,14 @@
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) { for (var k in saved) S[k] = saved[k]; } } catch (e) {}
   for (var t = 0; t < 4; t++) { S.scores[t] = Number(S.scores[t]) || 0; if (!S.names[t]) S.names[t] = 'チーム' + 'ABCD'.charAt(t); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-  function q(n) { var x = (D.questions || [])[n - 1] || {}; return { text: x.q || 'サンプルテキスト', art: ARTS.indexOf(x.art) >= 0 ? x.art : ARTS[(n - 1) % ARTS.length] }; }
+  function q(n) {
+    var x = (D.questions || [])[n - 1] || {};
+    var media = x.video ? { kind: 'video', src: String(x.video) } : x.img ? { kind: 'img', src: String(x.img) } : null;
+    return { text: x.q != null ? String(x.q) : 'サンプルテキスト', pt: Number(x.pt) > 0 ? Number(x.pt) : 10, media: media,
+      art: ARTS.indexOf(x.art) >= 0 ? x.art : ARTS[(n - 1) % ARTS.length] };
+  }
+  // 得点の付けかえ用：マスごとに入れた点（古い記録は配点で数える）
+  if (!S.gave) S.gave = {};
 
   /* ---------- 音（押したときだけ・Web Audio。ファイルは使わない） ---------- */
   var ac = null;
@@ -68,22 +77,32 @@
 
   /* ---------- チームの得点（どの画面にも出す） ---------- */
   var bTeams = $('.b-teams'), mList = $('.m-list');
+  function rank(t) { var r = 1; for (var u = 0; u < 4; u++) if (S.scores[u] > S.scores[t]) r++; return r; }
   function paintTeams(bumpT) {
     bTeams.innerHTML = ''; mList.innerHTML = '';
+    var anyScore = S.scores.some(function (v) { return v !== 0; });
     for (var t = 0; t < 4; t++) {
       [bTeams, mList].forEach(function (box) {
         var li = document.createElement('li'); li.style.setProperty('--tc', 'var(--t' + t + ')');
+        if (box === mList) {
+          var r = document.createElement('i'); r.className = 'm-rank';
+          r.textContent = anyScore ? rank(t) + '位' : '−';
+          if (anyScore && rank(t) === 1) li.className = 'top';
+          li.appendChild(r);
+        }
         var s = document.createElement('span'); s.textContent = S.names[t];
         var b = document.createElement('b'); b.textContent = S.scores[t];
         if (bumpT === t && !reduce) b.className = 'bump';
-        li.appendChild(s); li.appendChild(b); box.appendChild(li);
+        li.appendChild(s); li.appendChild(b);
+        if (box === mList) { var u = document.createElement('small'); u.textContent = '点'; li.appendChild(u); }
+        box.appendChild(li);
       });
     }
     paintScore(); paintQTeams();
   }
   function paintMenu() {
     var n = Object.keys(S.opened).length;
-    $('.m-prog').textContent = '開いたマス ' + n + ' ／ ' + N;
+    $('.m-prog').textContent = '開いたマス ' + n + '／' + N;
     var sb = $('.m-sound'); sb.textContent = S.sound ? '♪ 音 オン' : '♪ 音 オフ'; sb.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
   }
 
@@ -91,15 +110,17 @@
   var grid = $('.grid'), cells = [];
   for (var i = 1; i <= N; i++) (function (n) {
     var c = document.createElement('button'); c.type = 'button'; c.className = 'cell'; c.textContent = n; c.setAttribute('data-n', n);
-    c.addEventListener('click', function () { openQ(n, c); });
+    c.addEventListener('click', function () { if (S.opened[n] === undefined || n === cur) openQ(n, c); });
     grid.appendChild(c); cells[n] = c;
   })(i);
   function paintCell(n) {
-    var c = cells[n], o = S.opened[n];
+    var c = cells[n], o = S.opened[n], used = o !== undefined;
     c.classList.toggle('done', o === -1);
     c.classList.toggle('won', o >= 0);
+    c.disabled = used;                       // 開いたマスは、もう押せない
+    c.textContent = used ? '' : n;           // 番号も消す
     if (o >= 0) c.style.setProperty('--tc', 'var(--t' + o + ')'); else c.style.removeProperty('--tc');
-    c.setAttribute('aria-label', n + '番' + (o >= 0 ? '（' + S.names[o] + 'が正解）' : o === -1 ? '（開いたマス）' : ''));
+    c.setAttribute('aria-label', n + '番' + (o >= 0 ? '（' + S.names[o] + 'が正解・開いたマス）' : o === -1 ? '（開いたマス）' : ''));
   }
   function paintCells() { for (var n = 1; n <= N; n++) paintCell(n); }
 
@@ -143,8 +164,10 @@
     if (S.opened[n] === undefined) { S.opened[n] = -1; save(); }
     var d = q(n);
     $('.qd-no b').textContent = n;
+    $('.qd-pt b').textContent = d.pt;
     $('.qd-art use').setAttribute('href', '#a-' + d.art);
     qText.innerHTML = '';
+    showMedia(d.media);
     if (c) {
       var x = c.offsetLeft + c.offsetWidth / 2, y = c.offsetTop + c.offsetHeight / 2;
       var st = $('#stage');
@@ -159,12 +182,24 @@
       setTimeout(function () { if (cur === n && !qd.hidden) karaoke(d.text); }, reduce ? 0 : 480);
     }, reduce || !c ? 0 : 230);
   }
+  var qMedia = $('.qd-media');
+  function showMedia(m) {
+    qMedia.innerHTML = ''; qMedia.hidden = !m; $('.qd-in').classList.toggle('has-media', !!m);
+    if (!m) return;
+    var el = document.createElement(m.kind === 'video' ? 'video' : 'img');
+    el.src = m.src;
+    if (m.kind === 'video') { el.controls = true; el.playsInline = true; el.preload = 'metadata'; }
+    else { el.alt = ''; el.decoding = 'async'; }
+    qMedia.appendChild(el);
+  }
   function closeQ(silent) {
     clearTimeout(opening); opening = 0; clearInterval(timer);
-    if (qd.hidden) return;
+    var v = qMedia.querySelector('video'); if (v) try { v.pause(); } catch (e) {}
+    if (qd.hidden) { cur = 0; return; }
     qd.hidden = true; qd.classList.remove('open');
-    if (cur) paintCell(cur);
-    if (!silent && lastFocus) lastFocus.focus({ preventScroll: true });
+    var was = cur; cur = 0;
+    if (was) paintCell(was);
+    if (!silent) { var f = (lastFocus && !lastFocus.disabled) ? lastFocus : $('.b-menu'); if (f) f.focus({ preventScroll: true }); }
   }
   function paintQTeams() {
     var box = $('.qd-teams'); box.innerHTML = '';
@@ -172,12 +207,14 @@
       var b = document.createElement('button'); b.type = 'button'; b.textContent = S.names[t];
       b.style.setProperty('--tc', 'var(--t' + t + ')');
       b.setAttribute('aria-pressed', S.opened[cur] === t ? 'true' : 'false');
-      b.setAttribute('aria-label', S.names[t] + 'が正解（1点たして、マスをこのチームの色にする）');
+      var pt = cur ? q(cur).pt : 10;
+      b.setAttribute('aria-label', S.names[t] + 'が正解（' + pt + '点たして、マスをこのチームの色にする）');
       b.addEventListener('click', function () {
-        var prev = S.opened[cur];
+        if (!cur) return;
+        var prev = S.opened[cur], p = q(cur).pt;
         if (prev === t) return;
-        if (prev >= 0) S.scores[prev] -= 1; // 押しまちがいの付けかえ
-        S.scores[t] += 1; S.opened[cur] = t; save(); SND.win();
+        if (prev >= 0) S.scores[prev] -= (Number(S.gave[cur]) || p); // 押しまちがいの付けかえ
+        S.scores[t] += p; S.gave[cur] = p; S.opened[cur] = t; save(); SND.win();
         paintTeams(t); closeQ();
       });
       box.appendChild(b);
@@ -192,7 +229,7 @@
   });
 
   /* ---------- 得点板 ---------- */
-  var panels = $('.sc-panels'), sel = 0, nums = [], rolling = -1;
+  var panels = $('.sc-panels'), sel = 0, nums = [], rolling = -1, step = 10;
   for (var p = 0; p < 4; p++) (function (t) {
     var d = document.createElement('div'); d.className = 'sc-p'; d.setAttribute('role', 'radio'); d.tabIndex = t === 0 ? 0 : -1;
     d.style.setProperty('--tc', 'var(--t' + t + ')');
@@ -207,8 +244,8 @@
       if (e.target !== d) return;
       var m = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
       if (m) { e.preventDefault(); pick((t + m + 4) % 4); panels.children[sel].focus(); }
-      else if (e.key === '+' ) { e.preventDefault(); add(1); }
-      else if (e.key === '-') { e.preventDefault(); add(-1); }
+      else if (e.key === '+') { e.preventDefault(); add(step); }
+      else if (e.key === '-') { e.preventDefault(); add(-step); }
     });
     panels.appendChild(d);
   })(p);
@@ -240,7 +277,17 @@
     rolling = sel; paintTeams(sel); rolling = -1;
   }
   Array.prototype.forEach.call(document.querySelectorAll('.sc-pm'), function (b) {
-    b.addEventListener('click', function () { add(Number(b.getAttribute('data-d'))); });
+    b.addEventListener('click', function () { add(Number(b.getAttribute('data-d')) * step); });
+  });
+  var steps = document.querySelectorAll('.sc-step button');
+  function setStep(v) {
+    step = v;
+    Array.prototype.forEach.call(steps, function (x) { x.setAttribute('aria-checked', Number(x.getAttribute('data-step')) === v ? 'true' : 'false'); });
+    $('.sc-minus').setAttribute('aria-label', '選んだチームを' + v + '点へらす');
+    $('.sc-plus').setAttribute('aria-label', '選んだチームに' + v + '点たす');
+  }
+  Array.prototype.forEach.call(steps, function (x) {
+    x.addEventListener('click', function () { setStep(Number(x.getAttribute('data-step'))); SND.tap(); });
   });
 
   /* ---------- メニューの道具 ---------- */
@@ -249,7 +296,7 @@
   rb.addEventListener('click', function () {
     if (!armed) { rb.classList.add('armed'); rb.textContent = 'もう一度押すと消えます'; armed = setTimeout(function () { armed = 0; rb.classList.remove('armed'); rb.textContent = '記録をリセット'; }, 3000); return; }
     clearTimeout(armed); armed = 0; rb.classList.remove('armed'); rb.textContent = '消しました';
-    S.scores = [0, 0, 0, 0]; S.opened = {}; save(); paintCells(); paintTeams(); paintMenu();
+    S.scores = [0, 0, 0, 0]; S.opened = {}; S.gave = {}; save(); paintCells(); paintTeams(); paintMenu();
     nums.forEach(function (n) { n.textContent = '0'; });
     setTimeout(function () { rb.textContent = '記録をリセット'; }, 1600);
   });

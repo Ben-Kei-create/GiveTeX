@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>早押し100問クイズ（2026.12.19）| relics 企画ブース | どろん</title>
-<meta name="description" content="どろんの座談会 relics の企画ブース。2026年12月19日（土）開催の早押し100問クイズで使う、100マスの問題ボードと4チームの得点板。">
-<meta property="og:title" content="早押し100問クイズ（2026.12.19）| relics 企画ブース">
-<meta property="og:description" content="どろんの座談会 relics の企画ブース。12月19日（土）の早押し100問クイズで使う、100マスの問題ボードと4チームの得点板。">
+<title>bounas忘年会 早押し100問クイズ（2026.12.19）| relics 企画ブース | どろん</title>
+<meta name="description" content="どろんの座談会 relics の企画ブース。2026年12月19日（土）の bounas忘年会でやる早押し100問クイズで使う、100マスの問題ボードと4チームの得点板。">
+<meta property="og:title" content="bounas忘年会 早押し100問クイズ（2026.12.19）| relics 企画ブース">
+<meta property="og:description" content="どろんの座談会 relics の企画ブース。12月19日（土）の bounas忘年会でやる早押し100問クイズで使う、100マスの問題ボードと4チームの得点板。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.givetex.org/doron/relics/20261219/">
 <meta property="og:locale" content="ja_JP">
@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preload" as="font" type="font/woff2" href="/doron/fonts/osorosige-core.woff2" crossorigin>
 <link rel="stylesheet" href="/doron/fonts/osorosige.css">
-<link rel="stylesheet" href="quiz.css?v=1">
+<link rel="stylesheet" href="quiz.css?v=2">
 <script src="/assets/ga.js" defer></script>
 <script src="/assets/img-fallback.js"></script>
 <!-- seo -->
@@ -30,8 +30,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="早押し100問クイズ（2026.12.19）| relics 企画ブース">
-<meta name="twitter:description" content="どろんの座談会 relics の企画ブース。12月19日（土）の早押し100問クイズで使う、100マスの問題ボードと4チームの得点板。">
+<meta name="twitter:title" content="bounas忘年会 早押し100問クイズ（2026.12.19）| relics 企画ブース">
+<meta name="twitter:description" content="どろんの座談会 relics の企画ブース。12月19日（土）の bounas忘年会でやる早押し100問クイズで使う、100マスの問題ボードと4チームの得点板。">
 <meta name="twitter:image" content="https://www.givetex.org/assets/og/p/doron.jpg?v=80ddce8f">
 <link rel="stylesheet" href="/assets/gt-fx.css">
 <script src="/assets/gt-fx.js" defer></script>
@@ -144,20 +144,23 @@
   <a class="m-back" href="/doron/#relics">← どろん ／ relics</a>
   <header class="m-head">
     <p class="m-kicker">RELICS EVENT BOOTH ／ 企画ブース</p>
+    <p class="m-event">bounas忘年会</p>
     <p class="m-date"><span>2026.12.19</span><b>SAT</b></p>
     <h1 id="m-title" class="m-title">早押し<em>100</em>問クイズ</h1>
-    <p class="m-lead">マスを開くと問題が出ます。4チームの点数も、ここでつけられます。</p>
   </header>
+  <section class="m-teams" aria-labelledby="m-teams-h">
+    <h2 id="m-teams-h" class="m-teams-h"><span>いまの得点</span><small class="m-prog"></small></h2>
+    <ol class="m-list"></ol>
+  </section>
   <div class="m-btns">
     <button type="button" class="m-btn" data-go="board"><svg aria-hidden="true"><use href="#i-grid"/></svg><b>100マス</b><span>マスを開いて、問題を出す</span></button>
     <button type="button" class="m-btn" data-go="score"><svg aria-hidden="true"><use href="#i-score"/></svg><b>得点板</b><span>4チームの点数をつける</span></button>
   </div>
-  <section class="m-teams" aria-label="いまの得点"><ol class="m-list"></ol><p class="m-prog"></p></section>
   <p class="m-tools">
     <button type="button" class="m-sound" aria-pressed="true">♪ 音 オン</button>
     <button type="button" class="m-reset">記録をリセット</button>
   </p>
-  <p class="m-note">スマホでは、100マスと得点板は横向きの画面で出ます。記録はこの端末だけに残ります。</p>
+  <p class="m-note">開いたマスは、とじると番号が消えて押せなくなります。<br>スマホでは、100マスと得点板は横向きの画面で出ます。記録はこの端末だけに残ります。</p>
 </main>
 
 <!-- ===== 横向きの画面（100マス・得点板） ===== -->
@@ -176,8 +179,14 @@
     <div class="sc-ctrl">
       <button type="button" class="b-menu" data-go="menu">≡ メニュー</button>
       <p class="sc-sel" aria-live="polite"></p>
-      <button type="button" class="sc-pm sc-minus" data-d="-1" aria-label="選んだチームを1点へらす">−</button>
-      <button type="button" class="sc-pm sc-plus" data-d="1" aria-label="選んだチームに1点たす">＋</button>
+      <div class="sc-step" role="radiogroup" aria-label="1回で動かす点数">
+        <button type="button" role="radio" data-step="10" aria-checked="true">10</button>
+        <button type="button" role="radio" data-step="20" aria-checked="false">20</button>
+        <button type="button" role="radio" data-step="50" aria-checked="false">50</button>
+        <button type="button" role="radio" data-step="100" aria-checked="false">100</button>
+      </div>
+      <button type="button" class="sc-pm sc-minus" data-d="-1" aria-label="選んだチームを10点へらす">−</button>
+      <button type="button" class="sc-pm sc-plus" data-d="1" aria-label="選んだチームに10点たす">＋</button>
       <button type="button" class="b-go" data-go="board">100マス →</button>
     </div>
   </section>
@@ -187,11 +196,14 @@
     <div class="qd-in">
       <button type="button" class="qd-x" aria-label="問題をとじる">×</button>
       <div class="qd-top">
-        <p class="qd-no" id="qd-no">第<b>1</b>問</p>
+        <div class="qd-left"><p class="qd-no" id="qd-no">第<b>1</b>問</p><p class="qd-pt"><b>10</b>点</p></div>
         <div class="qd-art"><svg aria-hidden="true"><use href="#a-ghost"/></svg></div>
         <p class="qd-tag" aria-hidden="true">早押し</p>
       </div>
-      <p class="qd-text" aria-live="polite" title="押すと全文を出す"></p>
+      <div class="qd-body">
+        <div class="qd-media" hidden></div>
+        <p class="qd-text" aria-live="polite" title="押すと全文を出す"></p>
+      </div>
       <div class="qd-foot">
         <button type="button" class="qd-again">↻ もう一度読む</button>
         <span class="qd-who">正解したチーム</span>
@@ -203,7 +215,7 @@
 </div>
 
 <noscript><p class="m-noscript">このクイズは JavaScript を使います。設定で JavaScript をオンにしてください。</p></noscript>
-<script src="questions.js?v=1"></script>
-<script src="quiz.js?v=1"></script>
+<script src="questions.js?v=2"></script>
+<script src="quiz.js?v=2"></script>
 </body>
 </html>
