@@ -465,3 +465,7 @@ body[data-mode=ren] .ren::after{content:"";position:absolute;inset:0;pointer-eve
 .colpop-g button:active{transform:scale(.9)}
 .colpop-g button[aria-pressed=true]{box-shadow:0 0 0 3px #fff2cf,0 0 14px var(--c)}
 .colpop-g button.taken{opacity:.32;cursor:not-allowed}
+/* 縦持ちで画面ごと90°まわしているときは、ぼかし（backdrop-filter）を使わない。回転と重なると暗い幕が画面の一部にしか出ないため */
+@media (orientation:portrait){
+  .qd,.qd-win{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
