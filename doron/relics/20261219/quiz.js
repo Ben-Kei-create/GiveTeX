@@ -296,7 +296,7 @@
   /* ---------- チームの得点（どの画面にも出す） ---------- */
   var bTeams = $('.b-teams');
   var barShown = S.scores.slice();
-  /* 見る人の作戦メモ：チームをえらんでマスを押すと赤くなる。自分の画面だけで、だれにも送らない。更新ボタンで消える */
+  /* 見る人の作戦メモ：チームをえらんでマスを押すと、そのチームの色の印がつく（4チーム分とも残る）。自分の画面だけで、だれにも送らない。更新ボタンで消える */
   var vSel = -1, memo = [{}, {}, {}, {}];
   bTeams.addEventListener('click', function (e) {
     var bt = e.target.closest('button[data-t]'); if (!bt || admin) return;
@@ -367,11 +367,18 @@
     c.classList.toggle('done', o === -1);
     c.classList.toggle('won', o >= 0);
     c.disabled = admin && o >= 0;            // 管理人：正解が決まったマスは押せない。黒いマス（正解なし）はもう一度開ける。見る人：出題ずみのマスは問題を見られる
-    c.classList.toggle('memo', !admin && !used && vSel >= 0 && !!memo[vSel][n]);
+    // 作戦の印は4チーム分とも残して見せる（チームを切りかえても消えない。消えるのは更新ボタンだけ：オーナーの指示）
+    var mt = admin || used ? [] : [0, 1, 2, 3].filter(function (t) { return !!memo[t][n]; });
+    c.classList.toggle('memo', mt.length > 0);
+    if (mt.length > 1) {
+      var st = [], w = 7;
+      mt.forEach(function (t, k) { st.push('color-mix(in srgb,var(--t' + t + ') 42%,#efece6) ' + (k * w) + 'px ' + ((k + 1) * w) + 'px'); });
+      c.style.background = 'repeating-linear-gradient(135deg,' + st.join(',') + ')';
+    } else c.style.removeProperty('background');
     var spc = used && !!layout().sp[n];
     c.classList.toggle('spc', spc);
     c.textContent = spc ? '★' : used ? '' : n;   // 番号は消す。特別なマスは開いたあと★
-    if (o >= 0) c.style.setProperty('--tc', 'var(--t' + o + ')'); else if (c.classList.contains('memo')) c.style.setProperty('--tc', 'var(--t' + vSel + ')'); else c.style.removeProperty('--tc');
+    if (o >= 0) c.style.setProperty('--tc', 'var(--t' + o + ')'); else if (mt.length) c.style.setProperty('--tc', 'var(--t' + (mt.indexOf(vSel) >= 0 ? vSel : mt[0]) + ')'); else c.style.removeProperty('--tc');
     c.setAttribute('aria-label', n + '番' + (spc ? '・' + SP[layout().sp[n]] : '') + (o >= 0 ? '（' + S.names[o] + 'が正解・開いたマス）' : o === -1 ? (admin ? '（開いたマス・押すともう一度開けます）' : '（開いたマス・押すと問題を見られます）') : c.classList.contains('memo') ? '（作戦の印）' : ''));
   }
   function paintCells() { for (var n = 1; n <= N; n++) paintCell(n); }
