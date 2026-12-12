@@ -1,5 +1,5 @@
 /* relics 企画ブース（2026.12.19 早押し100問クイズ）の得点を、みんなの画面にそろえる
-   GET  /api/quiz                      → { ok, v, meta:{names,game,custom,at,q,qs}, game:{scores,opened,gave,since}|null, here, now }
+   GET  /api/quiz                      → { ok, v, meta:{names,game,custom,at,q,qs}, game:{scores,opened,gave,since,seed}|null, here, now }
         meta.q はいま管理人が開いている問題の番号（0＝開いていない）、qs は開くたび・もう一度読むたびに増える数。みんなの画面で同じ演出を出す
         見る人の画面は数秒ごとにこれを読む。CDN に1秒だけ置くので、人数が増えても Redis はほとんど増えない
    POST /api/quiz {act:"here", id}     → { ok, here }  ページを開いている人の合図（20秒ごと）。45秒こなければ数えない
@@ -31,10 +31,11 @@ function tidy(s) {
   const game = int(s.game, 0, 50) || 0;
   const custom = L.mask(L.clean(s.custom, 30, true) || '');
   const q = int(s.q, 0, 100) || 0, qs = int(s.qs, 0, 1e9) || 0;
+  const seed = int(s.seed, 0, 2147483647) || 0;   // おばけと特別なマス（指定ジャンプ・ジャンプカード）の置き場所を決める数。ゲームごとに管理人の画面で決める
   let since = int(s.since, 0, Date.now() + 60e3) || 0;
   const used = scores.some(v => v !== 0) || Object.keys(opened).length > 0;
   if (!used) since = 0; else if (!since || Date.now() - since > LIFE) since = Date.now();
-  return { meta: { names, game, custom, q, qs, at: Date.now() }, game: used ? { scores, opened, gave, since } : null };
+  return { meta: { names, game, custom, q, qs, at: Date.now() }, game: used ? { scores, opened, gave, since, seed } : null };
 }
 
 module.exports = async function handler(req, res) {
