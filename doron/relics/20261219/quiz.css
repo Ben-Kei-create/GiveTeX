@@ -107,14 +107,14 @@ body:not([data-mode=kikaku]) .kk,body[data-mode=kikaku] .sc-go{display:none}
 /* 得点板 */
 /* 4チームは横長のカードを2×2に（4桁まで切れずに入る大きさ） */
 .sc-panels{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:max(8px,1.8cqh) max(8px,1.4cqw);min-height:0}
-.sc-p{position:relative;container-type:size;display:grid;grid-template-columns:minmax(0,36fr) minmax(0,64fr);align-items:center;column-gap:4cqw;padding:0 5cqw 0 4cqw;border:2px solid #e0b25a55;border-left:max(8px,3.2cqw) solid var(--tc);border-radius:max(12px,3cqh);background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 14%,#1d1209),#140c06 60%);overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;min-width:0;min-height:0}
+.sc-p{position:relative;container-type:size;display:grid;grid-template-rows:auto minmax(0,1fr);padding:max(6px,1.8cqh) max(12px,1.6cqw) max(4px,1cqh) max(12px,1.4cqw);border:2px solid #e0b25a55;border-left:clamp(8px,1.2cqw,14px) solid var(--tc);border-radius:max(12px,3cqh);background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 16%,#1d1209),#140c06 70%);overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;min-width:0;min-height:0}
 
-.sc-p[aria-checked=true]{border-color:var(--tc);box-shadow:0 0 0 3px var(--tc),0 0 30px color-mix(in srgb,var(--tc) 55%,transparent);transform:scale(1.015)}
-.sc-name{display:block;width:100%;min-width:0;margin:0;padding:2px 0;border:none;border-bottom:2px solid transparent;background:none;color:#fff2cf;font:800 min(24cqh,8.4cqw)/1.2 var(--serif);letter-spacing:.04em;text-align:left;border-radius:0;text-overflow:ellipsis;text-shadow:0 0 14px color-mix(in srgb,var(--tc) 60%,transparent)}
+.sc-p[aria-checked=true]{border-color:var(--tc);border-left-color:var(--tc);box-shadow:0 0 0 3px var(--tc),0 0 30px color-mix(in srgb,var(--tc) 55%,transparent);transform:scale(1.015)}
+.sc-name{display:block;width:100%;min-width:0;margin:0;padding:1px 0;border:none;border-bottom:2px solid transparent;background:none;color:#fff2cf;font:800 min(18cqh,7cqw)/1.25 var(--serif);letter-spacing:.06em;text-align:left;border-radius:0;text-overflow:ellipsis;text-shadow:0 0 14px color-mix(in srgb,var(--tc) 70%,transparent)}
 .sc-name:hover{border-bottom-color:#e0b25a44}
 .sc-name:focus{outline:none;border-bottom-color:var(--acc);background:#ffffff0a}
-.sc-num{justify-self:end;white-space:nowrap;font:700 min(66cqh,18.5cqw)/1 var(--mono);color:var(--ink);text-shadow:0 0 24px #ff9d3c55;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.sc-p .tick{position:absolute;right:6cqw;top:6cqh;font:700 min(30cqh,9cqw)/1 var(--mono);pointer-events:none;animation:tick .8s ease-out forwards}
+.sc-num{justify-self:end;align-self:center;white-space:nowrap;font:700 min(70cqh,24cqw)/1 var(--mono);color:var(--ink);text-shadow:0 0 24px #ff9d3c55;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sc-p .tick{position:absolute;right:3cqw;top:4cqh;font:700 min(26cqh,9cqw)/1 var(--mono);pointer-events:none;animation:tick .8s ease-out forwards}
 .tick.up{color:#ffd27a}.tick.down{color:#ff9e88}
 @keyframes tick{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-40%)}}
 .sc-ctrl{display:flex;align-items:center;gap:max(8px,1.4cqw)}
