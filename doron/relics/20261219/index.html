@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preload" as="font" type="font/woff2" href="/doron/fonts/osorosige-core.woff2" crossorigin>
 <link rel="stylesheet" href="/doron/fonts/osorosige.css">
-<link rel="stylesheet" href="quiz.css?v=12">
+<link rel="stylesheet" href="quiz.css?v=13">
 <script src="/assets/ga.js" defer></script>
 <script src="/assets/img-fallback.js"></script>
 <!-- seo -->
@@ -142,7 +142,10 @@
 
 <!-- ===== メニュー（縦長） ===== -->
 <main class="menu" aria-labelledby="m-title">
-  <a class="m-back" href="/doron/#relics">← どろん ／ relics</a>
+  <div class="m-top">
+    <a class="m-back" href="/doron/#relics">← どろん ／ relics</a>
+    <p class="m-live"><i class="m-dot" aria-hidden="true"></i><span><b class="m-live-n">1</b>人が見ています</span><span class="m-live-ago-w">最終更新 <b class="m-live-ago">…</b></span></p>
+  </div>
   <header class="m-head">
     <h1 id="m-title" class="m-event" aria-label="bounas忘年会"><span aria-hidden="true"><i>b</i><i>o</i><i>u</i><i>n</i><i>a</i><i>s</i><i>忘</i><i>年</i><i>会</i></span></h1>
     <p class="m-date"><time datetime="2026-12-19">2026.12.19</time></p>
@@ -156,6 +159,14 @@
     <button type="button" class="m-sound" aria-pressed="true">♪ 音 オン</button>
     <button type="button" class="m-reset">記録をリセット</button>
   </p>
+  <div class="m-adm">
+    <button type="button" class="m-admin" aria-expanded="false" aria-controls="m-pin">管理人</button>
+    <form class="m-pin" id="m-pin" hidden>
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" aria-label="管理人の番号" placeholder="番号">
+      <button type="submit">入る</button>
+      <p class="m-pin-msg" aria-live="polite"></p>
+    </form>
+  </div>
 </main>
 
 <!-- ===== 横向きの画面（100マス・得点板） ===== -->
@@ -216,6 +227,6 @@
 
 <noscript><p class="m-noscript">このクイズは JavaScript を使います。設定で JavaScript をオンにしてください。</p></noscript>
 <script src="questions.js?v=3"></script>
-<script src="quiz.js?v=8"></script>
+<script src="quiz.js?v=9"></script>
 </body>
 </html>

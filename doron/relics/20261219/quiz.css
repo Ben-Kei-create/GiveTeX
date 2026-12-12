@@ -44,6 +44,38 @@ body:not([data-mode=menu]) .menu{display:none}
 .m-tools button{border:1.5px solid var(--line);background:none;border-radius:999px;padding:7px 14px;font-size:13px;color:var(--sub)}
 .m-reset.armed{border-color:var(--acc2);color:#ffb59e;background:#c1502e22}
 .m-noscript{margin:20px;text-align:center}
+/* メニューの上：見ている人数と最終更新（みんなに見える） */
+.m-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.m-live{display:flex;align-items:center;gap:10px;margin:0;padding:6px 12px 6px 10px;border:1px solid var(--line);border-radius:999px;background:#ffffff06;font-size:12px;color:var(--sub);white-space:nowrap}
+.m-live b{font:700 15px/1 var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.m-live-n{display:inline-block;margin-right:1px}
+.m-live-n.pop{animation:livepop .6s ease-out}
+@keyframes livepop{30%{color:#ffd27a;text-shadow:0 0 12px #ffb347aa}}
+.m-live-ago-w{padding-left:10px;border-left:1px solid var(--line)}
+.m-live-ago{font-size:12px!important;color:var(--sub)!important}
+.m-dot{width:8px;height:8px;border-radius:50%;background:#6fd08c;box-shadow:0 0 0 0 #6fd08c88;animation:livedot 2s ease-out infinite}
+@keyframes livedot{0%{box-shadow:0 0 0 0 #6fd08c99}70%,100%{box-shadow:0 0 0 7px #6fd08c00}}
+/* 管理人の入り口：小さく、うすく */
+.m-adm{display:grid;justify-items:center;gap:8px}
+.m-admin{border:none;background:none;padding:6px 10px;font-size:11px;letter-spacing:.1em;color:var(--sub);opacity:.35}
+.m-admin:hover,.m-admin:focus-visible{opacity:.8}
+body[data-role=admin] .m-admin{opacity:.6;color:var(--acc)}
+.m-pin{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.m-pin[hidden]{display:none}
+.m-pin input{width:7em;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;background:#ffffff08;color:var(--ink);font:700 16px/1 var(--mono);letter-spacing:.3em;text-align:center}
+.m-pin button{border:1.5px solid var(--acc);background:none;border-radius:999px;padding:7px 14px;font-size:13px;color:var(--acc)}
+.m-pin-msg{flex-basis:100%;margin:0;text-align:center;font-size:12px;color:#ffb59e;min-height:1em}
+.m-pin-msg:empty{display:none}
+/* 見る人の画面：数字は見えるが、さわれない */
+body[data-role=viewer] .m-reset,body[data-role=viewer] .sc-step,body[data-role=viewer] .sc-pm,body[data-role=viewer] .kk-arrow{display:none}
+body[data-role=viewer] .cell{pointer-events:none}
+body[data-role=viewer] .sc-p{cursor:default}
+body[data-role=viewer] .sc-p[aria-checked=true]{border-color:#e0b25a55;box-shadow:none;transform:none}
+body[data-role=viewer] .sc-name,body[data-role=viewer] .kk-custom{pointer-events:none;border-bottom-color:transparent}
+body[data-role=viewer] .kk-custom::placeholder{color:transparent}
+body[data-role=viewer] .kk-track{overflow-x:hidden;pointer-events:none}
+body[data-role=viewer] .kk{grid-template-columns:minmax(0,1fr)}
+body[data-role=viewer] .sc-ctrl{justify-content:space-between}
 
 /* ---------- 横向きの画面 ---------- */
 .stage{display:none;position:fixed;left:0;top:0;width:100vw;height:100vh;width:100dvw;height:100dvh;overflow:hidden;container-type:size;
@@ -108,10 +140,17 @@ body:not([data-mode=kikaku]) .kk,body[data-mode=kikaku] .sc-go{display:none}
 .sc-name{display:block;width:100%;min-width:0;margin:0;padding:1px 0;border:none;border-bottom:2px solid transparent;background:none;color:#fff2cf;font:800 min(18cqh,7cqw)/1.25 var(--serif);letter-spacing:.06em;text-align:left;border-radius:0;text-overflow:ellipsis;text-shadow:0 0 14px color-mix(in srgb,var(--tc) 70%,transparent)}
 .sc-name:hover{border-bottom-color:#e0b25a44}
 .sc-name:focus{outline:none;border-bottom-color:var(--acc);background:#ffffff0a}
-.sc-num{justify-self:end;align-self:center;white-space:nowrap;font:700 min(70cqh,24cqw)/1 var(--mono);color:var(--ink);text-shadow:0 0 24px #ff9d3c55;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sc-num{justify-self:end;align-self:center;white-space:nowrap;font:700 min(70cqh,24cqw)/1 var(--mono);color:var(--ink);text-shadow:0 0 24px #ff9d3c55;font-variant-numeric:tabular-nums;letter-spacing:-.02em;transform-origin:right center}
 .sc-p .tick{position:absolute;right:3cqw;top:4cqh;font:700 min(26cqh,9cqw)/1 var(--mono);pointer-events:none;animation:tick .8s ease-out forwards}
 .tick.up{color:#ffd27a}.tick.down{color:#ff9e88}
-@keyframes tick{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-40%)}}
+@keyframes tick{0%{opacity:0;transform:translateY(30%) scale(.7)}15%{opacity:1;transform:translateY(0) scale(1.1)}30%{transform:scale(1)}100%{opacity:0;transform:translateY(-55%)}}
+/* 点が変わったとき：カードがチームの色でふわっと光り、数字が少しはずむ */
+.sc-p.gain{animation:cardglow .9s ease-out}
+.sc-p.gain .sc-num{animation:numpop .7s cubic-bezier(.2,1.6,.4,1)}
+.sc-p.loss .sc-num{animation:numdip .6s ease-out}
+@keyframes cardglow{0%{box-shadow:0 0 0 0 transparent}25%{box-shadow:0 0 0 3px var(--tc),0 0 42px color-mix(in srgb,var(--tc) 75%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes numpop{0%{transform:scale(1)}35%{transform:scale(1.12);color:#fff6dc;text-shadow:0 0 30px #ffd27acc}100%{transform:scale(1)}}
+@keyframes numdip{0%{transform:none}30%{transform:translateY(4%) scale(.96);color:#ffb59e}100%{transform:none}}
 .sc-ctrl{display:flex;align-items:center;gap:max(8px,1.4cqw)}
 .sc-sel{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .sc-ctrl .sc-step{margin-left:auto}
