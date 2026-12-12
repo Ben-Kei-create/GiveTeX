@@ -77,9 +77,10 @@
     li.classList.toggle('locked', !!it.lk);
     li.classList.toggle('pend', !!it.pend);
     var lb = $('.rc-lock', li);
+    if (lb.getAttribute('data-k') !== String(!!it.lk)) { lb.setAttribute('data-k', String(!!it.lk));
     lb.setAttribute('aria-pressed', it.lk ? 'true' : 'false');
     lb.innerHTML = lockSvg(!!it.lk) + '<span>' + (it.lk ? 'ロック中' : 'ロック') + '</span>';
-    lb.setAttribute('aria-label', it.lk ? 'ロックを外す' : 'ロックする（外すまで消せなくなる）');
+    lb.setAttribute('aria-label', it.lk ? 'ロックを外す' : 'ロックする（外すまで消せなくなる）'); }
     $('.rc-at', li).textContent = it.pend ? '貼っています…' : ago(now() - it.at);
   }
   /* 最後の行が2文字以下だけはみ出すときは、改行させずに文字を少し小さくする */

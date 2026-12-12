@@ -400,14 +400,15 @@ body[data-mode=ren] .ren::after{content:"";position:absolute;inset:0;pointer-eve
 .ren-pad.on{opacity:1}
 .ren-pad-cv{width:min(calc(100vw - 52px),calc((100dvh - 150px) * 1.5));aspect-ratio:3/2;height:auto;border-radius:4px;touch-action:none;cursor:crosshair;
   background:radial-gradient(70% 55% at 28% 22%,#ffffff0d,#0000 70%),linear-gradient(160deg,#2c4a3b,#1b3428 55%,#14281e);box-shadow:0 0 0 12px #6b4a24,0 0 0 14px #3a2410,0 20px 50px #000c}
-.ren-pad-tools{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;width:100%;padding:16px 0 calc(12px + env(safe-area-inset-bottom))}
+.ren-pad-tools{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px;width:100%;max-width:560px;padding:16px 0 calc(12px + env(safe-area-inset-bottom))}
+.ren-pad-clr{justify-self:end}
 .ren-chalks{display:flex;gap:6px}
 .ren-chalks button{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:#ffffff06}
 .ren-chalks button[aria-checked=true]{border-color:var(--acc);background:#e0b25a22;box-shadow:0 0 14px #ff9d3c33}
 .ren-chalks i{width:26px;height:9px;border-radius:3px;background:var(--c);transform:rotate(-24deg);box-shadow:0 0 8px var(--c),inset 0 -2px 0 #0003}
 .ren-eraser{width:26px;height:16px;border-radius:3px;background:linear-gradient(180deg,#c9a46a 0 45%,#3b3b44 45%);box-shadow:0 2px 0 #0006;transform:rotate(-12deg)}
-.ren-pad-tools>button{height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--sub);font:700 15px/1 var(--serif);white-space:nowrap}
-.ren-pad-tools .ren-pad-ok{border:0;background:var(--acc);color:#2a1a0c;padding:0 22px}
+.ren-pad-tools>button{height:46px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--sub);font:700 15px/1 var(--serif);white-space:nowrap}
+.ren-pad-tools .ren-pad-ok{border:0;background:linear-gradient(180deg,#f0c56c,#d49a3a);color:#2a1a0c;font-size:17px;box-shadow:0 4px 0 #7a5418}
 
 .ren-view{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#000000e6;opacity:0;transition:opacity .2s;cursor:zoom-out}
 .ren-view.on{opacity:1}
