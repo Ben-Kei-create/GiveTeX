@@ -88,7 +88,7 @@ body[data-mode=score] .score{display:grid;grid-template-rows:1fr auto;gap:max(8p
 
 /* 得点板 */
 .sc-panels{display:grid;grid-template-columns:repeat(4,1fr);gap:max(8px,1.4cqw);min-height:0}
-.sc-p{position:relative;display:grid;grid-template-rows:auto 1fr;border:2px solid #e0b25a55;border-radius:max(12px,3cqh);background:linear-gradient(180deg,#24160b,#140c06);overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;min-width:0}
+.sc-p{position:relative;display:grid;grid-template-rows:auto auto 1fr;border:2px solid #e0b25a55;border-radius:max(12px,3cqh);background:linear-gradient(180deg,#24160b,#140c06);overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;min-width:0}
 .sc-p::before{content:"";height:max(8px,2.4cqh);background:var(--tc)}
 .sc-p[aria-checked=true]{border-color:var(--tc);box-shadow:0 0 0 3px var(--tc),0 0 34px color-mix(in srgb,var(--tc) 55%,transparent);transform:translateY(-4px)}
 .sc-name{display:block;width:calc(100% - 16px);margin:max(6px,2cqh) 8px 0;padding:4px 2px;border:none;border-bottom:1.5px dashed #e0b25a44;background:none;color:var(--ink);font:800 clamp(14px,6cqh,30px)/1.2 var(--serif);text-align:center;border-radius:0}
