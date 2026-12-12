@@ -172,7 +172,9 @@ DEV = [
  ('terra', 'TERRA', '世界の7人の選択をたどるMac向け物語。'),
  ('yomuemo', 'よむエモ', '名作文学を、感情で読む。'),
  ('doparika', 'ドパリカ！', '理科の2択クイズで地球・宇宙・深海を探索。App Storeへ申請済み。'),
+ ('telopper', 'テロッパー', '会話を字幕と番組風の解説テロップに。'),
 ]
+DEV_STATUS = {'doparika': '申請済み', 'telopper': '開発中'}
 ARTICLES = [
  ('/articles/ai-team-app-development.html', 'AIと分業してiPhoneアプリをつくる方法｜企画は人、実装はAI【実例つき】'),
  ('/articles/ai-book-illustration-rules.html', 'AIで本の挿絵をつくるときの5つのルール｜1プロンプト＝1枚で迷わない'),
@@ -570,7 +572,7 @@ document.write(rGreeting());
   ('素カフェ（無料）', N_SOZAI, '品', '/socafe/', ''), ('教材プリント', N_STUDY, '点', '/socafe/', ''), ('ボードゲーム', 9, '種', '/game/board/', ''), ('映画の候補', N_WATCH, '本', '/movie/#watched', '')])}</ul>
 <p class="r-small r-center">最終更新日：{UPDATED}</p>'''
     apps_icons = ''.join(icon(h or s, img, n, '★公開中', ext=not h) for h, img, n, d, s in RELEASED)
-    apps_icons += ''.join(icon(f'/apps/{k}/', f'/apps/{k}/images/icon.png' if k == 'doparika' else f'/apps/{k}/images/icon.jpg', n, '申請済み' if k == 'doparika' else '準備中', dev=True) for k, n, d in DEV)
+    apps_icons += ''.join(icon(f'/apps/{k}/', f'/apps/{k}/images/icon.png' if k == 'doparika' else f'/apps/{k}/images/icon.jpg', n, DEV_STATUS.get(k, '準備中'), dev=True) for k, n, d in DEV)
     shelf = ''.join(book(*b) for k in BOOKS['cats'] for b in BOOKS['books'][k][:2])
     diary_top = ''.join(diary_entry(d) for d in DIARY[:3])
     arts = ''.join(f'<li><a href="{h}">{E(t)}</a></li>' for h, t in ARTICLES)

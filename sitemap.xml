@@ -155,6 +155,9 @@
   <url><loc>https://www.givetex.org/apps/paperstory/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/paperstory/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/paperstory/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/telopper/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/telopper/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/telopper/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/uzacal/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/uzacal/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/uzacal/support/</loc><priority>0.5</priority></url>
