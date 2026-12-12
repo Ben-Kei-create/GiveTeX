@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preload" as="font" type="font/woff2" href="/doron/fonts/osorosige-core.woff2" crossorigin>
 <link rel="stylesheet" href="/doron/fonts/osorosige.css">
-<link rel="stylesheet" href="quiz.css?v=6">
+<link rel="stylesheet" href="quiz.css?v=7">
 <script src="/assets/ga.js" defer></script>
 <script src="/assets/img-fallback.js"></script>
 <!-- seo -->
@@ -137,30 +137,25 @@
   </symbol>
   <symbol id="i-grid" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="6" y="6" width="36" height="36" rx="4"/><path d="M18 6v36M30 6v36M6 18h36M6 30h36"/></symbol>
   <symbol id="i-score" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="40" height="28" rx="4"/><path d="M16 10v28M24 10v28M32 10v28"/><path d="M10 44h28"/></symbol>
+  <symbol id="i-kikaku" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h28v6H10zM12 14v26h24V14"/><path d="M18 22h12M18 28h12M18 34h7"/></symbol>
 </svg>
 
 <!-- ===== メニュー（縦長） ===== -->
 <main class="menu" aria-labelledby="m-title">
   <a class="m-back" href="/doron/#relics">← どろん ／ relics</a>
   <header class="m-head">
-    <p class="m-kicker">RELICS EVENT BOOTH ／ 企画ブース</p>
-    <p class="m-event">bounas忘年会</p>
+    <h1 id="m-title" class="m-event" aria-label="bounas忘年会"><span aria-hidden="true"><i>b</i><i>o</i><i>u</i><i>n</i><i>a</i><i>s</i><i>忘</i><i>年</i><i>会</i></span></h1>
     <p class="m-date"><span>2026.12.19</span><b>SAT</b></p>
-    <h1 id="m-title" class="m-title">早押し<em>100</em>問クイズ</h1>
   </header>
-  <section class="m-teams" aria-labelledby="m-teams-h">
-    <h2 id="m-teams-h" class="m-teams-h"><span>いまの得点</span><small class="m-prog"></small></h2>
-    <ol class="m-list"></ol>
-  </section>
   <div class="m-btns">
     <button type="button" class="m-btn" data-go="board"><svg aria-hidden="true"><use href="#i-grid"/></svg><b>100マス</b><span>マスを開いて、問題を出す</span></button>
     <button type="button" class="m-btn" data-go="score"><svg aria-hidden="true"><use href="#i-score"/></svg><b>得点板</b><span>4チームの点数をつける</span></button>
+    <button type="button" class="m-btn" data-go="kikaku"><svg aria-hidden="true"><use href="#i-kikaku"/></svg><b>企画</b><span>タイトルをえらんで、得点板を出す</span></button>
   </div>
   <p class="m-tools">
     <button type="button" class="m-sound" aria-pressed="true">♪ 音 オン</button>
     <button type="button" class="m-reset">記録をリセット</button>
   </p>
-  <p class="m-note">チーム名は、名前を押すと変えられます。開いたマスは、とじると番号が消えて押せなくなります。<br>スマホでは、100マスと得点板は横向きの画面で出ます。記録はこの端末だけに残ります。</p>
 </main>
 
 <!-- ===== 横向きの画面（100マス・得点板） ===== -->
@@ -175,6 +170,12 @@
   </section>
 
   <section class="score" aria-label="得点板">
+    <div class="kk" aria-label="企画のタイトル（横にスクロールして切りかえ）">
+      <button type="button" class="kk-arrow kk-prev" aria-label="前のタイトル">‹</button>
+      <div class="kk-track" tabindex="0"></div>
+      <button type="button" class="kk-arrow kk-next" aria-label="次のタイトル">›</button>
+      <p class="kk-pos" aria-live="polite"></p>
+    </div>
     <div class="sc-panels" role="radiogroup" aria-label="チームをえらぶ"></div>
     <div class="sc-ctrl">
       <button type="button" class="b-menu" data-go="menu">≡ メニュー</button>
@@ -187,7 +188,7 @@
       </div>
       <button type="button" class="sc-pm sc-minus" data-d="-1" aria-label="選んだチームを10点へらす">−</button>
       <button type="button" class="sc-pm sc-plus" data-d="1" aria-label="選んだチームに10点たす">＋</button>
-      <button type="button" class="b-go" data-go="board">100マス →</button>
+      <button type="button" class="b-go sc-go" data-go="board">100マス →</button>
     </div>
   </section>
 
@@ -197,7 +198,7 @@
       <button type="button" class="qd-x" aria-label="問題をとじる">×</button>
       <div class="qd-top">
         <div class="qd-left"><p class="qd-no" id="qd-no">第<b>1</b>問</p><p class="qd-pt"><b>10</b>点</p></div>
-        <div class="qd-art"><svg aria-hidden="true"><use href="#a-ghost"/></svg></div>
+        <div class="qd-art"><svg aria-hidden="true"><use href="#a-ghost"/></svg><img alt="" decoding="async" hidden></div>
         <p class="qd-tag" aria-hidden="true">早押し</p>
       </div>
       <div class="qd-body">
@@ -208,14 +209,13 @@
         <button type="button" class="qd-again">↻ もう一度読む</button>
         <span class="qd-who">正解したチーム</span>
         <span class="qd-teams"></span>
-        <button type="button" class="qd-close">とじる</button>
       </div>
     </div>
   </div>
 </div>
 
 <noscript><p class="m-noscript">このクイズは JavaScript を使います。設定で JavaScript をオンにしてください。</p></noscript>
-<script src="questions.js?v=2"></script>
-<script src="quiz.js?v=4"></script>
+<script src="questions.js?v=3"></script>
+<script src="quiz.js?v=5"></script>
 </body>
 </html>
