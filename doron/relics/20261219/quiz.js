@@ -28,17 +28,28 @@
   applyCols();
   // 得点と開いたマスは、最初に点が入る（マスを開く）と始まり、12時間たつと自動で消える
   var LIFE = 12 * 60 * 60 * 1000;
-  // 格付け（得点の順位とは別）：0 ブルー・1 ノーマル・2 ゴールド・3 プラチナ。はじめは全チームノーマル。ジャンプアップのマスをもらうと一つ上がる
+  // 格付け：0 ブルー・1 ノーマル・2 ゴールド・3 プラチナ。
+  // 基本は得点の順位で自動に決まる（1位プラチナ・2位ゴールド・3位ノーマル・4位ブルー、同点は同じ格。4チームすべてに点が入るまでは全チームノーマル）。
+  // そこに S.radj（チームごとの上げ下げ）を足す。ジャンプアップのマスや JUMPING CHANCE で +1、DOWNSIZING で −1、管理人がスタンプを押して選ぶとその格になる差を入れる
   var RANKS = ['ブルー', 'ノーマル', 'ゴールド', 'プラチナ'];
-  function okRank(r) { return Array.isArray(r) && r.length === 4 && r.every(function (v) { return v === 0 || v === 1 || v === 2 || v === 3; }); }
-  if (!okRank(S.rank)) S.rank = [1, 1, 1, 1];
+  function okAdj(a) { return Array.isArray(a) && a.length === 4 && a.every(function (v) { return v === Math.round(v) && v >= -3 && v <= 3; }); }
+  if (!okAdj(S.radj)) S.radj = [0, 0, 0, 0];
+  delete S.rank;
   if (!S.rup || typeof S.rup !== 'object') S.rup = {};
+  function cl3(v) { return Math.max(0, Math.min(3, v)); }
+  function baseRank(t) {
+    if (!S.scores.every(function (v) { return v !== 0; })) return 1;
+    var pos = 0; for (var u = 0; u < 4; u++) if (S.scores[u] > S.scores[t]) pos++;
+    return 3 - Math.min(pos, 3);
+  }
+  function rankOf(t) { return cl3(baseRank(t) + (S.radj[t] || 0)); }
+  function shiftRank(t, d) { var a = rankOf(t), b = cl3(a + d); S.radj[t] = Math.max(-3, Math.min(3, S.radj[t] + b - a)); return b - a; }
   // 問題文が流れる速さ（1 とてもゆっくり 〜 5 とてもはやい）。管理人が問題画面で変え、「確定」でみんなの画面もそろう
   var SPDS = ['かなり遅い', '遅め', 'ふつう', '速め', 'かなり速い'], SPF = [2.1, 1.45, 1, .7, .45];
   S.spd = Math.max(1, Math.min(5, Math.round(Number(S.spd)) || 3));
-  function used() { return S.scores.some(function (v) { return v !== 0; }) || Object.keys(S.opened || {}).length > 0 || S.rank.some(function (v) { return v !== 1; }); }
+  function used() { return S.scores.some(function (v) { return v !== 0; }) || Object.keys(S.opened || {}).length > 0 || S.radj.some(function (v) { return v !== 0; }); }
   function expired() { return used() && Number(S.since) > 0 && Date.now() - Number(S.since) > LIFE; }
-  function clearGame() { S.scores = [0, 0, 0, 0]; S.opened = {}; S.gave = {}; S.since = 0; S.seed = 0; S.rank = [1, 1, 1, 1]; S.rup = {}; }
+  function clearGame() { S.scores = [0, 0, 0, 0]; S.opened = {}; S.gave = {}; S.since = 0; S.seed = 0; S.radj = [0, 0, 0, 0]; S.rup = {}; }
   function save(fromServer) {
     if (!used()) S.since = 0; else if (!Number(S.since)) S.since = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
@@ -53,7 +64,7 @@
   setRole();
   var lastV = -1, pushing = false, pushT = 0, dirty = false, srv = { at: 0, off: 0, here: 0 };
   var qs = 0, rq = 0, rqs = -1;   // qs：問題を開く・もう一度読むたびに増やす（みんなの画面で同じ演出を出す合図）
-  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, rank: S.rank, rup: S.rup, spd: S.spd }; }
+  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, radj: S.radj, rup: S.rup, spd: S.spd }; }
   // 管理人の操作は、この端末だけに入れておき、「確定」を押したときにまとめてみんなの画面へ送る（オーナーの指示）
   var PKEY = 'relics-quiz-pending', okBtn = null;
   try { dirty = admin && localStorage.getItem(PKEY) === '1'; } catch (e) {}
@@ -90,13 +101,13 @@
   }
   // サーバーの中身を、この画面に入れる（見る人の画面、または管理人が入ったとき）
   function applyRemote(j) {
-    var m = j.meta || {}, g = j.game, before = S.scores.slice(), beforeOpen = S.opened || {}, beforeRank = S.rank.slice();
+    var m = j.meta || {}, g = j.game, before = S.scores.slice(), beforeOpen = S.opened || {};
     if (Array.isArray(m.names) && m.names.length === 4) S.names = m.names.slice();
     if (okCols(m.cols) && m.cols.join() !== S.cols.join()) { S.cols = m.cols.slice(); applyCols(); }
     if (typeof m.game === 'number') S.game = Math.max(0, Math.min(KN - 1, m.game));
     if (typeof m.custom === 'string') S.custom = m.custom;
     if (m.spd >= 1 && m.spd <= 5) setSpd(m.spd, true);
-    if (g && Array.isArray(g.scores)) { S.scores = g.scores.map(Number); S.opened = g.opened || {}; S.gave = g.gave || {}; S.since = Number(g.since) || 0; S.seed = Number(g.seed) || 0; S.rank = okRank(g.rank) ? g.rank.slice() : [1, 1, 1, 1]; S.rup = g.rup || {}; }
+    if (g && Array.isArray(g.scores)) { S.scores = g.scores.map(Number); S.opened = g.opened || {}; S.gave = g.gave || {}; S.since = Number(g.since) || 0; S.seed = Number(g.seed) || 0; S.radj = okAdj(g.radj) ? g.radj.slice() : [0, 0, 0, 0]; S.rup = g.rup || {}; }
     else clearGame();
     save(true);
     var ci = track.querySelector('.kk-custom'); if (ci && document.activeElement !== ci) ci.value = S.custom || '';
@@ -104,7 +115,7 @@
     for (var t = 0; t < 4; t++) if (before[t] !== S.scores[t]) { changed.push(t); roll(t, before[t], S.scores[t]); }
     rolling = changed.length ? changed : -1; paintTeams(changed); rolling = -1;
     paintCells(); paintGame();
-    for (var r = 0; r < 4; r++) if (beforeRank[r] !== S.rank[r]) paintRank(r, S.rank[r] > beforeRank[r] ? 'up' : 'down'); else paintRank(r);
+    paintRanks();
     if (document.body.getAttribute('data-mode') === 'kikaku') snapGame(!reduce);
     if (!admin) remoteFx(m, beforeOpen, changed.length > 0);
   }
@@ -163,7 +174,7 @@
     var x = (D.questions || [])[L.qi[n]] || {};                                                // どのマスにどの問題が入るかはゲームごとにばらばら
     var media = x.video ? { kind: 'video', src: String(x.video) } : x.img ? { kind: 'img', src: String(x.img) } : null;
     var card = x.card === 'jama' || x.card === 'tasuke' ? x.card : '';
-    return { text: x.q != null ? String(x.q) : 'サンプルテキスト', pt: card ? Number(x.pt) || 0 : Number(x.pt) > 0 ? Number(x.pt) : 10, media: media, card: card, dbl: !!x.double,
+    return { text: x.q != null ? String(x.q) : 'サンプルテキスト', pt: card ? Number(x.pt) || 0 : Number(x.pt) > 0 ? Number(x.pt) : 10, media: media, card: card, dbl: !!x.double, rk: x.rank === 1 || x.rank === -1 ? x.rank : 0,
       pic: x.pic ? String(x.pic) : '',
       art: ARTS.indexOf(x.art) >= 0 ? x.art : '', sp: '', gh: L.gh[n] };                    // art を書かなければ、おばけ50パターンのどれか
   }
@@ -567,7 +578,8 @@
         if (prev >= 0) { undoAward(n); bt.push(prev); }                               // 押しまちがいの付けかえ（前のチームの点と格付けを戻す）
         if (q(n).dbl) p = Math.max(0, S.scores[t]);                                   // 持ち点が倍になる問題
         S.scores[t] += p; S.gave[n] = p; S.opened[n] = t;
-        if (q(n).sp) { var up = S.rank[t] < 3 ? 1 : 0; S.rank[t] += up; S.rup[n] = up; if (up) paintRank(t, 'up'); }   // ジャンプアップ：格付けが一つ上がる
+        var rd = q(n).sp ? 1 : q(n).rk;                                               // ジャンプアップのマスと JUMPING CHANCE は格が一つ上、DOWNSIZING は一つ下
+        if (rd) { var got = shiftRank(t, rd); if (got) S.rup[n] = got; }
         save(); SND.win();
         paintTeams(bt);
         showWin(n, t, function () { closeQ(); burst(n, t); });
@@ -579,14 +591,14 @@
   function undoAward(n) {
     var o = S.opened[n]; if (!(o >= 0)) return;
     S.scores[o] -= S.gave[n] != null ? Number(S.gave[n]) || 0 : q(n).pt;
-    if (S.rup[n]) { S.rank[o] = Math.max(0, S.rank[o] - S.rup[n]); paintRank(o, 'down'); }
+    if (S.rup[n]) S.radj[o] = Math.max(-3, Math.min(3, S.radj[o] - S.rup[n]));
     delete S.gave[n]; delete S.rup[n]; S.opened[n] = -1;
   }
   $('.qd-undo').addEventListener('click', function () {
     if (!cur || !admin || winning || !(S.opened[cur] >= 0)) return;
     var n = cur, o = S.opened[n], from = S.scores[o];
     undoAward(n); save(); SND.down();
-    roll(o, from, S.scores[o]); rolling = o; paintTeams(o); rolling = -1; paintCell(n);
+    roll(o, from, S.scores[o]); rolling = o; paintTeams(o); rolling = -1; paintCell(n); paintRanks();
   });
   $('.qd-x').addEventListener('click', function () { closeQ(); });
   $('.qd-again').addEventListener('click', function () { karaoke(q(cur).text); if (admin) { qs++; markPending(); } });
@@ -663,8 +675,9 @@
   var rkN = 0;
   function paintRank(t, fx) {
     var el = stamps[t]; if (!el) return;
-    var r = S.rank[t];
-    if (el.getAttribute('data-r') !== String(r)) { el.innerHTML = stampSvg(r, ++rkN) + '<span class="sc-rank-l">' + RANKS[r] + '</span>'; el.setAttribute('data-r', r); }
+    var r = rankOf(t), was = el.getAttribute('data-r');
+    if (fx === undefined && was !== null && was !== String(r)) fx = r > Number(was) ? 'up' : 'down';   // 点の順位が変わったときも、上がれば押しつけ・下がれば落ちる
+    if (was !== String(r)) { el.innerHTML = stampSvg(r, ++rkN) + '<span class="sc-rank-l">' + RANKS[r] + '</span>'; el.setAttribute('data-r', r); }
     el.style.setProperty('--rg', RK[r].glow);
     el.setAttribute('aria-label', S.names[t] + 'の格付け：' + RANKS[r] + (admin ? '（押すと変えられます）' : ''));
     el.tabIndex = admin ? 0 : -1;
@@ -682,10 +695,10 @@
     var g = document.createElement('div'); g.className = 'rkpop-g';
     [3, 2, 1, 0].forEach(function (r) {
       var b = document.createElement('button'); b.type = 'button'; b.innerHTML = stampSvg(r, 'p' + r) + '<span>' + RANKS[r] + '</span>';
-      if (S.rank[t] === r) b.setAttribute('aria-pressed', 'true');
+      if (rankOf(t) === r) b.setAttribute('aria-pressed', 'true');
       b.addEventListener('click', function () {
-        var was = S.rank[t]; closeRank(); if (was === r) return;
-        S.rank[t] = r; save(); paintRank(t, r > was ? 'up' : 'down');
+        var was = rankOf(t); closeRank(); if (was === r) return;
+        S.radj[t] = Math.max(-3, Math.min(3, r - baseRank(t))); save(); paintRank(t);
       });
       g.appendChild(b);
     });
@@ -845,7 +858,7 @@
   // 同じ端末で別のタブ・窓に開いていても、得点をそろえる
   window.addEventListener('storage', function (e) {
     if (e.key !== KEY || !e.newValue) return;
-    try { var v = JSON.parse(e.newValue); ['scores', 'names', 'opened', 'gave', 'game', 'custom', 'since', 'seed', 'cols', 'rank', 'rup', 'spd'].forEach(function (k) { if (v[k] !== undefined) S[k] = v[k]; }); if (!okCols(S.cols)) S.cols = DEF_COLS.slice(); if (!okRank(S.rank)) S.rank = [1, 1, 1, 1]; applyCols(); paintRanks(); paintSpd(); } catch (x) { return; }
+    try { var v = JSON.parse(e.newValue); ['scores', 'names', 'opened', 'gave', 'game', 'custom', 'since', 'seed', 'cols', 'radj', 'rup', 'spd'].forEach(function (k) { if (v[k] !== undefined) S[k] = v[k]; }); if (!okCols(S.cols)) S.cols = DEF_COLS.slice(); if (!okAdj(S.radj)) S.radj = [0, 0, 0, 0]; applyCols(); paintRanks(); paintSpd(); } catch (x) { return; }
     var ci = track.querySelector('.kk-custom'); if (ci && document.activeElement !== ci) ci.value = S.custom || '';
     paintCells(); paintTeams();
     if (document.body.getAttribute('data-mode') === 'kikaku') snapGame(false);
