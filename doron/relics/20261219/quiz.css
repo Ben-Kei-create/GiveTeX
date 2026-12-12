@@ -1,4 +1,4 @@
-/* relics 企画ブース — 早押し100問クイズ（2026.12.19）
+/* relics 企画ブース — 早押し60問クイズ（2026.12.19）
    どろん relics の雰囲気（ロウソクの灯る古物の間・暗い金・明朝）に合わせる */
 :root{
   --bg:#120b05;--bg2:#1d1209;--ink:#f3e6c9;--sub:#c9b48c;--acc:#e0b25a;--acc2:#c1502e;--line:#e0b25a40;--glow:#ff9d3c55;
@@ -112,8 +112,8 @@ body:not([data-mode=kikaku]) .kk,body[data-mode=kikaku] .sc-go{display:none}
 .kk-arrow:disabled{opacity:.25;cursor:default}
 .kk-pos{position:absolute;left:50%;top:max(4px,1.2cqh);transform:translateX(-50%);margin:0;font:clamp(10px,2.8cqh,14px)/1 var(--mono);color:var(--sub);white-space:nowrap;pointer-events:none;opacity:.8}
 
-/* 100マス */
-.grid{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);gap:max(3px,.6cqh);min-height:0}
+/* 70マス */
+.grid{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(7,1fr);gap:max(3px,.6cqh);min-height:0}
 .cell{position:relative;border:none;border-radius:max(4px,.9cqh);padding:0;min-width:0;min-height:0;
   background:linear-gradient(180deg,#e4e2df,#c3c1bd);color:#3b3732;box-shadow:inset 0 1px 0 #ffffffb3,inset 0 -2px 0 #00000024,0 1px 3px #0007;
   font:700 clamp(11px,3.9cqh,28px)/1 var(--mono);display:grid;place-items:center;transition:transform .18s var(--ease),filter .2s,background .3s,box-shadow .3s}
@@ -149,13 +149,13 @@ body[data-role=admin] .b-teams button{pointer-events:none}
 /* 得点板 */
 /* 4チームは横長のカードを2×2に（4桁まで切れずに入る大きさ） */
 .sc-panels{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:max(8px,1.8cqh) max(8px,1.4cqw);min-height:0}
-.sc-p{position:relative;container-type:size;display:grid;grid-template-rows:auto minmax(0,1fr);padding:max(6px,1.8cqh) max(12px,1.6cqw) max(4px,1cqh) max(12px,1.4cqw);border:2px solid #e0b25a55;border-left:clamp(8px,1.2cqw,14px) solid var(--tc);border-radius:max(12px,3cqh);background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--tc) 20%,transparent),transparent 60%),linear-gradient(180deg,#1f140a,#130b05);box-shadow:inset 0 1px 0 #ffe7b314,0 10px 26px #0007;overflow:hidden;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s,border-color .25s;min-width:0;min-height:0}
+.sc-p{position:relative;container-type:size;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:2cqw;padding:max(6px,1.8cqh) max(12px,1.6cqw) max(4px,1cqh) max(12px,1.4cqw);border:2px solid #e0b25a55;border-left:clamp(8px,1.2cqw,14px) solid var(--tc);border-radius:max(12px,3cqh);background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--tc) 20%,transparent),transparent 60%),linear-gradient(180deg,#1f140a,#130b05);box-shadow:inset 0 1px 0 #ffe7b314,0 10px 26px #0007;overflow:hidden;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s,border-color .25s;min-width:0;min-height:0}
 
 .sc-p[aria-checked=true]{border-color:var(--tc);border-left-color:var(--tc);box-shadow:0 0 0 3px var(--tc),0 0 30px color-mix(in srgb,var(--tc) 55%,transparent);transform:scale(1.015)}
-.sc-name{display:block;width:100%;min-width:0;margin:0;padding:1px 0;border:none;border-bottom:2px solid transparent;background:none;color:#fff2cf;font:800 min(18cqh,7cqw)/1.25 var(--serif);letter-spacing:.06em;text-align:left;border-radius:0;text-overflow:ellipsis;text-shadow:0 0 14px color-mix(in srgb,var(--tc) 70%,transparent)}
+.sc-name{grid-column:1/-1;display:block;width:100%;min-width:0;margin:0;padding:1px 0;border:none;border-bottom:2px solid transparent;background:none;color:#fff2cf;font:800 min(18cqh,7cqw)/1.25 var(--serif);letter-spacing:.06em;text-align:left;border-radius:0;text-overflow:ellipsis;text-shadow:0 0 14px color-mix(in srgb,var(--tc) 70%,transparent)}
 .sc-name:hover{border-bottom-color:#e0b25a44}
 .sc-name:focus{outline:none;border-bottom-color:var(--acc);background:#ffffff0a}
-.sc-num{justify-self:end;align-self:center;white-space:nowrap;font:700 min(70cqh,24cqw)/1 var(--mono);color:var(--ink);text-shadow:0 0 24px #ff9d3c55;font-variant-numeric:tabular-nums;letter-spacing:-.02em;transform-origin:right center}
+.sc-num{grid-column:2;grid-row:2;justify-self:end;align-self:center;white-space:nowrap;font:700 min(70cqh,24cqw)/1 var(--mono);color:var(--ink);text-shadow:0 0 24px #ff9d3c55;font-variant-numeric:tabular-nums;letter-spacing:-.02em;transform-origin:right center}
 .sc-p .tick{position:absolute;right:3cqw;top:4cqh;font:700 min(26cqh,9cqw)/1 var(--mono);pointer-events:none;animation:tick .8s ease-out forwards}
 .tick.up{color:#ffd27a}.tick.down{color:#ff9e88}
 @keyframes tick{0%{opacity:0;transform:translateY(30%) scale(.7)}15%{opacity:1;transform:translateY(0) scale(1.1)}30%{transform:scale(1)}100%{opacity:0;transform:translateY(-55%)}}
@@ -208,10 +208,15 @@ body[data-role=admin] .b-teams button{pointer-events:none}
 @keyframes pop{from{transform:translateY(10%) scale(.7);opacity:0}}
 .qd-tag{margin:0;justify-self:end;margin-right:max(10px,2cqw);padding:max(6px,2cqh) max(5px,1cqh);border:2px solid var(--acc2);border-radius:6px;color:#ff9e88;font:800 clamp(13px,5cqh,26px)/1.1 var(--serif);writing-mode:vertical-rl;letter-spacing:.2em;transform:rotate(6deg);background:#c1502e1a}
 /* 下の問題文（大きめ・2〜3行）。写真・動画があれば左に並べる */
-.qd-body{display:grid;grid-template-columns:1fr;min-height:0;gap:max(8px,1.6cqw)}
+.qd-body{display:grid;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);min-height:0;column-gap:max(8px,1.6cqw)}
+.qd-body>.qd-media,.qd-body>.qd-text{grid-row:2}
 .qd-in.has-media{grid-template-rows:minmax(0,26fr) minmax(0,60fr) auto}
 .qd-in.has-media .qd-body{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
 .qd-in.has-media .qd-text{font-size:clamp(18px,8cqh,56px)}
+.qd-in.plain{grid-template-rows:minmax(0,1fr) auto}
+.qd-in.plain .qd-top{display:none}
+.qd-in.plain .qd-text{padding:max(10px,4cqh) calc(max(40px,11cqh) + max(8px,2cqw))}
+.qd-text.long{justify-content:flex-start;align-content:center}
 .qd-media{min-height:0;display:grid;place-items:center;border-radius:max(10px,2cqh);overflow:hidden;background:#000;box-shadow:inset 0 0 0 2px #e0b25a55}
 .qd-media[hidden]{display:none}
 .qd-media img,.qd-media video{max-width:100%;max-height:100%;width:auto;height:auto;display:block;object-fit:contain}
@@ -221,6 +226,13 @@ body[data-role=admin] .b-teams button{pointer-events:none}
 .qd-text .ch.on{opacity:1;transform:none;color:#fff2cf;text-shadow:0 0 18px #ffcf6b}
 .qd-text .ch.on.old{color:var(--ink);text-shadow:0 0 10px #ff9d3c44}
 .qd-text .sp{display:inline-block;width:.4em}
+.qd-text .br{flex-basis:100%;height:0}
+.qd-text .kw{display:inline-flex;white-space:nowrap}
+.qd-kind{grid-row:1;grid-column:1/-1;justify-self:center;margin:max(6px,2cqh) 0 0;padding:.3em 1.1em;border-radius:999px;font:800 clamp(13px,4.4cqh,24px)/1.2 var(--serif);letter-spacing:.12em;border:1.5px solid currentColor}
+.qd-kind[hidden]{display:none}
+.qd-kind[data-k=jama]{color:#ff8a7a;background:#c1502e22}
+.qd-kind[data-k=tasuke]{color:#7fe0a0;background:#2e8a4f22}
+.qd-kind[data-k=dbl]{color:#ffd23f;background:#ffd23f1a}
 .qd-foot{display:flex;align-items:center;justify-content:center;gap:max(6px,1cqw);flex-wrap:wrap}
 .qd-foot button{border:1.5px solid var(--line);background:#ffffff0a;border-radius:999px;padding:max(6px,1.6cqh) max(12px,1.6cqw);font-size:clamp(12px,3.8cqh,18px);color:var(--sub);transition:background .2s,border-color .2s,color .2s,transform .2s var(--ease)}
 .qd-foot button:active{transform:scale(.96)}
@@ -274,14 +286,14 @@ body[data-role=admin] .st-ok.sent{animation:oksent .7s var(--ease-out)}
 body[data-role=admin] .board,body[data-role=admin] .score{padding-left:calc(max(10px,1.4cqw) + max(44px,12cqh) + max(8px,1.2cqw))}
 body[data-role=admin] .qd{padding-left:calc(max(10px,1.6cqw) + max(44px,12cqh) + max(8px,1.2cqw))}
 
-/* 画面の切りかえは、ふわっと（メニュー・100マス・得点板・企画） */
+/* 画面の切りかえは、ふわっと（メニュー・70マス・得点板・企画） */
 body[data-mode=menu] .menu>*{animation:viewup .5s var(--ease-out) backwards}
 body[data-mode=menu] .menu>:nth-child(2){animation-delay:.05s}body[data-mode=menu] .menu>:nth-child(3){animation-delay:.1s}
 body[data-mode=menu] .menu>:nth-child(4){animation-delay:.15s}body[data-mode=menu] .menu>:nth-child(n+5){animation-delay:.2s}
 @keyframes viewup{from{opacity:0;transform:translateY(10px)}}
 body[data-mode=board] .board,body[data-mode=score] .score,body[data-mode=kikaku] .score{animation:viewin .38s var(--ease-out)}
 @keyframes viewin{from{opacity:0;transform:scale(.985)}}
-/* 100マスを開いたとき、左上から斜めに波のように並ぶ */
+/* 70マスを開いたとき、左上から斜めに波のように並ぶ */
 .grid.enter .cell{animation:cellin .45s var(--ease-out) backwards;animation-delay:var(--d,0s)}
 @keyframes cellin{from{opacity:0;transform:translateY(6px) scale(.92)}}
 
@@ -453,3 +465,41 @@ body[data-mode=ren] .ren::after{content:"";position:absolute;inset:0;pointer-eve
 .colpop-g button:active{transform:scale(.9)}
 .colpop-g button[aria-pressed=true]{box-shadow:0 0 0 3px #fff2cf,0 0 14px var(--c)}
 .colpop-g button.taken{opacity:.32;cursor:not-allowed}
+/* 縦持ちで画面ごと90°まわしているときは、ぼかし（backdrop-filter）を使わない。回転と重なると暗い幕が画面の一部にしか出ないため */
+@media (orientation:portrait){
+  .qd,.qd-win{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+
+/* 格付けのスタンプ（得点の順位とは別。左下のすきま）：プラチナ・ゴールド・ノーマル・ブルー。ジャンプアップで一つ上がる。管理人は押して変えられる */
+.sc-rank{grid-column:1;grid-row:2;align-self:center;justify-self:start;position:relative;height:min(76cqh,35cqw);aspect-ratio:1;margin:0 0 0 -1cqw;padding:0;border:0;background:none;color:inherit;cursor:default;transform:rotate(-9deg);filter:drop-shadow(0 0 min(4cqh,10px) color-mix(in srgb,var(--rg) 55%,transparent)) drop-shadow(0 2px 2px #000a)}
+body[data-role=admin] .sc-rank{cursor:pointer}
+.sc-rank svg{display:block;width:100%;height:100%;overflow:visible}
+.sc-rank-l{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);padding:.12em .6em .16em;border-radius:3px;background:#120a05e6;border:1px solid color-mix(in srgb,var(--rg) 70%,transparent);color:#fff6dc;font:800 min(10cqh,4.6cqw)/1.15 var(--serif);letter-spacing:.08em;white-space:nowrap;text-shadow:0 0 8px var(--rg)}
+.sc-rank[data-r="3"] svg{animation:rkshine 3.2s ease-in-out infinite}
+@keyframes rkshine{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25) saturate(1.2)}}
+/* 格が上がったとき：上から押しつけるように、ドンと押される */
+.sc-rank.slam{animation:rkslam .75s cubic-bezier(.2,1.3,.4,1)}
+.sc-rank.slam::after{content:"";position:absolute;inset:6%;border-radius:50%;border:3px solid var(--rg);animation:rkring .7s ease-out .22s backwards;pointer-events:none}
+@keyframes rkslam{0%{opacity:0;transform:rotate(-34deg) scale(2.6)}45%{opacity:1;transform:rotate(-6deg) scale(.86)}70%{transform:rotate(-10deg) scale(1.05)}100%{transform:rotate(-9deg) scale(1)}}
+@keyframes rkring{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.7)}}
+/* 下がったとき：ゆれて、色があせてから戻る */
+.sc-rank.drop{animation:rkdrop .8s ease-out}
+@keyframes rkdrop{0%{transform:rotate(-9deg)}15%{transform:rotate(-15deg) translateY(4%);filter:grayscale(1) brightness(.6)}35%{transform:rotate(-4deg)}55%{transform:rotate(-12deg)}100%{transform:rotate(-9deg)}}
+/* 格を選ぶ（管理人だけ） */
+.rkpop{width:min(460px,86cqw)}
+.rkpop-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rkpop-g button{display:grid;justify-items:center;gap:4px;padding:8px 2px 6px;border-radius:12px;border:1.5px solid var(--line);background:#ffffff06;color:#fff2cf;font:800 13px/1.2 var(--serif);cursor:pointer}
+.rkpop-g button svg{width:100%;aspect-ratio:1;transform:rotate(-9deg)}
+.rkpop-g button[aria-pressed=true]{border-color:var(--acc);background:#e0b25a22;box-shadow:0 0 14px #ff9d3c44}
+/* 問題文の速さ（管理人だけ）と、正解の取り消し */
+.qd-spd{display:none}
+body[data-role=admin] .qd-spd{display:inline-flex;align-items:center;gap:max(4px,.5cqw);padding:2px;border:1.5px solid var(--line);border-radius:999px}
+.qd-foot .qd-spd button{width:max(30px,8.6cqh);height:max(30px,8.6cqh);padding:0;display:grid;place-items:center;font:700 clamp(15px,4.6cqh,22px)/1 var(--mono)}
+.qd-foot .qd-spd button:disabled{opacity:.3}
+.qd-spd i{font-style:normal;font-size:clamp(10px,3cqh,13px);color:var(--sub)}
+.qd-spd b{min-width:5.2em;text-align:center;font:800 clamp(11px,3.6cqh,16px)/1 var(--serif);color:var(--ink);white-space:nowrap}
+.qd-foot .qd-undo{border-color:#ff8a7a88;color:#ffb3a6;background:#c1502e1a}
+.qd-undo[hidden]{display:none}
+.qd-br{display:none}
+body[data-role=admin] .qd-br{display:block;flex-basis:100%;height:0}   /* 管理人は、読む・速さ の行と、チームの行に分ける */
+@media (prefers-reduced-motion:reduce){.sc-rank.slam,.sc-rank.drop,.sc-rank.slam::after,.sc-rank[data-r="3"] svg{animation:none}}
