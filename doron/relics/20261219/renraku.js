@@ -1,6 +1,6 @@
 /* relics 企画ブース：連絡（だれでも書けて、みんなが見られる掲示板）
    ・新しい連絡が上に積み重なる。横長のカードに文字・写真・イラスト（チョークで描く）
-   ・長押しで持ち上げて並べかえ。横にスワイプで消す（数秒は「もどす」で取り消せる）。ロック中はロックを外すまで消せない
+   ・カードをタップすると、だれでも書きかえられる（ロック中は外してから）。長押しで持ち上げて並べかえ。横にスワイプで消す（数秒は「もどす」で取り消せる）。ロック中はロックを外すまで消せない
    ・10回に1回くらい、書いた連絡が古びた紙になって出てくる（カードの番号で決まるので、みんなの画面で同じ）
    ・時刻は1時間までは「◯秒前・◯分前」、それより前は 18:24:35 の形（日がちがえば 12/19 18:24:35）
    ・写真は端末で縮小（長い辺1000pxの JPEG、約180KBまで）してから送る
@@ -198,6 +198,10 @@
     var li = e.target.closest('.rc'); if (!li || drag) return;
     var it = find(li.getAttribute('data-i')); if (!it || it.pend) return;
     if (e.target.closest('.rc-img')) { openView($('.rc-img img', li).src); return; }
+    if (!e.target.closest('button') && !it.pend) {   // カードをタップすると、だれでも書きかえられる（ロック中は外してから）
+      if (it.lk && !isAdm()) { toast('ロックを外すと書きかえられます'); li.classList.remove('shake'); void li.offsetWidth; li.classList.add('shake'); return; }
+      openEdit(it); return;
+    }
     if (e.target.closest('.rc-lock')) {
       var was = it.lk; it.lk = was ? 0 : 1; fill(li, it);
       if (it.lk && !reduce) { li.classList.remove('stamp'); void li.offsetWidth; li.classList.add('stamp'); }
@@ -363,19 +367,35 @@
   /* ---------- 書く ---------- */
   var sheet = $('.ren-sheet'), form = $('.ren-form'), ta = $('textarea', form), count = $('.ren-count'), err = $('.ren-err');
   var prev = $('.ren-prev'), prevImg = $('img', prev), file = $('.ren-pick input'), shot = null;
+  var editing = null, sheetT = $('.ren-sheet-t'), postBtn = $('.ren-post');
+  function sheetMode(ed) {
+    editing = ed;
+    sheetT.textContent = ed ? '連絡をなおす' : '連絡を書く';
+    postBtn.textContent = ed ? 'なおす' : '貼る';
+  }
+  function openEdit(it) {
+    sheetMode(it);
+    ta.value = it.t || ''; file.value = ''; paintCount();
+    var src = it.src || (it.im ? '/api/quiz?im=' + it.im : '');
+    setShot(src ? { url: src, w: it.w, h: it.h, keep: true } : null);
+    openSheet();
+  }
   function openSheet() {
     sheet.hidden = false; err.textContent = '';
     requestAnimationFrame(function () { sheet.classList.add('on'); });
     setTimeout(function () { ta.focus(); }, 60);
   }
-  function closeSheet() { if (sheet.hidden) return; sheet.classList.remove('on'); setTimeout(function () { sheet.hidden = true; }, reduce ? 0 : 220); }
+  function closeSheet() {
+    if (sheet.hidden) return; sheet.classList.remove('on');
+    setTimeout(function () { sheet.hidden = true; if (editing) { sheetMode(null); resetForm(); } }, reduce ? 0 : 220);
+  }
   function setShot(s) {
     shot = s; prev.hidden = !s;
     if (s) prevImg.src = s.url; else prevImg.removeAttribute('src');
   }
   function resetForm() { ta.value = ''; setShot(null); file.value = ''; paintCount(); }
   function paintCount() { var n = Array.from(ta.value).length; count.textContent = n + '/140'; count.classList.toggle('over', n > 140); }
-  $('.ren-new').addEventListener('click', openSheet);
+  $('.ren-new').addEventListener('click', function () { if (editing) { sheetMode(null); resetForm(); } openSheet(); });
   $('.ren-cancel').addEventListener('click', closeSheet);
   sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
   ta.addEventListener('input', paintCount);
@@ -408,6 +428,7 @@
     var t = ta.value.trim();
     if (Array.from(t).length > 140) { err.textContent = '140字までです。'; return; }
     if (!t && !shot) { err.textContent = '文字か画像を入れてください。'; ta.focus(); return; }
+    if (editing) { saveEdit(editing, t); return; }
     var it = { i: rid(), t: t, im: '', src: shot ? shot.url : '', w: shot ? shot.w : 0, h: shot ? shot.h : 0, lk: 0, o: now() + 1e6, at: now(), pend: 1 };
     var draft = { t: ta.value, shot: shot };
     items.unshift(it); resetForm(); closeSheet();
@@ -430,6 +451,28 @@
       pull(true);
     });
   });
+
+  function saveEdit(it, t) {
+    var had = !!(it.src || it.im), body = { act: 'ls_ed', i: it.i, t: t };
+    var newImg = shot && !shot.keep, dropImg = !shot && had;
+    if (t === (it.t || '') && !newImg && !dropImg) { closeSheet(); return; }   // 変わっていなければ閉じるだけ
+    if (newImg) { body.img = shot.url; body.w = shot.w; body.h = shot.h; }
+    if (dropImg) body.img = '';
+    if (it.lk) { try { body.pin = localStorage.getItem(AKEY) || ''; } catch (err) {} }
+    var keep = { t: it.t, src: it.src, im: it.im, w: it.w, h: it.h };
+    it.t = t;
+    if (newImg) { it.src = shot.url; it.im = ''; it.w = shot.w; it.h = shot.h; }
+    if (dropImg) { it.src = ''; it.im = ''; it.w = 0; it.h = 0; }
+    var li = nodes[it.i];
+    if (li) { fill(li, it); fitText(); if (!reduce) { li.classList.remove('rise'); void li.offsetWidth; li.classList.add('rise'); setTimeout(function () { li.classList.remove('rise'); }, 700); } }
+    closeSheet();
+    api(body).then(function (j) {
+      if (j.ok && j.item) { var src = it.src; for (var k in j.item) it[k] = j.item[k]; it.src = src; }
+      else { for (var k2 in keep) it[k2] = keep[k2]; toast(j.error || '書きかえられませんでした。'); }
+      if (nodes[it.i]) fill(nodes[it.i], it);
+      pull(true);
+    });
+  }
 
   /* ---------- イラストを描く（チョーク） ---------- */
   var pad = $('.ren-pad'), pcv = $('.ren-pad-cv'), pg = pcv.getContext('2d'), pc = 0, pts = null, padDirty = false;

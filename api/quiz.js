@@ -1,5 +1,5 @@
 /* relics 企画ブース（2026.12.19 早押し100問クイズ）の得点を、みんなの画面にそろえる
-   GET  /api/quiz                      → { ok, v, meta:{names,game,custom,at,q,qs}, game:{scores,opened,gave,since,seed}|null, here, now }
+   GET  /api/quiz                      → { ok, v, meta:{names,game,custom,at,q,qs,cols?}, game:{scores,opened,gave,since,seed}|null, here, now }
         meta.q はいま管理人が開いている問題の番号（0＝開いていない）、qs は開くたび・もう一度読むたびに増える数。みんなの画面で同じ演出を出す
         見る人の画面は数秒ごとにこれを読む。CDN に1秒だけ置くので、人数が増えても Redis はほとんど増えない
    POST /api/quiz {act:"here", id}     → { ok, here }  ページを開いている人の合図（20秒ごと）。45秒こなければ数えない
@@ -13,6 +13,7 @@
    GET  /api/quiz?ls=1                 → { ok, items:[{i,t,im,w,h,lk,o,at}], at, now }  o の大きい順が上
    GET  /api/quiz?im=ID                → 写真・イラストの画像そのもの（CDN に1日置く）
    POST /api/quiz {act:"ls_add", i, t, img} → 文字（140字まで）と画像（端末で縮小した JPEG/WebP、約180KBまで）の片方か両方
+   POST /api/quiz {act:"ls_ed", i, t, img?, pin?} → 書きかえ（だれでも）。img なしは画像そのまま、"" は画像を外す。ロック中は 423
    POST /api/quiz {act:"ls_mv", i, o}  → 並べかえ（o を変える。上に持っていくと o が大きくなる）
    POST /api/quiz {act:"ls_lock", i, lk} → ロック。ロック中は消せない（だれでも外せる）
    POST /api/quiz {act:"ls_del", i, pin?} → 消す。ロック中は 423（管理人の番号があれば消せる）
@@ -45,11 +46,14 @@ function tidy(s) {
   const game = int(s.game, 0, 50) || 0;
   const custom = L.mask(L.clean(s.custom, 30, true) || '');
   const q = int(s.q, 0, 100) || 0, qs = int(s.qs, 0, 1e9) || 0;
-  const seed = int(s.seed, 0, 2147483647) || 0;   // おばけと特別なマス（指定ジャンプ・ジャンプカード）の置き場所を決める数。ゲームごとに管理人の画面で決める
+  const seed = int(s.seed, 0, 2147483647) || 0;
+  // チームの色（管理人が変えられる）。#rrggbb を4つ、同じ色は2チームに使えない。形が違えば送らない（画面は元の色のまま）
+  let cols = Array.isArray(s.cols) && s.cols.length === 4 && s.cols.every(c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) ? s.cols.map(c => c.toLowerCase()) : null;
+  if (cols && new Set(cols).size !== 4) cols = null;   // おばけと特別なマス（指定ジャンプ・ジャンプカード）の置き場所を決める数。ゲームごとに管理人の画面で決める
   let since = int(s.since, 0, Date.now() + 60e3) || 0;
   const used = scores.some(v => v !== 0) || Object.keys(opened).length > 0;
   if (!used) since = 0; else if (!since || Date.now() - since > LIFE) since = Date.now();
-  return { meta: { names, game, custom, q, qs, at: Date.now() }, game: used ? { scores, opened, gave, since, seed } : null };
+  return { meta: { names, game, custom, q, qs, at: Date.now(), ...(cols ? { cols } : {}) }, game: used ? { scores, opened, gave, since, seed } : null };
 }
 
 module.exports = async function handler(req, res) {
@@ -107,6 +111,39 @@ module.exports = async function handler(req, res) {
       const it = { i, t: L.mask(t), im: img ? i : '', w, h, lk: 0, o: now, at: now, sz: img ? img.length : 0 };
       const cmds = [['HSET', LS, i, JSON.stringify(it)], ['EXPIRE', LS, LS_KEEP], ['SET', LS + ':at', String(now), 'EX', LS_KEEP]];
       if (img) cmds.push(['SET', IM + i, img, 'EX', LS_KEEP], ['INCRBY', IM + 'sz', String(img.length)], ['EXPIRE', IM + 'sz', LS_KEEP]);
+      await L.kv(cmds);
+      delete it.sz;
+      return L.send(res, 200, { ok: true, item: it, at: now });
+    }
+    if (b.act === 'ls_ed') {
+      const i = lsId(b.i); if (!i) return L.send(res, 400, { ok: false });
+      const t = L.clean(b.t, 140, false);
+      if (t === null) return L.send(res, 400, { ok: false, error: '文字は140字までです。' });
+      let img = null, w = 0, h = 0;
+      if (typeof b.img === 'string' && b.img) {
+        if (b.img.length > IM_ONE || !IMG_RE.test(b.img)) return L.send(res, 400, { ok: false, error: '画像が大きすぎます。' });
+        img = b.img; w = int(b.w, 16, 4000) || 0; h = int(b.h, 16, 4000) || 0;
+        if (!w || !h) return L.send(res, 400, { ok: false });
+      }
+      const drop = b.img === '';
+      const rules = [['qzed:' + ip, 60, 600]]; if (img) rules.push(['qzim:' + ip, 10, 600]);
+      if (!(await L.limit(rules))) return L.send(res, 429, { ok: false, error: '少し時間をおいてください。' });
+      const it = await lsGet(i);
+      if (!it) return L.send(res, 404, { ok: false, error: 'もう消えています。' });
+      if (it.lk && !pinOk(b.pin)) return L.send(res, 423, { ok: false, error: 'ロックを外してから書きかえてください。' });
+      const willImg = img ? true : drop ? false : !!it.im;
+      if (!t && !willImg) return L.send(res, 400, { ok: false, error: '文字か画像を入れてください。' });
+      const now = Date.now(), cmds = [];
+      if ((img || drop) && it.im) cmds.push(['DEL', IM + it.im], ['DECRBY', IM + 'sz', String(it.sz || 0)]);
+      if (img) {
+        const [sz] = await L.kv([['GET', IM + 'sz']]);
+        if ((+sz || 0) - (it.im ? (it.sz || 0) : 0) + img.length > IM_ALL) return L.send(res, 409, { ok: false, error: '画像を置く場所がいっぱいです。古い画像を消してください。' });
+        const im = i.slice(0, 8) + now.toString(36).slice(-6);   // 画像は名前を変えて、古い画像が残って見えないようにする
+        cmds.push(['SET', IM + im, img, 'EX', LS_KEEP], ['INCRBY', IM + 'sz', String(img.length)], ['EXPIRE', IM + 'sz', LS_KEEP]);
+        it.im = im; it.w = w; it.h = h; it.sz = img.length;
+      } else if (drop) { it.im = ''; it.w = 0; it.h = 0; it.sz = 0; }
+      it.t = L.mask(t); it.ed = now;
+      cmds.push(['HSET', LS, i, JSON.stringify(it)], ['EXPIRE', LS, LS_KEEP], ['SET', LS + ':at', String(now), 'EX', LS_KEEP]);
       await L.kv(cmds);
       delete it.sz;
       return L.send(res, 200, { ok: true, item: it, at: now });

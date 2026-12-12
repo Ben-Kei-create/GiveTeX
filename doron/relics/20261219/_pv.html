@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preload" as="font" type="font/woff2" href="/doron/fonts/osorosige-core.woff2" crossorigin>
 <link rel="stylesheet" href="/doron/fonts/osorosige.css">
-<link rel="stylesheet" href="quiz.css?v=27">
+<link rel="stylesheet" href="quiz.css?v=28">
 
 <script src="/assets/img-fallback.js"></script>
 <!-- seo -->
@@ -158,7 +158,6 @@
     <button type="button" class="m-btn m-ren" data-go="ren"><svg aria-hidden="true"><use href="#i-ren"/></svg><span class="m-ren-l"><b>連絡</b><small class="m-ren-sub" aria-live="polite"></small></span></button>
   </div>
   <p class="m-tools">
-    <button type="button" class="m-sound" aria-pressed="true">♪ 音 オン</button>
     <button type="button" class="m-reset">記録をリセット</button>
   </p>
   <div class="m-adm">
@@ -304,6 +303,7 @@
    if(b.act==='ls_add'){ var n={i:b.i,t:b.t,im:b.img?b.i:'',src:b.img||'',w:b.w||0,h:b.h||0,lk:0,o:Date.now(),at:Date.now()}; items.push(n); return new Promise(function(ok){setTimeout(function(){ok(new Response(JSON.stringify({ok:true,item:n,at:Date.now()})))},700)}); }
    if(b.act==='ls_mv'){ it.o=b.o; return Promise.resolve(new Response(JSON.stringify({ok:true,item:it,at:Date.now()}))); }
    if(b.act==='ls_lock'){ it.lk=b.lk; return Promise.resolve(new Response(JSON.stringify({ok:true,item:it,at:Date.now()}))); }
+   if(b.act==='ls_ed'){ if(it.lk&&!b.pin) return Promise.resolve(new Response(JSON.stringify({ok:false,error:'ロックを外してから書きかえてください。'}),{status:423})); it.t=b.t; if(b.img===''){it.im='';it.src='';it.w=0;it.h=0;} else if(b.img){it.im=b.i;it.src=b.img;it.w=b.w;it.h=b.h;} it.ed=Date.now(); return new Promise(function(ok){setTimeout(function(){ok(new Response(JSON.stringify({ok:true,item:it,at:Date.now()})))},500)}); }
    if(b.act==='ls_del'){ if(it.lk) return Promise.resolve(new Response(JSON.stringify({ok:false,error:'ロックを外してから消してください。'}),{status:423})); items=items.filter(function(x){return x!==it}); return Promise.resolve(new Response(JSON.stringify({ok:true,at:Date.now()}))); }
   }
   if(u.indexOf('/api/quiz')===0) return Promise.resolve(new Response(JSON.stringify({ok:true,v:0,meta:null,game:null,here:1,now:Date.now()})));
@@ -312,7 +312,7 @@
 })();
 </script>
 <script src="questions.js?v=4"></script>
-<script src="quiz.js?v=21"></script>
-<script src="renraku.js?v=8"></script>
+<script src="quiz.js?v=22"></script>
+<script src="renraku.js?v=9"></script>
 </body>
 </html>
