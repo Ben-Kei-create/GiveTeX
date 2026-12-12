@@ -413,6 +413,7 @@
       qText.appendChild(s); return s;
     }).filter(function (s) { return s.className === 'ch'; });
     qText.setAttribute('aria-label', text);
+    fitQ();
     if (reduce) { spans.forEach(function (s) { s.classList.add('on', 'old'); }); return; }
     var k = 0, speed = Math.max(60, Math.min(140, 2600 / Math.max(1, spans.length)));
     timer = setInterval(function () {
@@ -421,6 +422,22 @@
       setTimeout(function () { s.classList.add('old'); }, 420);
     }, speed);
   }
+  // 問題文を枠に収まる大きさにする（長い文は小さく）。最後の行が1〜2文字だけになるときも、もう少し小さくして前の行にまとめる
+  function fitQ() {
+    qText.style.fontSize = '';
+    var chs = qText.querySelectorAll('.ch'); if (!chs.length || !qText.clientHeight) return;
+    qText.classList.toggle('long', chs.length > 40);
+    var size = parseFloat(getComputedStyle(qText).fontSize), min = 12, guard = 0;
+    function over() { return qText.scrollHeight > qText.clientHeight + 1 || qText.scrollWidth > qText.clientWidth + 1; }
+    function orphan() {
+      var lastTop = chs[chs.length - 1].offsetTop, n = 0;
+      if (chs[0].offsetTop === lastTop) return false;
+      for (var i = chs.length - 1; i >= 0 && chs[i].offsetTop === lastTop; i--) n++;
+      return n <= 2;
+    }
+    while ((over() || orphan()) && size > min && guard++ < 60) { size = Math.max(min, size * 0.95); qText.style.fontSize = size + 'px'; }
+  }
+  window.addEventListener('resize', function () { if (cur && !qd.hidden) fitQ(); });
   function showAll() { clearInterval(timer); Array.prototype.forEach.call(qText.children, function (s) { s.classList.add('on', 'old'); }); }
   function openQ(n, c) {
     if (opening) clearTimeout(opening), opening = 0;
@@ -437,6 +454,7 @@
     else if (d.art) { svg.setAttribute('viewBox', '0 0 120 100'); svg.innerHTML = '<use href="#a-' + d.art + '"/>'; }
     else { svg.setAttribute('viewBox', '0 -24 120 124'); svg.innerHTML = ghost(d.gh); }
     var qin = $('.qd-in'); qin.classList.toggle('sp', !!d.sp); qin.setAttribute('data-sp', d.sp);
+    qin.classList.toggle('plain', !d.sp);   // ふつうの問題は上の帯（番号・点・イラスト）を出さず、問題文を大きく
     $('.qd-tag').textContent = d.sp ? '特別' : '早押し';
     $('.qd-who').textContent = d.sp ? 'もらうチーム' : '正解したチーム';
     if (d.pic) { pic.src = d.pic; pic.hidden = false; svg.style.display = 'none'; }
