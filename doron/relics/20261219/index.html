@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preload" as="font" type="font/woff2" href="/doron/fonts/osorosige-core.woff2" crossorigin>
 <link rel="stylesheet" href="/doron/fonts/osorosige.css">
-<link rel="stylesheet" href="quiz.css?v=21">
+<link rel="stylesheet" href="quiz.css?v=22">
 <script src="/assets/ga.js" defer></script>
 <script src="/assets/img-fallback.js"></script>
 <!-- seo -->
@@ -137,6 +137,7 @@
   </symbol>
   <symbol id="i-grid" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="6" y="6" width="36" height="36" rx="4"/><path d="M18 6v36M30 6v36M6 18h36M6 30h36"/></symbol>
   <symbol id="i-score" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="40" height="28" rx="4"/><path d="M16 10v28M24 10v28M32 10v28"/><path d="M10 44h28"/></symbol>
+  <symbol id="i-ren" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6h20v36l-10-6-10 6z"/><path d="M19 15h10M19 21h10M19 27h6"/><circle cx="24" cy="6" r="2.4" fill="currentColor"/></symbol>
   <symbol id="i-kikaku" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h28v6H10zM12 14v26h24V14"/><path d="M18 22h12M18 28h12M18 34h7"/></symbol>
 </svg>
 
@@ -154,10 +155,7 @@
     <button type="button" class="m-btn" data-go="board"><svg aria-hidden="true"><use href="#i-grid"/></svg><b>企画</b></button>
     <button type="button" class="m-btn" data-go="score"><svg aria-hidden="true"><use href="#i-score"/></svg><b>得点板</b></button>
     <button type="button" class="m-btn" data-go="kikaku"><svg aria-hidden="true"><use href="#i-kikaku"/></svg><b>その他企画</b></button>
-    <button type="button" class="m-bb" data-go="bb" aria-label="連絡（だれでも書ける黒板）をひらく">
-      <span class="m-bb-head"><b>連絡</b><span class="m-bb-ago">最終更新 <i class="bb-ago">…</i></span></span>
-      <span class="m-bb-mini"><canvas width="600" height="600" aria-hidden="true"></canvas></span>
-    </button>
+    <button type="button" class="m-btn m-ren" data-go="ren"><svg aria-hidden="true"><use href="#i-ren"/></svg><span class="m-ren-l"><b>連絡</b><small class="m-ren-sub" aria-live="polite"></small></span></button>
   </div>
   <p class="m-tools">
     <button type="button" class="m-sound" aria-pressed="true">♪ 音 オン</button>
@@ -232,39 +230,64 @@
   </div>
 </div>
 
-<!-- ===== 連絡の黒板（だれでも書ける・みんなが見られる） ===== -->
-<section class="bb" aria-label="連絡の黒板">
-  <header class="bb-top">
+<!-- ===== 連絡（だれでも書ける・みんなが見られる。新しいものが上に積み重なる） ===== -->
+<section class="ren" aria-labelledby="ren-title">
+  <div class="ren-lights" aria-hidden="true"></div>
+  <header class="ren-top">
     <button type="button" class="b-menu" data-go="menu">≡ メニュー</button>
-    <h2 class="bb-title">連絡</h2>
-    <p class="bb-meta">最終更新 <b class="bb-ago">…</b></p>
+    <h2 class="ren-title" id="ren-title">連絡</h2>
+    <p class="ren-meta">最終更新 <b class="ren-ago">…</b></p>
   </header>
-  <div class="bb-view" tabindex="0" aria-label="黒板（2本指で拡大・移動）">
-    <div class="bb-sheet"><canvas class="bb-cv" width="2400" height="2400"></canvas></div>
+  <div class="ren-scroll">
+    <button type="button" class="ren-new"><span aria-hidden="true">＋</span>連絡を書く</button>
+    <ol class="ren-list" aria-label="連絡（新しいものが上）"></ol>
+    <p class="ren-empty" hidden>まだ連絡はありません</p>
+    <p class="ren-help">長押しで並べかえ。ロックすると、外すまで消せません。</p>
   </div>
-  <p class="bb-hint" aria-live="polite">2本指で拡大・移動できます</p>
-  <form class="bb-text" hidden>
-    <input type="text" maxlength="60" enterkeyhint="done" aria-label="黒板に書く文字" placeholder="黒板に書く文字（60字まで）">
-    <button type="submit">書く</button>
-    <button type="button" class="bb-text-x" aria-label="やめる">×</button>
-  </form>
-  <nav class="bb-tools" aria-label="黒板の道具">
-    <div class="bb-chalks" role="radiogroup" aria-label="道具">
-      <button type="button" role="radio" data-tool="0" aria-checked="true" aria-label="白のチョーク"><i style="--c:#f4f1e8"></i></button>
-      <button type="button" role="radio" data-tool="1" aria-checked="false" aria-label="黄色のチョーク"><i style="--c:#f6d94a"></i></button>
-      <button type="button" role="radio" data-tool="2" aria-checked="false" aria-label="赤のチョーク"><i style="--c:#ef6a5b"></i></button>
-      <button type="button" role="radio" data-tool="erase" aria-checked="false" aria-label="黒板消し"><span class="bb-eraser" aria-hidden="true"></span></button>
-      <button type="button" role="radio" data-tool="text" aria-checked="false" aria-label="文字を書く"><b aria-hidden="true">あ</b></button>
-      <button type="button" role="radio" data-tool="hand" aria-checked="false" aria-label="指で動かす"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <p class="ren-toast" role="status" aria-live="polite"></p>
+
+  <!-- 書く -->
+  <div class="ren-sheet" role="dialog" aria-modal="true" aria-labelledby="ren-sheet-t" hidden>
+    <form class="ren-form">
+      <p class="ren-sheet-t" id="ren-sheet-t">連絡を書く</p>
+      <textarea maxlength="140" rows="3" aria-label="連絡の文字（140字まで）" placeholder="なんでも書けます（140字まで）"></textarea>
+      <div class="ren-prev" hidden><img alt="" decoding="async"><button type="button" class="ren-prev-x" aria-label="画像を外す">×</button></div>
+      <div class="ren-add">
+        <label class="ren-pick"><input type="file" accept="image/*" hidden>写真</label>
+        <button type="button" class="ren-draw-open">イラストを描く</button>
+        <span class="ren-count" aria-live="polite">0/140</span>
+      </div>
+      <p class="ren-err" aria-live="assertive"></p>
+      <div class="ren-acts">
+        <button type="button" class="ren-cancel">やめる</button>
+        <button type="submit" class="ren-post">貼る</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- イラストを描く -->
+  <div class="ren-pad" role="dialog" aria-modal="true" aria-label="イラストを描く" hidden>
+    <canvas class="ren-pad-cv" width="1200" height="800"></canvas>
+    <div class="ren-pad-tools">
+      <div class="ren-chalks" role="radiogroup" aria-label="チョーク">
+        <button type="button" role="radio" data-c="0" aria-checked="true" aria-label="白"><i style="--c:#f4f1e8"></i></button>
+        <button type="button" role="radio" data-c="1" aria-checked="false" aria-label="黄色"><i style="--c:#f6d94a"></i></button>
+        <button type="button" role="radio" data-c="2" aria-checked="false" aria-label="赤"><i style="--c:#ef6a5b"></i></button>
+        <button type="button" role="radio" data-c="3" aria-checked="false" aria-label="黒板消し"><span class="ren-eraser" aria-hidden="true"></span></button>
+      </div>
+      <button type="button" class="ren-pad-clr">ぜんぶ消す</button>
+      <button type="button" class="ren-pad-x">やめる</button>
+      <button type="button" class="ren-pad-ok">使う</button>
     </div>
-    <button type="button" class="bb-fit">全体</button>
-    <button type="button" class="bb-clear">まっさらにする</button>
-  </nav>
+  </div>
+
+  <!-- 画像を大きく -->
+  <div class="ren-view" hidden><img alt="" decoding="async"></div>
 </section>
 
 <noscript><p class="m-noscript">このクイズは JavaScript を使います。設定で JavaScript をオンにしてください。</p></noscript>
 <script src="questions.js?v=4"></script>
-<script src="quiz.js?v=18"></script>
-<script src="board.js?v=2"></script>
+<script src="quiz.js?v=19"></script>
+<script src="renraku.js?v=1"></script>
 </body>
 </html>

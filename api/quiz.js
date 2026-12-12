@@ -9,41 +9,28 @@
    ・得点と開いたマス（game）は、最初に点が入ってから12時間で消える。チーム名とタイトル（meta）は残る
    ・Redis のコマンド数を少なくするため、中身は1つのキー（JSON）にまとめる。読むのは GET と ZCOUNT の2つだけ
    ・番号はそのまま書かず、ハッシュで照らし合わせる。まちがいが続くと、しばらく受けつけない
-   連絡の黒板（だれでも書ける・みんなが見られる。書いたものは残る）
-   GET  /api/quiz?bb=N                 → { ok, e, n, items, at, now }  N 番目からあとの書きこみ（一度に300まで）。e は黒板の世代（まっさらにすると変わる）
-   POST /api/quiz {act:"bb", items:[…]} → { ok, n }  チョークの線 {k:"s",i,c,w,p:[x,y,…]} か文字 {k:"t",i,c,z,x,y,s}。座標は 0〜1200
-   POST /api/quiz {act:"bbclear", pin}  → 管理人だけ、黒板をまっさらにする
-   ・荒らし対策：1回20件・32KBまで、1人10分で240回まで、黒板全体で8000件まで。文字は60字まで、よくない言葉は伏せる */
+   連絡（だれでも書ける・みんなが見られる掲示板。新しいものが上に積み重なる）
+   GET  /api/quiz?ls=1                 → { ok, items:[{i,t,im,w,h,lk,o,at}], at, now }  o の大きい順が上
+   GET  /api/quiz?im=ID                → 写真・イラストの画像そのもの（CDN に1日置く）
+   POST /api/quiz {act:"ls_add", i, t, img} → 文字（140字まで）と画像（端末で縮小した JPEG/WebP、約180KBまで）の片方か両方
+   POST /api/quiz {act:"ls_mv", i, o}  → 並べかえ（o を変える。上に持っていくと o が大きくなる）
+   POST /api/quiz {act:"ls_lock", i, lk} → ロック。ロック中は消せない（だれでも外せる）
+   POST /api/quiz {act:"ls_del", i, pin?} → 消す。ロック中は 423（管理人の番号があれば消せる）
+   ・荒らし対策：1人10分で追加20回・画像10枚・操作200回まで、全体で200件・画像あわせて40MBまで（Upstash の無料枠 256MB におさめる）。よくない言葉は伏せる */
 'use strict';
 const L = require('./_lib');
 const ID = 'quiz:20261219';
 const PIN_HASH = process.env.QUIZ_PIN_SHA256 || '69aa50d0821a77410478ef06b174193c892c210509e13aeec8a8ae6a0225b42a';
 const LIFE = 12 * 3600e3, KEEP = String(30 * 86400), HERE = 45e3;
-const BB = ID + ':bb', BB_W = 1200, BB_MAX = 8000, BB_KEEP = String(90 * 86400);
+const LS = ID + ':ls', IM = ID + ':im:', LS_MAX = 200, IM_ONE = 240000, IM_ALL = 40 * 1024 * 1024, LS_KEEP = String(90 * 86400);
+const IMG_RE = /^data:image\/(jpeg|webp|png);base64,([A-Za-z0-9+/]+=*)$/;
 
 function pinOk(p) { return typeof p === 'string' && /^\d{1,12}$/.test(p) && L.sha(p) === PIN_HASH; }
 function int(v, lo, hi) { v = Math.round(Number(v)); return Number.isFinite(v) && v >= lo && v <= hi ? v : null; }
 
-/* 黒板の書きこみを確かめて、決まった形だけ残す */
-function bbItem(o) {
-  if (!o || typeof o !== 'object') return null;
-  const i = typeof o.i === 'string' && /^[a-z0-9]{6,12}$/.test(o.i) ? o.i : null;
-  if (!i) return null;
-  if (o.k === 's') {
-    const c = int(o.c, 0, 3), w = int(o.w, 2, 80);
-    if (c === null || w === null || !Array.isArray(o.p) || o.p.length < 2 || o.p.length > 1200 || o.p.length % 2) return null;
-    const p = o.p.map(v => int(v, -20, BB_W + 20));
-    if (p.some(v => v === null)) return null;
-    return { k: 's', i, c, w, p };
-  }
-  if (o.k === 't') {
-    const c = int(o.c, 0, 2), z = int(o.z, 12, 160), x = int(o.x, 0, BB_W), y = int(o.y, 0, BB_W);
-    const t = L.mask(L.clean(o.s, 60, true) || '');
-    if (c === null || z === null || x === null || y === null || !t) return null;
-    return { k: 't', i, c, z, x, y, s: t };
-  }
-  return null;
-}
+function lsId(v) { return typeof v === 'string' && /^[a-z0-9]{8,16}$/.test(v) ? v : null; }
+async function lsGet(i) { const [raw] = await L.kv([['HGET', LS, i]]); try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+async function lsPut(it) { const now = Date.now(); await L.kv([['HSET', LS, it.i, JSON.stringify(it)], ['EXPIRE', LS, LS_KEEP], ['SET', LS + ':at', String(now), 'EX', LS_KEEP]]); return now; }
 
 /* 書きこまれた中身を確かめて、決まった形だけ残す */
 function tidy(s) {
@@ -68,11 +55,22 @@ function tidy(s) {
 module.exports = async function handler(req, res) {
   try {
     if (!L.hasKV()) return L.send(res, 503, { ok: false, error: 'not_configured' });
-    if (req.method === 'GET' && req.query && req.query.bb !== undefined) {
-      const from = int(req.query.bb, 0, 1e6) || 0;
-      const [e, n, raw, at] = await L.kv([['GET', BB + ':e'], ['LLEN', BB], ['LRANGE', BB, String(from), String(from + 299)], ['GET', BB + ':at']]);
-      const items = (raw || []).map(x => { try { return JSON.parse(x); } catch (err) { return null; } }).filter(Boolean);
-      return L.send(res, 200, { ok: true, e: +e || 0, n: +n || 0, from, items, at: +at || 0, now: Date.now() }, 'public, s-maxage=1, stale-while-revalidate=1');
+    if (req.method === 'GET' && req.query && req.query.im !== undefined) {
+      const i = lsId(String(req.query.im));
+      const [raw] = i ? await L.kv([['GET', IM + i]]) : [null];
+      const m = raw && IMG_RE.exec(raw);
+      if (!m) return L.send(res, 404, { ok: false });
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'image/' + m[1]);
+      res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
+      return res.end(Buffer.from(m[2], 'base64'));
+    }
+    if (req.method === 'GET' && req.query && req.query.ls !== undefined) {
+      const [h, at] = await L.kv([['HGETALL', LS], ['GET', LS + ':at']]);
+      const items = [];
+      for (let k = 0; h && k < h.length; k += 2) { try { const it = JSON.parse(h[k + 1]); delete it.sz; items.push(it); } catch (e) {} }
+      items.sort((x, y) => y.o - x.o);
+      return L.send(res, 200, { ok: true, items, at: +at || 0, now: Date.now() }, 'public, s-maxage=1, stale-while-revalidate=1');
     }
     if (req.method === 'GET') {
       const now = Date.now();
@@ -85,19 +83,55 @@ module.exports = async function handler(req, res) {
     }
     if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return L.send(res, 405, { ok: false }); }
     if (!L.sameOrigin(req)) return L.send(res, 403, { ok: false });
-    const b = await L.readJson(req, 32 * 1024), ip = L.ipKey(req);
+    const b = await L.readJson(req, 300 * 1024), ip = L.ipKey(req);
 
-    /* 連絡の黒板（だれでも） */
-    if (b.act === 'bb') {
-      if (!Array.isArray(b.items) || !b.items.length || b.items.length > 20) return L.send(res, 400, { ok: false });
-      const items = b.items.map(bbItem);
-      if (items.some(x => !x)) return L.send(res, 400, { ok: false, error: 'bad_item' });
-      if (!(await L.limit([['qzbb:' + ip, 240, 600]]))) return L.send(res, 429, { ok: false, error: '書くのが速すぎます。少し時間をおいてください。' });
-      const [len] = await L.kv([['LLEN', BB]]);
-      if ((+len || 0) + items.length > BB_MAX) return L.send(res, 409, { ok: false, error: '黒板がいっぱいです。' });
+    /* 連絡（だれでも） */
+    if (b.act === 'ls_add') {
+      const i = lsId(b.i); if (!i) return L.send(res, 400, { ok: false });
+      const t = L.clean(b.t, 140, false);
+      if (t === null) return L.send(res, 400, { ok: false, error: '文字は140字までです。' });
+      let img = null, w = 0, h = 0;
+      if (b.img) {
+        if (typeof b.img !== 'string' || b.img.length > IM_ONE || !IMG_RE.test(b.img)) return L.send(res, 400, { ok: false, error: '画像が大きすぎます。' });
+        img = b.img; w = int(b.w, 16, 4000) || 0; h = int(b.h, 16, 4000) || 0;
+        if (!w || !h) return L.send(res, 400, { ok: false });
+      }
+      if (!t && !img) return L.send(res, 400, { ok: false, error: '文字か画像を入れてください。' });
+      const rules = [['qzls:' + ip, 20, 600]]; if (img) rules.push(['qzim:' + ip, 10, 600]);
+      if (!(await L.limit(rules))) return L.send(res, 429, { ok: false, error: '書くのが速すぎます。少し時間をおいてください。' });
+      const [n, sz, had] = await L.kv([['HLEN', LS], ['GET', IM + 'sz'], ['HEXISTS', LS, i]]);
+      if (+had) return L.send(res, 409, { ok: false });
+      if ((+n || 0) >= LS_MAX) return L.send(res, 409, { ok: false, error: '連絡がいっぱいです。古いものを消してください。' });
+      if (img && (+sz || 0) + img.length > IM_ALL) return L.send(res, 409, { ok: false, error: '画像を置く場所がいっぱいです。古い画像を消してください。' });
       const now = Date.now();
-      const out = await L.kv([['RPUSH', BB].concat(items.map(x => JSON.stringify(x))), ['EXPIRE', BB, BB_KEEP], ['SET', BB + ':at', String(now), 'EX', BB_KEEP]]);
-      return L.send(res, 200, { ok: true, n: +out[0] || 0, at: now });
+      const it = { i, t: L.mask(t), im: img ? i : '', w, h, lk: 0, o: now, at: now, sz: img ? img.length : 0 };
+      const cmds = [['HSET', LS, i, JSON.stringify(it)], ['EXPIRE', LS, LS_KEEP], ['SET', LS + ':at', String(now), 'EX', LS_KEEP]];
+      if (img) cmds.push(['SET', IM + i, img, 'EX', LS_KEEP], ['INCRBY', IM + 'sz', String(img.length)], ['EXPIRE', IM + 'sz', LS_KEEP]);
+      await L.kv(cmds);
+      delete it.sz;
+      return L.send(res, 200, { ok: true, item: it, at: now });
+    }
+    if (b.act === 'ls_mv' || b.act === 'ls_lock' || b.act === 'ls_del') {
+      const i = lsId(b.i); if (!i) return L.send(res, 400, { ok: false });
+      if (!(await L.limit([['qzlo:' + ip, 200, 600]]))) return L.send(res, 429, { ok: false, error: '少し時間をおいてください。' });
+      const it = await lsGet(i);
+      if (!it) return L.send(res, 404, { ok: false, error: 'もう消えています。' });
+      if (b.act === 'ls_mv') {
+        const o = Number(b.o);
+        if (!Number.isFinite(o) || o < 0 || o > Date.now() + 864e5) return L.send(res, 400, { ok: false });
+        it.o = o;
+      } else if (b.act === 'ls_lock') {
+        it.lk = b.lk ? 1 : 0;
+      } else {
+        if (it.lk && !pinOk(b.pin)) return L.send(res, 423, { ok: false, error: 'ロックを外してから消してください。' });
+        const now = Date.now(), cmds = [['HDEL', LS, i], ['SET', LS + ':at', String(now), 'EX', LS_KEEP]];
+        if (it.im) cmds.push(['DEL', IM + it.im], ['DECRBY', IM + 'sz', String(it.sz || 0)]);
+        await L.kv(cmds);
+        return L.send(res, 200, { ok: true, at: now });
+      }
+      const at = await lsPut(it);
+      delete it.sz;
+      return L.send(res, 200, { ok: true, item: it, at });
     }
 
     /* 見ている人の数（だれでも）。id はページごとの乱数で、人の情報は持たない */
@@ -117,12 +151,6 @@ module.exports = async function handler(req, res) {
       return L.send(res, ok ? 403 : 429, { ok: false, error: ok ? 'ちがう番号です。' : '少し時間をおいてください。' });
     }
     if (b.act === 'login') return L.send(res, 200, { ok: true });
-    if (b.act === 'bbclear') {
-      const now = Date.now();
-      await L.kv([['DEL', BB], ['SET', BB + ':e', String(now), 'EX', BB_KEEP], ['SET', BB + ':at', String(now), 'EX', BB_KEEP]]);
-      return L.send(res, 200, { ok: true, e: now });
-    }
-
     if (!(await L.limit([['qzw:' + ip, 600, 600]]))) return L.send(res, 429, { ok: false, error: '少し時間をおいてください。' });
     const t = tidy(b.s);
     if (!t) return L.send(res, 400, { ok: false, error: 'bad_state' });
