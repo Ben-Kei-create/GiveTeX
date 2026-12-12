@@ -70,7 +70,9 @@
       if (it.w && it.h) { pic.width = it.w; pic.height = it.h; }
     }
     li.classList.toggle('has-img', !!src);
-    var t = $('.rc-t', li); t.textContent = it.t || ''; t.hidden = !it.t;
+    var t = $('.rc-t', li);
+    if (t.textContent !== (it.t || '')) { t.textContent = it.t || ''; t.style.removeProperty('--fs'); fitQueue.push(t); }
+    t.hidden = !it.t;
     li.classList.toggle('only-img', !it.t);
     li.classList.toggle('locked', !!it.lk);
     li.classList.toggle('pend', !!it.pend);
@@ -79,6 +81,24 @@
     lb.innerHTML = lockSvg(!!it.lk) + '<span>' + (it.lk ? 'ロック中' : 'ロック') + '</span>';
     lb.setAttribute('aria-label', it.lk ? 'ロックを外す' : 'ロックする（外すまで消せなくなる）');
     $('.rc-at', li).textContent = it.pend ? '貼っています…' : ago(now() - it.at);
+  }
+  /* 最後の行が2文字以下だけはみ出すときは、改行させずに文字を少し小さくする */
+  var fitQueue = [];
+  function lastLineShort(t) {
+    var n = t.firstChild; if (!n || n.nodeType !== 3 || !n.length) return false;
+    var r = document.createRange(), L = n.length, a = Math.max(0, L - 3);
+    r.setStart(n, a); r.setEnd(n, L);
+    var rs = r.getClientRects(); if (rs.length < 2) return false;
+    var lastTop = rs[rs.length - 1].top, cnt = 0;
+    for (var k = L - 1; k >= 0 && cnt < 4; k--) { r.setStart(n, k); r.setEnd(n, k + 1); var q = r.getClientRects()[0]; if (!q || Math.abs(q.top - lastTop) > 2) break; if (!/\s/.test(n.data.charAt(k))) cnt++; }
+    return cnt > 0 && cnt <= 2;
+  }
+  function fitText() {
+    var q = fitQueue; fitQueue = [];
+    q.forEach(function (t) {
+      if (!t.isConnected || t.hidden) return;
+      for (var fs = 17; fs >= 14 && lastLineShort(t); fs -= .5) t.style.setProperty('--fs', (fs - .5) + 'px');
+    });
   }
   function rects() { var m = {}; for (var k in nodes) m[k] = nodes[k].getBoundingClientRect().top; return m; }
   function render(enter) {
@@ -99,6 +119,7 @@
       li.style.transition = 'none'; li.style.transform = 'translateY(' + d + 'px)';
       requestAnimationFrame(function () { requestAnimationFrame(function () { li.style.transition = ''; li.style.transform = ''; }); });
     });
+    fitText();
     list.querySelectorAll('.rc.in').forEach(function (li) { setTimeout(function () { li.classList.remove('in'); }, 900); });
     paintSub();
   }
@@ -393,6 +414,10 @@
   /* 豆電球（パーティの飾り） */
   var lights = $('.ren-lights');
   if (lights) for (var k = 0; k < 14; k++) { var b = document.createElement('i'); b.style.setProperty('--c', PINS[k % 4]); b.style.animationDelay = (-(k * 0.37) % 3).toFixed(2) + 's'; lights.appendChild(b); }
+
+  function refit() { for (var k in nodes) { var t = $('.rc-t', nodes[k]); t.style.removeProperty('--fs'); fitQueue.push(t); } fitText(); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+  var rzT = 0; window.addEventListener('resize', function () { clearTimeout(rzT); rzT = setTimeout(refit, 200); });
 
   paintAgo();
   pull(true);
