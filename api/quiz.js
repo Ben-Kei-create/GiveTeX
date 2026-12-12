@@ -1,11 +1,13 @@
 /* relics 企画ブース（2026.12.19 早押し100問クイズ）の得点を、みんなの画面にそろえる
-   GET  /api/quiz                      → { ok, v, meta:{names,game,custom}, game:{scores,opened,gave,since}|null }
+   GET  /api/quiz                      → { ok, v, meta:{names,game,custom,at,q,qs}, game:{scores,opened,gave,since}|null, here, now }
+        meta.q はいま管理人が開いている問題の番号（0＝開いていない）、qs は開くたび・もう一度読むたびに増える数。みんなの画面で同じ演出を出す
         見る人の画面は数秒ごとにこれを読む。CDN に1秒だけ置くので、人数が増えても Redis はほとんど増えない
    POST /api/quiz {act:"here", id}     → { ok, here }  ページを開いている人の合図（20秒ごと）。45秒こなければ数えない
    POST /api/quiz {act:"bye", id}      → ページをとじたとき
    POST /api/quiz {act:"login", pin}    → { ok }  管理人の番号が合うか
    POST /api/quiz {pin, s:{...}}        → { ok, v }  管理人の画面から、いまの得点などを書きこむ
-   ・得点と開いたマス（game）は、最初に点が入ってから12時間で消える（Redis の期限）。チーム名とタイトル（meta）は残る
+   ・得点と開いたマス（game）は、最初に点が入ってから12時間で消える。チーム名とタイトル（meta）は残る
+   ・Redis のコマンド数を少なくするため、中身は1つのキー（JSON）にまとめる。読むのは GET と ZCOUNT の2つだけ
    ・番号はそのまま書かず、ハッシュで照らし合わせる。まちがいが続くと、しばらく受けつけない */
 'use strict';
 const L = require('./_lib');
@@ -28,10 +30,11 @@ function tidy(s) {
   if (s.gave && typeof s.gave === 'object') for (const k in s.gave) { const n = int(k, 1, 100), p = int(s.gave[k], 0, 10000); if (n !== null && p !== null) gave[n] = p; }
   const game = int(s.game, 0, 50) || 0;
   const custom = L.mask(L.clean(s.custom, 30, true) || '');
+  const q = int(s.q, 0, 100) || 0, qs = int(s.qs, 0, 1e9) || 0;
   let since = int(s.since, 0, Date.now() + 60e3) || 0;
   const used = scores.some(v => v !== 0) || Object.keys(opened).length > 0;
   if (!used) since = 0; else if (!since || Date.now() - since > LIFE) since = Date.now();
-  return { meta: { names, game, custom, at: Date.now() }, game: used ? { scores, opened, gave, since } : null };
+  return { meta: { names, game, custom, q, qs, at: Date.now() }, game: used ? { scores, opened, gave, since } : null };
 }
 
 module.exports = async function handler(req, res) {
@@ -39,9 +42,12 @@ module.exports = async function handler(req, res) {
     if (!L.hasKV()) return L.send(res, 503, { ok: false, error: 'not_configured' });
     if (req.method === 'GET') {
       const now = Date.now();
-      const [v, meta, game, here] = await L.kv([['GET', ID + ':v'], ['GET', ID + ':meta'], ['GET', ID + ':game'], ['ZCOUNT', ID + ':here', String(now - HERE), '+inf']]);
-      let m = null, g = null; try { m = JSON.parse(meta); } catch (e) {} try { g = JSON.parse(game); } catch (e) {}
-      return L.send(res, 200, { ok: true, v: +v || 0, meta: m, game: g, here: +here || 0, now }, 'public, s-maxage=1, stale-while-revalidate=1');
+      const [raw, here] = await L.kv([['GET', ID + ':s'], ['ZCOUNT', ID + ':here', String(now - HERE), '+inf']]);
+      let st = null; try { st = JSON.parse(raw); } catch (e) {}
+      st = st || {};
+      let g = st.game || null;
+      if (g && (!g.since || now - g.since > LIFE)) g = null;   // 12時間たった得点は出さない
+      return L.send(res, 200, { ok: true, v: +st.v || 0, meta: st.meta || null, game: g, here: +here || 0, now }, 'public, s-maxage=1, stale-while-revalidate=1');
     }
     if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return L.send(res, 405, { ok: false }); }
     if (!L.sameOrigin(req)) return L.send(res, 403, { ok: false });
@@ -68,12 +74,9 @@ module.exports = async function handler(req, res) {
     if (!(await L.limit([['qzw:' + ip, 600, 600]]))) return L.send(res, 429, { ok: false, error: '少し時間をおいてください。' });
     const t = tidy(b.s);
     if (!t) return L.send(res, 400, { ok: false, error: 'bad_state' });
-    const cmds = [['SET', ID + ':meta', JSON.stringify(t.meta), 'EX', KEEP]];
-    if (t.game) cmds.push(['SET', ID + ':game', JSON.stringify(t.game), 'PX', String(Math.max(1000, t.game.since + LIFE - Date.now()))]);
-    else cmds.push(['DEL', ID + ':game']);
-    cmds.push(['INCR', ID + ':v'], ['EXPIRE', ID + ':v', KEEP]);
-    const out = await L.kv(cmds);
-    L.send(res, 200, { ok: true, v: +out[out.length - 2] || 0, since: t.game ? t.game.since : 0 });
+    const v = Math.max(Date.now(), (int(b.v, 0, 9e15) || 0) + 1);   // 版の番号は書いた時刻（ミリ秒）
+    await L.kv([['SET', ID + ':s', JSON.stringify({ v, meta: t.meta, game: t.game }), 'EX', KEEP]]);
+    L.send(res, 200, { ok: true, v, since: t.game ? t.game.since : 0 });
   } catch (e) {
     L.send(res, e && e.status || 500, { ok: false });
   }

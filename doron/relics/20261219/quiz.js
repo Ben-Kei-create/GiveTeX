@@ -37,12 +37,13 @@
   function setRole() { document.body.setAttribute('data-role', admin ? 'admin' : 'viewer'); }
   setRole();
   var lastV = -1, pushing = false, pushT = 0, dirty = false, srv = { at: 0, off: 0, here: 0 };
-  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since }; }
+  var qs = 0, rq = 0, rqs = -1;   // qs：問題を開く・もう一度読むたびに増やす（みんなの画面で同じ演出を出す合図）
+  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, q: cur, qs: qs }; }
   function schedulePush() { dirty = true; clearTimeout(pushT); pushT = setTimeout(push, 250); }
   function push() {
     if (!admin || pushing) return;
     pushing = true; dirty = false;
-    fetch('/api/quiz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: pin, s: snapshot() }) })
+    fetch('/api/quiz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: pin, v: lastV, s: snapshot() }) })
       .then(function (r) { return r.json().then(function (j) { return { st: r.status, j: j }; }); })
       .then(function (x) {
         pushing = false;
@@ -55,7 +56,7 @@
   }
   // サーバーの中身を、この画面に入れる（見る人の画面、または管理人が入ったとき）
   function applyRemote(j) {
-    var m = j.meta || {}, g = j.game, before = S.scores.slice();
+    var m = j.meta || {}, g = j.game, before = S.scores.slice(), beforeOpen = S.opened || {};
     if (Array.isArray(m.names) && m.names.length === 4) S.names = m.names.slice();
     if (typeof m.game === 'number') S.game = Math.max(0, Math.min(KN - 1, m.game));
     if (typeof m.custom === 'string') S.custom = m.custom;
@@ -68,12 +69,35 @@
     rolling = changed.length ? changed : -1; paintTeams(changed); rolling = -1;
     paintCells(); paintGame();
     if (document.body.getAttribute('data-mode') === 'kikaku') snapGame(!reduce);
+    if (!admin) remoteFx(m, beforeOpen, changed.length > 0);
   }
-  var polling = false;
+  // 見る人の画面：管理人の操作と同じ演出を出す（問題を開く・もう一度読む・正解・とじる）
+  function remoteFx(m, beforeOpen, scored) {
+    var stale = !m.at || Date.now() + srv.off - m.at > 30 * 60e3;
+    var q2 = stale ? 0 : Number(m.q) || 0, qs2 = Number(m.qs) || 0, first = rqs < 0;
+    var wins = [];
+    for (var k in S.opened) { var t = S.opened[k]; if (t >= 0 && beforeOpen[k] !== t) wins.push([Number(k), t]); }
+    if (!first) { if (wins.length) SND.win(); else if (scored) SND.up(); }
+    wins.forEach(function (w) {
+      if (cur === w[0] && !qd.hidden) showWin(w[0], w[1], function () { closeQ(true); burst(w[0], w[1]); });
+      else if (!first) burst(w[0], w[1]);
+    });
+    if (!first && !winning) {
+      if (q2 && (q2 !== rq || qs2 !== rqs)) {
+        if (q2 === cur && !qd.hidden) karaoke(q(q2).text);     // もう一度読む
+        else openQ(q2, onBoard() ? cells[q2] : null);
+      } else if (!q2 && rq && cur) closeQ(true);
+    } else if (first && q2 && document.body.getAttribute('data-mode') !== 'menu') openQ(q2, null);
+    rq = q2; rqs = qs2;
+  }
+  function onBoard() { return document.body.getAttribute('data-mode') === 'board'; }
+  var polling = false, lastChange = 0, tickN = 0;
+  // ふだんは2秒ごと。問題を開いている間と、変わってから30秒は1秒ごと（Redis の回数を増やしすぎない）
+  function tickPoll() { tickN++; if (!qd.hidden || Date.now() - lastChange < 30000 || tickN % 2 === 0) poll(); }
   function poll() {
     if (polling || document.hidden) return;
     polling = true;
-    fetch('/api/quiz?t=' + Math.floor(Date.now() / 2000), { cache: 'no-store' })
+    fetch('/api/quiz?t=' + Math.floor(Date.now() / 1000), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         polling = false;
@@ -81,7 +105,7 @@
         if (j.now) srv.off = j.now - Date.now();
         srv.at = (j.meta && j.meta.at) || srv.at; setHere(j.here);
         if (admin && !j.v && lastV < 0) { lastV = 0; schedulePush(); }   // まだだれも書いていなければ、この端末の記録を出す
-        else if (j.v > lastV && !(admin && (pushing || dirty))) { lastV = j.v; applyRemote(j); }
+        else if (j.v > lastV && !(admin && (pushing || dirty))) { lastV = j.v; lastChange = Date.now(); applyRemote(j); }
         paintLive();
       })
       .catch(function () { polling = false; });
@@ -206,30 +230,38 @@
   var grid = $('.grid'), cells = [];
   for (var i = 1; i <= N; i++) (function (n) {
     var c = document.createElement('button'); c.type = 'button'; c.className = 'cell'; c.textContent = n; c.setAttribute('data-n', n);
-    c.addEventListener('click', function () { if (admin && (S.opened[n] === undefined || n === cur)) openQ(n, c); });
+    c.addEventListener('click', function () { if (admin && (S.opened[n] === undefined || S.opened[n] === -1 || n === cur)) openQ(n, c); });
     grid.appendChild(c); cells[n] = c;
   })(i);
   function paintCell(n) {
     var c = cells[n], o = S.opened[n], used = o !== undefined;
     c.classList.toggle('done', o === -1);
     c.classList.toggle('won', o >= 0);
-    c.disabled = used;                       // 開いたマスは、もう押せない（見る人の画面は CSS で押せなくする）
-    c.textContent = used ? '' : n;           // 番号も消す
+    c.disabled = o >= 0;                     // 正解が決まったマスは押せない。黒いマス（正解なし）はもう一度開ける（見る人の画面は CSS で押せなくする）
+    c.textContent = used ? '' : n;           // 番号は消す
     if (o >= 0) c.style.setProperty('--tc', 'var(--t' + o + ')'); else c.style.removeProperty('--tc');
-    c.setAttribute('aria-label', n + '番' + (o >= 0 ? '（' + S.names[o] + 'が正解・開いたマス）' : o === -1 ? '（開いたマス）' : ''));
+    c.setAttribute('aria-label', n + '番' + (o >= 0 ? '（' + S.names[o] + 'が正解・開いたマス）' : o === -1 ? '（開いたマス・押すともう一度開けます）' : ''));
   }
   function paintCells() { for (var n = 1; n <= N; n++) paintCell(n); }
 
-  function sparks(c) {
-    if (reduce) return;
+  function sparks(c, tc) {
+    if (reduce || !c.offsetWidth) return;
     var stage = $('#stage'), x = c.offsetLeft + c.offsetWidth / 2, y = c.offsetTop + c.offsetHeight / 2;
     for (var k = 0; k < 12; k++) {
-      var s = document.createElement('i'); s.className = 'spark';
+      var s = document.createElement('i'); s.className = 'spark'; if (tc) s.style.setProperty('--sc', tc);
       var a = k / 12 * Math.PI * 2, r = 40 + Math.random() * 40;
       s.style.left = x - 4 + 'px'; s.style.top = y - 4 + 'px';
       s.style.setProperty('--dx', Math.cos(a) * r + 'px'); s.style.setProperty('--dy', Math.sin(a) * r + 'px');
       stage.appendChild(s); setTimeout(function (s) { s.remove(); }.bind(null, s), 700);
     }
+  }
+
+  // 正解が決まったマスが、チームの色ではじける
+  function burst(n, t) {
+    var c = cells[n]; if (!c || reduce) return;
+    c.classList.remove('hit', 'claim'); void c.offsetWidth; c.classList.add('claim');
+    setTimeout(function () { c.classList.remove('claim'); }, 900);
+    sparks(c, 'var(--t' + t + ')');
   }
 
   /* ---------- 問題（全画面） ---------- */
@@ -253,11 +285,12 @@
   }
   function showAll() { clearInterval(timer); Array.prototype.forEach.call(qText.children, function (s) { s.classList.add('on', 'old'); }); }
   function openQ(n, c) {
-    if (opening) return;
+    if (opening) clearTimeout(opening), opening = 0;
+    clearTimeout(winT); winning = false; $('.qd-win').hidden = true;
     cur = n; lastFocus = c;
     SND.open();
     if (c && !reduce) { c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); sparks(c); }
-    if (S.opened[n] === undefined) { S.opened[n] = -1; save(); }
+    if (admin) { qs++; if (S.opened[n] === undefined) S.opened[n] = -1; save(); }
     var d = q(n);
     $('.qd-no b').textContent = n;
     $('.qd-pt b').textContent = d.pt;
@@ -292,12 +325,13 @@
     qMedia.appendChild(el);
   }
   function closeQ(silent) {
-    clearTimeout(opening); opening = 0; clearInterval(timer);
+    clearTimeout(opening); opening = 0; clearInterval(timer); clearTimeout(winT); winning = false; $('.qd-win').hidden = true;
     var v = qMedia.querySelector('video'); if (v) try { v.pause(); } catch (e) {}
     if (qd.hidden) { cur = 0; return; }
     qd.hidden = true; qd.classList.remove('open');
     var was = cur; cur = 0;
     if (was) paintCell(was);
+    if (was && admin) schedulePush();
     if (!silent) { var f = (lastFocus && !lastFocus.disabled) ? lastFocus : $('.b-menu'); if (f) f.focus({ preventScroll: true }); }
   }
   function paintQTeams() {
@@ -309,18 +343,32 @@
       var pt = cur ? q(cur).pt : 10;
       b.setAttribute('aria-label', S.names[t] + 'が正解（' + pt + '点たして、マスをこのチームの色にする）');
       b.addEventListener('click', function () {
-        if (!cur) return;
-        var prev = S.opened[cur], p = q(cur).pt;
+        if (!cur || !admin || winning) return;
+        var n = cur, prev = S.opened[n], p = q(n).pt;
         if (prev === t) return;
-        if (prev >= 0) S.scores[prev] -= (Number(S.gave[cur]) || p); // 押しまちがいの付けかえ
-        S.scores[t] += p; S.gave[cur] = p; S.opened[cur] = t; save(); SND.win();
-        paintTeams(t); closeQ();
+        var bt = [t];
+        if (prev >= 0) { S.scores[prev] -= (Number(S.gave[n]) || p); bt.push(prev); } // 押しまちがいの付けかえ
+        S.scores[t] += p; S.gave[n] = p; S.opened[n] = t; save(); SND.win();
+        paintTeams(bt);
+        showWin(n, t, function () { closeQ(); burst(n, t); });
       });
       box.appendChild(b);
     })(t);
   }
   $('.qd-x').addEventListener('click', function () { closeQ(); });
-  $('.qd-again').addEventListener('click', function () { karaoke(q(cur).text); });
+  $('.qd-again').addEventListener('click', function () { karaoke(q(cur).text); if (admin) { qs++; schedulePush(); } });
+  // 正解の発表：チームの色で「正解！」が大きく出てから、問題がとじる
+  var winT = 0, winning = false;
+  function showWin(n, t, done) {
+    var w = $('.qd-win'); winning = true;
+    w.style.setProperty('--tc', 'var(--t' + t + ')');
+    $('.qd-win-t').textContent = S.names[t];
+    $('.qd-win-p').textContent = '+' + (Number(S.gave[n]) || q(n).pt);
+    Array.prototype.forEach.call($('.qd-teams').children, function (b, i) { b.setAttribute('aria-pressed', i === t ? 'true' : 'false'); });
+    w.hidden = false; w.classList.remove('go'); void w.offsetWidth; w.classList.add('go');
+    clearTimeout(winT);
+    winT = setTimeout(function () { winning = false; w.hidden = true; done(); }, reduce ? 300 : 1100);
+  }
   qText.addEventListener('click', showAll);
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !qd.hidden) { e.preventDefault(); closeQ(); }
@@ -508,6 +556,38 @@
       .catch(function () { aMsg.textContent = 'つながりませんでした。もう一度どうぞ。'; });
   });
 
+  /* ---------- 見る人の画面の左上：更新ボタン（押すと最新を読み、演出を必ず出す） ---------- */
+  var rBtn = $('.st-refresh'), rBusy = false;
+  function replayFx() {
+    if (reduce) return;
+    for (var t = 0; t < 4; t++) {
+      if (S.scores[t]) roll(t, 0, S.scores[t]);
+      else { var cd = nums[t].parentNode; cd.classList.remove('gain'); void cd.offsetWidth; cd.classList.add('gain'); setTimeout(function (cd) { cd.classList.remove('gain'); }.bind(null, cd), 900); }
+    }
+    barShown = [0, 0, 0, 0]; paintTeams([0, 1, 2, 3]);
+    if (onBoard()) {
+      var k = 0;
+      for (var n = 1; n <= N; n++) if (S.opened[n] >= 0) (function (n, t, d) { setTimeout(function () { burst(n, t); }, d); })(n, S.opened[n], Math.min(k++, 30) * 45);
+    }
+    SND.win();
+  }
+  rBtn.addEventListener('click', function () {
+    if (rBusy) return;
+    rBusy = true; rBtn.classList.remove('spin'); void rBtn.offsetWidth; rBtn.classList.add('spin');
+    fetch('/api/quiz?fresh=' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        rBusy = false;
+        if (j && j.ok) {
+          if (j.now) srv.off = j.now - Date.now();
+          srv.at = (j.meta && j.meta.at) || srv.at; setHere(j.here); paintLive();
+          if (j.v > lastV && !(admin && (pushing || dirty))) { lastV = j.v; lastChange = Date.now(); applyRemote(j); }
+        }
+        replayFx();
+      })
+      .catch(function () { rBusy = false; replayFx(); });
+  });
+
   /* ---------- メニューの上：見ている人数と最終更新 ---------- */
   var liveN = $('.m-live-n'), liveAgo = $('.m-live-ago'), hereShown = -1;
   function setHere(n) {
@@ -526,7 +606,7 @@
   }
   function paintLive() { liveAgo.textContent = srv.at ? ago(Date.now() + srv.off - srv.at) : 'まだありません'; }
   setInterval(paintLive, 1000);
-  setInterval(poll, 2000);
+  setInterval(tickPoll, 1000);
   setInterval(function () { if (!document.hidden) ping(); }, 20000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { ping(); poll(); } });
   window.addEventListener('pagehide', function () { ping('bye'); });

@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preload" as="font" type="font/woff2" href="/doron/fonts/osorosige-core.woff2" crossorigin>
 <link rel="stylesheet" href="/doron/fonts/osorosige.css">
-<link rel="stylesheet" href="quiz.css?v=13">
+<link rel="stylesheet" href="quiz.css?v=15">
 <script src="/assets/ga.js" defer></script>
 <script src="/assets/img-fallback.js"></script>
 <!-- seo -->
@@ -171,6 +171,7 @@
 
 <!-- ===== 横向きの画面（100マス・得点板） ===== -->
 <div class="stage" id="stage">
+  <button type="button" class="st-refresh" aria-label="最新の得点を読みこむ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <section class="board" aria-label="100マス">
     <div class="grid" role="group" aria-label="問題のマス（1〜100）"></div>
     <nav class="bar" aria-label="100マスの操作">
@@ -221,12 +222,13 @@
         <span class="qd-who">正解したチーム</span>
         <span class="qd-teams"></span>
       </div>
+      <p class="qd-win" aria-live="assertive" hidden><b class="qd-win-t"></b><span class="qd-win-o">正解！</span><i class="qd-win-p"></i></p>
     </div>
   </div>
 </div>
 
 <noscript><p class="m-noscript">このクイズは JavaScript を使います。設定で JavaScript をオンにしてください。</p></noscript>
 <script src="questions.js?v=3"></script>
-<script src="quiz.js?v=10"></script>
+<script src="quiz.js?v=12"></script>
 </body>
 </html>
