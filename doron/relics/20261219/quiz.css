@@ -19,24 +19,21 @@ body:not([data-mode=menu]) .menu{display:none}
 .m-back{font:700 13px/1 var(--mono);text-decoration:none;color:var(--sub);justify-self:start;padding:6px 0}
 .m-head{text-align:center;padding:26px 16px 22px;border:1.5px solid var(--line);border-radius:22px;background:linear-gradient(180deg,#24160b,#140c06);box-shadow:0 0 0 6px #120b05,0 0 0 7px var(--line),0 20px 50px #0009;position:relative;overflow:hidden}
 .m-head::before{content:"";position:absolute;inset:-40% 20% auto;height:180px;background:radial-gradient(closest-side,var(--glow),transparent);pointer-events:none}
-.m-event{margin:6px 0 0;white-space:nowrap;font:800 min(54px,calc((100vw - 72px)/8.4))/1.2 var(--serif);color:#fff2cf;letter-spacing:.06em;text-shadow:0 0 24px #ff9d3c88}
-.m-event span{display:inline-block;animation:flick 6.5s steps(1,end) infinite}
-.m-event i{font-style:normal;display:inline-block}
-.m-event i:nth-child(3){animation:dead 4.3s steps(1,end) infinite}
-.m-event i:nth-child(8){animation:dead 7.1s steps(1,end) 1.3s infinite}
-.m-event i:nth-child(6){animation:twitch 9s ease-in-out 2s infinite}
-/* 切れかけの灯りのように、不規則にちらつく */
-@keyframes flick{
-  0%,100%{opacity:1;filter:none;transform:none}
-  7%{opacity:.25}8%{opacity:1}9%{opacity:.4}10%{opacity:1}
-  31%{opacity:1;text-shadow:0 0 24px #ff9d3c88}
-  32%{opacity:.85;transform:translateX(-2px) skewX(-6deg);text-shadow:-3px 0 #b3001b,3px 0 #3cf2ff44,0 0 30px #ff2d2d88;color:#ffd9d0}
-  33%{opacity:1;transform:none;text-shadow:0 0 24px #ff9d3c88;color:#fff2cf}
-  54%{opacity:1}55%{opacity:.1}57%{opacity:.1}58%{opacity:.9}59%{opacity:.2}61%{opacity:1}
-  78%{transform:none}79%{transform:translateY(1px) scaleY(1.04);filter:blur(.6px)}80%{transform:none;filter:none}
+.m-event{margin:6px 0 0;white-space:nowrap;font:800 min(54px,calc((100vw - 72px)/8.4))/1.2 var(--serif);color:#f3e2bd;letter-spacing:.06em}
+.m-event span{display:inline-block}
+/* 文字の色だけが、ゆっくり血の色に沈んでは戻る。1文字ずつ少し遅れて染みていく。
+   iOS で文字の後ろに四角い箱が見えるため、opacity・filter・transform は使わない */
+.m-event i{font-style:normal;display:inline-block;animation:creep 10s ease-in-out infinite}
+.m-event i:nth-child(2){animation-delay:.4s}.m-event i:nth-child(3){animation-delay:.8s}.m-event i:nth-child(4){animation-delay:1.2s}
+.m-event i:nth-child(5){animation-delay:1.6s}.m-event i:nth-child(6){animation-delay:2s}.m-event i:nth-child(7){animation-delay:2.4s}
+.m-event i:nth-child(8){animation-delay:2.8s}.m-event i:nth-child(9){animation-delay:3.2s}
+@keyframes creep{
+  0%,100%{color:#f3e2bd;text-shadow:0 0 10px #ff9d3c44}
+  30%{color:#c7a878;text-shadow:0 0 8px #ff9d3c22}
+  52%{color:#a3161a;text-shadow:0 0 14px #ff1a1a55}
+  66%{color:#4a0d0b;text-shadow:0 0 4px #00000000}
+  82%{color:#d9bf92;text-shadow:0 0 8px #ff9d3c22}
 }
-@keyframes dead{0%,100%{opacity:1}12%{opacity:.15}14%{opacity:1}15%{opacity:.3}17%{opacity:1}62%{opacity:.05;color:#ff9e88}66%{opacity:1;color:inherit}}
-@keyframes twitch{0%,90%,100%{transform:none}92%{transform:translateY(3px) rotate(8deg)}94%{transform:translateY(-1px) rotate(-4deg)}96%{transform:none}}
 .m-date{margin:14px 0 2px;font:400 clamp(38px,12vw,54px)/1 var(--creep);letter-spacing:.08em;color:#e9d6ae;text-shadow:0 2px 0 #4a0d06,0 0 18px #b3001b88,0 0 40px #ff2d2d33}
 .m-btns{display:grid;gap:12px}
 .m-btn{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;text-align:left;padding:16px 18px;border:2px solid var(--acc);border-radius:18px;background:linear-gradient(180deg,#2a1a0c,#1a1007);box-shadow:0 6px 0 #6b4a1c,0 10px 24px #0008;transition:transform .12s,box-shadow .12s}
