@@ -17,7 +17,15 @@
   var S = { scores: [0, 0, 0, 0], names: (D.teams || []).slice(0, 4), opened: {}, sound: true, game: 0, custom: '' };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) { for (var k in saved) S[k] = saved[k]; } } catch (e) {}
   for (var t = 0; t < 4; t++) { S.scores[t] = Number(S.scores[t]) || 0; if (!S.names[t]) S.names[t] = 'チーム' + 'ABCD'.charAt(t); }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  // 得点と開いたマスは、最初に点が入る（マスを開く）と始まり、12時間たつと自動で消える
+  var LIFE = 12 * 60 * 60 * 1000;
+  function used() { return S.scores.some(function (v) { return v !== 0; }) || Object.keys(S.opened || {}).length > 0; }
+  function expired() { return used() && Number(S.since) > 0 && Date.now() - Number(S.since) > LIFE; }
+  function clearGame() { S.scores = [0, 0, 0, 0]; S.opened = {}; S.gave = {}; S.since = 0; }
+  function save() {
+    if (!used()) S.since = 0; else if (!Number(S.since)) S.since = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  }
   function q(n) {
     var x = (D.questions || [])[n - 1] || {};
     var media = x.video ? { kind: 'video', src: String(x.video) } : x.img ? { kind: 'img', src: String(x.img) } : null;
@@ -27,6 +35,8 @@
   }
   // 得点の付けかえ用：マスごとに入れた点（古い記録は配点で数える）
   if (!S.gave) S.gave = {};
+  if (used() && !Number(S.since)) S.since = Date.now();   // 前の版の記録は、いまから12時間
+  if (expired()) { clearGame(); save(); }
 
   /* ---------- 音（押したときだけ・Web Audio。ファイルは使わない） ---------- */
   var ac = null;
@@ -343,7 +353,7 @@
   // 同じ端末で別のタブ・窓に開いていても、得点をそろえる
   window.addEventListener('storage', function (e) {
     if (e.key !== KEY || !e.newValue) return;
-    try { var v = JSON.parse(e.newValue); ['scores', 'names', 'opened', 'gave', 'game', 'custom'].forEach(function (k) { if (v[k] !== undefined) S[k] = v[k]; }); } catch (x) { return; }
+    try { var v = JSON.parse(e.newValue); ['scores', 'names', 'opened', 'gave', 'game', 'custom', 'since'].forEach(function (k) { if (v[k] !== undefined) S[k] = v[k]; }); } catch (x) { return; }
     var ci = track.querySelector('.kk-custom'); if (ci && document.activeElement !== ci) ci.value = S.custom || '';
     paintCells(); paintTeams();
     if (document.body.getAttribute('data-mode') === 'kikaku') snapGame(false);
@@ -355,10 +365,19 @@
   rb.addEventListener('click', function () {
     if (!armed) { rb.classList.add('armed'); rb.textContent = 'もう一度押すと消えます'; armed = setTimeout(function () { armed = 0; rb.classList.remove('armed'); rb.textContent = '記録をリセット'; }, 3000); return; }
     clearTimeout(armed); armed = 0; rb.classList.remove('armed'); rb.textContent = '消しました';
-    S.scores = [0, 0, 0, 0]; S.opened = {}; S.gave = {}; save(); paintCells(); paintTeams(); paintMenu();
+    clearGame(); save(); paintCells(); paintTeams(); paintMenu();
     nums.forEach(function (n) { n.textContent = '0'; });
     setTimeout(function () { rb.textContent = '記録をリセット'; }, 1600);
   });
+
+  // 開いたままでも、12時間たったら消す
+  function checkLife() {
+    if (!expired()) return;
+    closeQ(true); clearGame(); save(); paintCells(); paintTeams(); paintMenu();
+    nums.forEach(function (n) { n.textContent = '0'; });
+  }
+  setInterval(checkLife, 60 * 1000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkLife(); });
 
   paintCells(); paintTeams(); paintMenu();
   var h = location.hash.slice(1);
