@@ -431,11 +431,16 @@
     qText.classList.toggle('long', chs.length > 40);
     var size = parseFloat(getComputedStyle(qText).fontSize), min = 12, guard = 0;
     function over() { return qText.scrollHeight > qText.clientHeight + 1 || qText.scrollWidth > qText.clientWidth + 1; }
-    function orphan() {
-      var lastTop = chs[chs.length - 1].offsetTop, n = 0;
-      if (chs[0].offsetTop === lastTop) return false;
-      for (var i = chs.length - 1; i >= 0 && chs[i].offsetTop === lastTop; i--) n++;
-      return n <= 2;
+    function orphan() {   // 改行（\n）で区切ったどの段落でも、最後の行が1〜2文字だけなら縮める
+      var segs = [[]], kids = qText.children;
+      for (var i = 0; i < kids.length; i++) { if (kids[i].classList.contains('br')) segs.push([]); else if (kids[i].classList.contains('ch')) segs[segs.length - 1].push(kids[i]); }
+      return segs.some(function (g) {
+        if (g.length < 2) return false;
+        var lastTop = g[g.length - 1].offsetTop, n = 0;
+        if (g[0].offsetTop === lastTop) return false;
+        for (var j = g.length - 1; j >= 0 && g[j].offsetTop === lastTop; j--) n++;
+        return n <= 2;
+      });
     }
     while ((over() || orphan()) && size > min && guard++ < 60) { size = Math.max(min, size * 0.95); qText.style.fontSize = size + 'px'; }
   }
