@@ -46,7 +46,6 @@
   var lastV = -1, pushing = false, pushT = 0, dirty = false, srv = { at: 0, off: 0, here: 0 };
   var qs = 0, rq = 0, rqs = -1;   // qs：問題を開く・もう一度読むたびに増やす（みんなの画面で同じ演出を出す合図）
   function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs }; }
-  function schedulePush() { dirty = true; clearTimeout(pushT); pushT = setTimeout(push, 250); }
   // 管理人の操作は、この端末だけに入れておき、「確定」を押したときにまとめてみんなの画面へ送る（オーナーの指示）
   var PKEY = 'relics-quiz-pending', okBtn = null;
   try { dirty = admin && localStorage.getItem(PKEY) === '1'; } catch (e) {}
@@ -114,7 +113,7 @@
       if (q2 && (q2 !== rq || qs2 !== rqs)) {
         if (q2 === cur && !qd.hidden) karaoke(q(q2).text);     // もう一度読む
         else openQ(q2, onBoard() ? cells[q2] : null);
-      } else if (!q2 && rq && cur) closeQ(true);
+      } else if (!q2 && rq && cur === rq) closeQ(true);   // 自分で開いた出題ずみの問題は、管理人がとじても閉じない
     } else if (first && q2 && document.body.getAttribute('data-mode') !== 'menu') openQ(q2, null);
     rq = q2; rqs = qs2;
   }
@@ -475,7 +474,7 @@
     qd.hidden = true; qd.classList.remove('open');
     var was = cur; cur = 0;
     if (was) paintCell(was);
-    if (was && admin) schedulePush();
+    if (was && admin) markPending();   // とじたことも「確定」でみんなに出す（自動では送らない）
     if (!silent) { var f = (lastFocus && !lastFocus.disabled) ? lastFocus : $('.b-menu'); if (f) f.focus({ preventScroll: true }); }
   }
   function paintQTeams() {
@@ -500,7 +499,7 @@
     })(t);
   }
   $('.qd-x').addEventListener('click', function () { closeQ(); });
-  $('.qd-again').addEventListener('click', function () { karaoke(q(cur).text); if (admin) { qs++; schedulePush(); } });
+  $('.qd-again').addEventListener('click', function () { karaoke(q(cur).text); if (admin) { qs++; markPending(); } });
   // 正解の発表：チームの色で「正解！」が大きく出てから、問題がとじる
   var winT = 0, winning = false;
   function showWin(n, t, done) {

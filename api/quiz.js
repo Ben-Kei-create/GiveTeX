@@ -46,10 +46,10 @@ function tidy(s) {
   const game = int(s.game, 0, 50) || 0;
   const custom = L.mask(L.clean(s.custom, 30, true) || '');
   const q = int(s.q, 0, 100) || 0, qs = int(s.qs, 0, 1e9) || 0;
-  const seed = int(s.seed, 0, 2147483647) || 0;
+  const seed = int(s.seed, 0, 2147483647) || 0;   // おばけと特別なマス（指定ジャンプ・ジャンプカード）の置き場所を決める数。ゲームごとに管理人の画面で決める
   // チームの色（管理人が変えられる）。#rrggbb を4つ、同じ色は2チームに使えない。形が違えば送らない（画面は元の色のまま）
   let cols = Array.isArray(s.cols) && s.cols.length === 4 && s.cols.every(c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) ? s.cols.map(c => c.toLowerCase()) : null;
-  if (cols && new Set(cols).size !== 4) cols = null;   // おばけと特別なマス（指定ジャンプ・ジャンプカード）の置き場所を決める数。ゲームごとに管理人の画面で決める
+  if (cols && new Set(cols).size !== 4) cols = null;
   let since = int(s.since, 0, Date.now() + 60e3) || 0;
   const used = scores.some(v => v !== 0) || Object.keys(opened).length > 0;
   if (!used) since = 0; else if (!since || Date.now() - since > LIFE) since = Date.now();
