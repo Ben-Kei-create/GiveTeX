@@ -1,6 +1,7 @@
 /* relics 企画ブース：連絡（だれでも書けて、みんなが見られる掲示板）
    ・新しい連絡が上に積み重なる。横長のカードに文字・写真・イラスト（チョークで描く）
    ・長押しで持ち上げて並べかえ。横にスワイプで消す（数秒は「もどす」で取り消せる）。ロック中はロックを外すまで消せない
+   ・10回に1回くらい、書いた連絡が古びた紙になって出てくる（カードの番号で決まるので、みんなの画面で同じ）
    ・時刻は1時間までは「◯秒前・◯分前」、それより前は 18:24:35 の形（日がちがえば 12/19 18:24:35）
    ・写真は端末で縮小（長い辺1000pxの JPEG、約180KBまで）してから送る
    ・同期は得点板が先。連絡を開いているときは3秒ごと、メニューでは15秒ごとに読み、ほかの画面では読まない */
@@ -58,6 +59,7 @@
     var h = hash(it.i);
     li.style.setProperty('--r', (((h % 15) - 7) / 10).toFixed(1) + 'deg');
     li.style.setProperty('--pin', PINS[h % 4]);
+    if (hash(it.i + '~old') % 10 === 0) li.classList.add('old');   // 10回に1回くらい、古びた紙になって出てくる（だれの画面でも同じカード）
     li.innerHTML = '<div class="rc-card"><i class="rc-pin" aria-hidden="true"></i>' +
       '<button type="button" class="rc-img" aria-label="画像を大きく見る" hidden><img alt="" decoding="async"></button>' +
       '<p class="rc-t"></p>' +

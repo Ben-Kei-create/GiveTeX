@@ -289,16 +289,29 @@
   /* ---------- チームの得点（どの画面にも出す） ---------- */
   var bTeams = $('.b-teams');
   var barShown = S.scores.slice();
+  /* 見る人の作戦メモ：チームをえらんでマスを押すと赤くなる。自分の画面だけで、だれにも送らない。更新ボタンで消える */
+  var vSel = -1, memo = [{}, {}, {}, {}];
+  bTeams.addEventListener('click', function (e) {
+    var bt = e.target.closest('button[data-t]'); if (!bt || admin) return;
+    var t = Number(bt.getAttribute('data-t'));
+    vSel = vSel === t ? -1 : t; SND.tap();
+    paintTeams(); paintCells();
+  });
+  function nudgeTeams() { bTeams.classList.remove('ask'); void bTeams.offsetWidth; bTeams.classList.add('ask'); setTimeout(function () { bTeams.classList.remove('ask'); }, 900); }
   function paintTeams(bumpT) {
     var bumps = Array.isArray(bumpT) ? bumpT : bumpT === undefined || bumpT === null ? [] : [bumpT];
     bTeams.innerHTML = '';
     for (var t = 0; t < 4; t++) {
       var li = document.createElement('li'); li.style.setProperty('--tc', 'var(--t' + t + ')');
+      li.classList.toggle('pick', !admin && vSel === t);
+      var bt = document.createElement('button'); bt.type = 'button'; bt.setAttribute('data-t', t);
+      bt.setAttribute('aria-pressed', !admin && vSel === t ? 'true' : 'false');
+      bt.setAttribute('aria-label', S.names[t] + ' ' + S.scores[t] + '点（押すとこのチームで、マスに作戦の印をつけられます）');
       var s = document.createElement('span'); s.textContent = S.names[t];
       var b = document.createElement('b'); b.textContent = S.scores[t];
       if (bumps.indexOf(t) >= 0 && !reduce) { b.className = 'bump'; count(b, barShown[t], S.scores[t], 700); }
       barShown[t] = S.scores[t];
-      li.appendChild(s); li.appendChild(b); bTeams.appendChild(li);
+      bt.appendChild(s); bt.appendChild(b); li.appendChild(bt); bTeams.appendChild(li);
     }
     paintScore(); paintQTeams();
   }
@@ -334,14 +347,22 @@
   var grid = $('.grid'), cells = [];
   for (var i = 1; i <= N; i++) (function (n) {
     var c = document.createElement('button'); c.type = 'button'; c.className = 'cell'; c.textContent = n; c.setAttribute('data-n', n);
-    c.addEventListener('click', function () { if (admin && (S.opened[n] === undefined || S.opened[n] === -1 || n === cur)) openQ(n, c); });
+    c.addEventListener('click', function () {
+      if (admin) { if (S.opened[n] === undefined || S.opened[n] === -1 || n === cur) openQ(n, c); return; }
+      if (S.opened[n] !== undefined) { openQ(n, c); return; }   // 出題ずみのマスは、見る人も問題を見られる
+      if (vSel < 0) { nudgeTeams(); return; }                    // まだチームをえらんでいない
+      if (memo[vSel][n]) delete memo[vSel][n]; else memo[vSel][n] = 1;
+      SND.tap(); paintCell(n);
+      if (memo[vSel][n] && !reduce) { c.classList.remove('mpop'); void c.offsetWidth; c.classList.add('mpop'); }
+    });
     grid.appendChild(c); cells[n] = c;
   })(i);
   function paintCell(n) {
     var c = cells[n], o = S.opened[n], used = o !== undefined;
     c.classList.toggle('done', o === -1);
     c.classList.toggle('won', o >= 0);
-    c.disabled = o >= 0;                     // 正解が決まったマスは押せない。黒いマス（正解なし）はもう一度開ける（見る人の画面は CSS で押せなくする）
+    c.disabled = admin && o >= 0;            // 管理人：正解が決まったマスは押せない。黒いマス（正解なし）はもう一度開ける。見る人：出題ずみのマスは問題を見られる
+    c.classList.toggle('memo', !admin && !used && vSel >= 0 && !!memo[vSel][n]);
     var spc = used && !!layout().sp[n];
     c.classList.toggle('spc', spc);
     c.textContent = spc ? '★' : used ? '' : n;   // 番号は消す。特別なマスは開いたあと★
@@ -709,6 +730,7 @@
   }
   rBtn.addEventListener('click', function () {
     if (rBusy) return;
+    memo = [{}, {}, {}, {}]; paintCells();   // 作戦メモは消して、管理人が確定した形にもどす
     rBusy = true; rBtn.classList.remove('spin'); void rBtn.offsetWidth; rBtn.classList.add('spin');
     fetch('/api/quiz?fresh=' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
