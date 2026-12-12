@@ -249,6 +249,22 @@ body[data-role=viewer] .st-refresh:active{transform:scale(.92)}
 .st-refresh.spin svg{animation:rspin .7s var(--ease-out)}
 @keyframes rspin{from{transform:rotate(-360deg)}}
 body[data-role=viewer] .board,body[data-role=viewer] .score{padding-left:calc(max(10px,1.4cqw) + max(38px,10cqh) + max(8px,1.2cqw))}
+/* 管理人の「確定」：押すまで、みんなの画面には反映しない。未確定の変更があると光る */
+.st-ok{display:none}
+body[data-role=admin] .st-ok{display:grid;place-items:center;align-content:center;gap:2px;position:absolute;z-index:40;left:calc(env(safe-area-inset-left) + max(8px,1.6cqh));top:calc(env(safe-area-inset-top) + max(8px,1.6cqh));
+  width:max(44px,12cqh);height:max(44px,12cqh);padding:0;border-radius:50%;border:1.5px solid var(--line);background:#160d06e6;color:var(--sub);opacity:.55;
+  box-shadow:0 6px 18px #0009;transition:transform .2s var(--ease),opacity .25s,border-color .25s,color .25s,background .25s,box-shadow .25s}
+body[data-role=admin] .st-ok svg{width:42%;height:42%}
+body[data-role=admin] .st-ok b{font-size:clamp(9px,2.6cqh,13px);line-height:1;letter-spacing:.08em;white-space:nowrap}
+body[data-role=admin] .st-ok.on{opacity:1;border-color:var(--acc);color:#1a1007;background:radial-gradient(circle at 50% 35%,#ffd98a,#e0a83e);box-shadow:0 0 0 0 #ffcf6b88,0 6px 18px #0009;animation:okwait 1.8s ease-out infinite;cursor:pointer}
+body[data-role=admin] .st-ok.on:active{transform:scale(.92)}
+body[data-role=admin] .st-ok.on::after{content:"";position:absolute;right:6%;top:6%;width:22%;height:22%;border-radius:50%;background:#e0563b;box-shadow:0 0 0 2px #160d06}
+body[data-role=admin] .st-ok.busy{opacity:.8;animation:none}
+body[data-role=admin] .st-ok.sent{animation:oksent .7s var(--ease-out)}
+@keyframes okwait{70%,100%{box-shadow:0 0 0 max(8px,2.4cqh) #ffcf6b00,0 6px 18px #0009}}
+@keyframes oksent{0%{transform:scale(.9);opacity:1;border-color:#6fd08c;color:#6fd08c}60%{transform:scale(1.06);opacity:1;border-color:#6fd08c;color:#6fd08c}100%{transform:none}}
+body[data-role=admin] .board,body[data-role=admin] .score{padding-left:calc(max(10px,1.4cqw) + max(44px,12cqh) + max(8px,1.2cqw))}
+body[data-role=admin] .qd{padding-left:calc(max(10px,1.6cqw) + max(44px,12cqh) + max(8px,1.2cqw))}
 
 /* 画面の切りかえは、ふわっと（メニュー・100マス・得点板・企画） */
 body[data-mode=menu] .menu>*{animation:viewup .5s var(--ease-out) backwards}

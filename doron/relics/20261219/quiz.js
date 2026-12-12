@@ -27,7 +27,7 @@
   function save(fromServer) {
     if (!used()) S.since = 0; else if (!Number(S.since)) S.since = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
-    if (!fromServer && admin) schedulePush();
+    if (!fromServer && admin) markPending();
   }
 
   /* ---------- 管理人とみんなの画面 ---------- */
@@ -40,9 +40,25 @@
   var qs = 0, rq = 0, rqs = -1;   // qs：問題を開く・もう一度読むたびに増やす（みんなの画面で同じ演出を出す合図）
   function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, q: cur, qs: qs }; }
   function schedulePush() { dirty = true; clearTimeout(pushT); pushT = setTimeout(push, 250); }
+  // 管理人の操作は、この端末だけに入れておき、「確定」を押したときにまとめてみんなの画面へ送る（オーナーの指示）
+  var PKEY = 'relics-quiz-pending', okBtn = null;
+  try { dirty = admin && localStorage.getItem(PKEY) === '1'; } catch (e) {}
+  function markPending() { dirty = true; try { localStorage.setItem(PKEY, '1'); } catch (e) {} paintOk(); }
+  function clearPending() { dirty = false; try { localStorage.removeItem(PKEY); } catch (e) {} paintOk(); }
+  function paintOk() {
+    if (!okBtn) return;
+    okBtn.classList.toggle('on', admin && dirty);
+    okBtn.disabled = !(admin && dirty) && !pushing;
+    okBtn.setAttribute('aria-label', dirty ? 'みんなの画面に反映する（まだ反映していない変更があります）' : 'みんなの画面に反映済み');
+  }
+  function confirmPush() {
+    if (!admin || !dirty) return;
+    okBtn.classList.remove('sent'); void okBtn.offsetWidth; okBtn.classList.add('busy');
+    clearTimeout(pushT); push();
+  }
   function push() {
     if (!admin || pushing) return;
-    pushing = true; dirty = false;
+    pushing = true; dirty = false; paintOk();
     fetch('/api/quiz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: pin, v: lastV, s: snapshot() }) })
       .then(function (r) { return r.json().then(function (j) { return { st: r.status, j: j }; }); })
       .then(function (x) {
@@ -50,9 +66,13 @@
         if (x.st === 403) { logout(); return; }
         if (!x.j.ok) throw 0;
         lastV = Math.max(lastV, x.j.v); srv.at = Date.now() + srv.off; paintLive();
-        if (dirty) push();
+        if (!dirty) { try { localStorage.removeItem(PKEY); } catch (e) {} }
+        if (okBtn) { okBtn.classList.remove('busy'); if (!dirty) { void okBtn.offsetWidth; okBtn.classList.add('sent'); } }
+        paintOk();
       })
-      .catch(function () { pushing = false; dirty = true; clearTimeout(pushT); pushT = setTimeout(push, 3000); });
+      .catch(function () {   // 送れなかったら、未確定のまま残す（もう一度「確定」を押せばよい）
+        pushing = false; dirty = true; if (okBtn) okBtn.classList.remove('busy'); paintOk();
+      });
   }
   // サーバーの中身を、この画面に入れる（見る人の画面、または管理人が入ったとき）
   function applyRemote(j) {
@@ -641,13 +661,13 @@
   /* ---------- 管理人の入り口（メニューの下に小さく） ---------- */
   var aBtn = $('.m-admin'), aForm = $('.m-pin'), aIn = $('.m-pin input'), aMsg = $('.m-pin-msg');
   function paintAdmin() {
-    setRole();
+    setRole(); paintOk();
     aBtn.textContent = admin ? '管理人モード中（押すと解除）' : '管理人';
     aBtn.setAttribute('aria-expanded', !admin && !aForm.hidden ? 'true' : 'false');
     Array.prototype.forEach.call(document.querySelectorAll('.tname, .kk-custom'), function (x) { x.readOnly = !admin; x.tabIndex = admin ? 0 : -1; });
     paintCells(); paintScore();
   }
-  function logout() { admin = false; pin = ''; try { localStorage.removeItem(AKEY); } catch (e) {} lastV = -1; paintAdmin(); poll(); }
+  function logout() { admin = false; pin = ''; try { localStorage.removeItem(AKEY); } catch (e) {} lastV = -1; clearPending(); paintAdmin(); poll(); }
   aBtn.addEventListener('click', function () {
     if (admin) { logout(); return; }
     aForm.hidden = !aForm.hidden; aMsg.textContent = ''; paintAdmin();
@@ -668,6 +688,8 @@
   });
 
   /* ---------- 見る人の画面の左上：更新ボタン（押すと最新を読み、演出を必ず出す） ---------- */
+  okBtn = $('.st-ok'); paintOk();
+  okBtn.addEventListener('click', function () { SND.tap(); confirmPush(); });
   var rBtn = $('.st-refresh'), rBusy = false;
   function replayFx() {
     if (reduce) return;
