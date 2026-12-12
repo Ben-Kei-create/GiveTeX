@@ -573,6 +573,7 @@
       d.setAttribute('aria-checked', admin && t === sel ? 'true' : 'false'); d.tabIndex = t === sel ? 0 : -1;
       d.setAttribute('aria-label', S.names[t] + ' ' + S.scores[t] + '点');
       var inp = d.querySelector('input'); if (document.activeElement !== inp) inp.value = S.names[t];
+      inp.readOnly = !admin; inp.tabIndex = admin ? 0 : -1;   // 見る人は名前を書きかえられない（押すとぷよんだけ）
       if (t !== rolling && !(Array.isArray(rolling) && rolling.indexOf(t) >= 0) && !nums[t]._raf) nums[t].textContent = S.scores[t];
     });
     $('.sc-sel').textContent = S.names[sel] + 'をえらんでいます'; // 読み上げ用（画面には出さない）
