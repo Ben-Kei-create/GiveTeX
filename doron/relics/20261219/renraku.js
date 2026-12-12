@@ -278,7 +278,7 @@
     var kids = items.map(function (it) { var n = nodes[it.i], r = n.getBoundingClientRect(); return { li: n, it: it, top: r.top, h: r.height }; });
     var from = items.indexOf(press.it);
     var gap = kids.length > 1 ? kids[1].top - (kids[0].top + kids[0].h) : 12;
-    drag = { li: li, it: press.it, y: press.y, from: from, to: from, kids: kids, step: kids[from].h + gap };
+    drag = { li: li, it: press.it, x: press.x, y: press.y, from: from, to: from, kids: kids, step: kids[from].h + gap };
     press = null;
     li.classList.add('lift'); root.classList.add('dragging');
     try { li.setPointerCapture(pid); } catch (e) {}
@@ -299,6 +299,14 @@
     }
     if (!drag) return;
     e.preventDefault();
+    if (drag.to === drag.from && Math.abs(e.clientX - drag.x) > 30 && Math.abs(e.clientX - drag.x) > Math.abs(e.clientY - drag.y) * 1.5) {   // 持ち上げたあと横に動かしたら、スワイプに切りかえる
+      var dd = drag; drag = null;
+      root.classList.remove('dragging'); dd.li.classList.remove('lift');
+      dd.kids.forEach(function (o) { if (o.li !== dd.li) o.li.style.transform = ''; });
+      swipe = { li: dd.li, it: dd.it, id: e.pointerId, x: dd.x, dx: 0 };
+      dd.li.classList.add('sw'); dd.li.style.transition = 'none';
+      swipeMove(e); return;
+    }
     var dy = e.clientY - drag.y, k = drag.kids, me = k[drag.from];
     drag.li.style.transform = 'translateY(' + dy + 'px) scale(1.03) rotate(-1deg)';
     var mid = me.top + me.h / 2 + dy, to = drag.from;
