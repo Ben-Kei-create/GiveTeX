@@ -309,7 +309,7 @@
   S.game = Math.max(0, Math.min(KN - 1, Number(S.game) || 0));
   function paintGame() {
     kItems.forEach(function (it, i) { it.setAttribute('aria-hidden', i === S.game ? 'false' : 'true'); });
-    $('.kk-pos').textContent = (S.game === KN - 1 ? 'カスタム' : '競技 ' + (S.game + 1)) + '　' + (S.game + 1) + '／' + KN;
+    $('.kk-pos').textContent = (S.game === KN - 1 ? 'カスタム　' : '') + (S.game + 1) + '／' + KN;
     $('.kk-prev').disabled = S.game === 0; $('.kk-next').disabled = S.game === KN - 1;
   }
   function snapGame(smooth) {

@@ -71,14 +71,14 @@ body:not([data-mode=kikaku]) .kk,body[data-mode=kikaku] .sc-go{display:none}
 .kk-track{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .kk-track::-webkit-scrollbar{display:none}
 .kk-track:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:10px}
-.kk-item{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;padding:0 max(6px,1cqw);min-width:0}
-.kk-name{margin:0;width:100%;text-align:center;font:800 clamp(18px,10cqh,60px)/1.2 var(--serif);color:#fff2cf;letter-spacing:.04em;text-shadow:0 0 24px #ff9d3c88;text-wrap:balance}
+.kk-item{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;padding:max(14px,4cqh) max(6px,1cqw) max(4px,1cqh);min-width:0}
+.kk-name{margin:0;width:100%;text-align:center;font:800 clamp(16px,7.6cqh,48px)/1.25 var(--serif);color:#fff2cf;letter-spacing:.04em;text-shadow:0 0 24px #ff9d3c88;text-wrap:balance}
 .kk-custom{background:none;border:none;border-bottom:2px dashed #e0b25a66;border-radius:0;padding:2px 4px}
 .kk-custom::placeholder{color:#c9b48c77}
 .kk-custom:focus{outline:none;border-bottom-color:var(--acc);background:#ffffff08}
 .kk-arrow{width:max(36px,9cqh);height:max(36px,9cqh);border-radius:50%;border:1.5px solid var(--line);background:#ffffff08;color:var(--acc);font:700 clamp(18px,7cqh,36px)/1 var(--mono);padding:0}
 .kk-arrow:disabled{opacity:.25;cursor:default}
-.kk-pos{position:absolute;left:50%;bottom:max(3px,.8cqh);transform:translateX(-50%);margin:0;font:clamp(10px,2.8cqh,14px)/1 var(--mono);color:var(--sub);white-space:nowrap;pointer-events:none;opacity:.8}
+.kk-pos{position:absolute;left:50%;top:max(4px,1.2cqh);transform:translateX(-50%);margin:0;font:clamp(10px,2.8cqh,14px)/1 var(--mono);color:var(--sub);white-space:nowrap;pointer-events:none;opacity:.8}
 
 /* 100マス */
 .grid{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);gap:max(3px,.6cqh);min-height:0}
