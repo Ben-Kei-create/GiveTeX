@@ -1,4 +1,4 @@
-/* relics 企画ブース — 早押し100問クイズ（2026.12.19）
+/* relics 企画ブース — 早押し60問クイズ（2026.12.19）
    どろん relics の雰囲気（ロウソクの灯る古物の間・暗い金・明朝）に合わせる */
 :root{
   --bg:#120b05;--bg2:#1d1209;--ink:#f3e6c9;--sub:#c9b48c;--acc:#e0b25a;--acc2:#c1502e;--line:#e0b25a40;--glow:#ff9d3c55;
@@ -112,8 +112,8 @@ body:not([data-mode=kikaku]) .kk,body[data-mode=kikaku] .sc-go{display:none}
 .kk-arrow:disabled{opacity:.25;cursor:default}
 .kk-pos{position:absolute;left:50%;top:max(4px,1.2cqh);transform:translateX(-50%);margin:0;font:clamp(10px,2.8cqh,14px)/1 var(--mono);color:var(--sub);white-space:nowrap;pointer-events:none;opacity:.8}
 
-/* 100マス */
-.grid{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);gap:max(3px,.6cqh);min-height:0}
+/* 70マス */
+.grid{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(7,1fr);gap:max(3px,.6cqh);min-height:0}
 .cell{position:relative;border:none;border-radius:max(4px,.9cqh);padding:0;min-width:0;min-height:0;
   background:linear-gradient(180deg,#e4e2df,#c3c1bd);color:#3b3732;box-shadow:inset 0 1px 0 #ffffffb3,inset 0 -2px 0 #00000024,0 1px 3px #0007;
   font:700 clamp(11px,3.9cqh,28px)/1 var(--mono);display:grid;place-items:center;transition:transform .18s var(--ease),filter .2s,background .3s,box-shadow .3s}
@@ -208,7 +208,8 @@ body[data-role=admin] .b-teams button{pointer-events:none}
 @keyframes pop{from{transform:translateY(10%) scale(.7);opacity:0}}
 .qd-tag{margin:0;justify-self:end;margin-right:max(10px,2cqw);padding:max(6px,2cqh) max(5px,1cqh);border:2px solid var(--acc2);border-radius:6px;color:#ff9e88;font:800 clamp(13px,5cqh,26px)/1.1 var(--serif);writing-mode:vertical-rl;letter-spacing:.2em;transform:rotate(6deg);background:#c1502e1a}
 /* 下の問題文（大きめ・2〜3行）。写真・動画があれば左に並べる */
-.qd-body{display:grid;grid-template-columns:1fr;min-height:0;gap:max(8px,1.6cqw)}
+.qd-body{display:grid;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);min-height:0;column-gap:max(8px,1.6cqw)}
+.qd-body>.qd-media,.qd-body>.qd-text{grid-row:2}
 .qd-in.has-media{grid-template-rows:minmax(0,26fr) minmax(0,60fr) auto}
 .qd-in.has-media .qd-body{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
 .qd-in.has-media .qd-text{font-size:clamp(18px,8cqh,56px)}
@@ -225,6 +226,12 @@ body[data-role=admin] .b-teams button{pointer-events:none}
 .qd-text .ch.on{opacity:1;transform:none;color:#fff2cf;text-shadow:0 0 18px #ffcf6b}
 .qd-text .ch.on.old{color:var(--ink);text-shadow:0 0 10px #ff9d3c44}
 .qd-text .sp{display:inline-block;width:.4em}
+.qd-text .br{flex-basis:100%;height:0}
+.qd-kind{grid-row:1;grid-column:1/-1;justify-self:center;margin:max(6px,2cqh) 0 0;padding:.3em 1.1em;border-radius:999px;font:800 clamp(13px,4.4cqh,24px)/1.2 var(--serif);letter-spacing:.12em;border:1.5px solid currentColor}
+.qd-kind[hidden]{display:none}
+.qd-kind[data-k=jama]{color:#ff8a7a;background:#c1502e22}
+.qd-kind[data-k=tasuke]{color:#7fe0a0;background:#2e8a4f22}
+.qd-kind[data-k=dbl]{color:#ffd23f;background:#ffd23f1a}
 .qd-foot{display:flex;align-items:center;justify-content:center;gap:max(6px,1cqw);flex-wrap:wrap}
 .qd-foot button{border:1.5px solid var(--line);background:#ffffff0a;border-radius:999px;padding:max(6px,1.6cqh) max(12px,1.6cqw);font-size:clamp(12px,3.8cqh,18px);color:var(--sub);transition:background .2s,border-color .2s,color .2s,transform .2s var(--ease)}
 .qd-foot button:active{transform:scale(.96)}
@@ -278,14 +285,14 @@ body[data-role=admin] .st-ok.sent{animation:oksent .7s var(--ease-out)}
 body[data-role=admin] .board,body[data-role=admin] .score{padding-left:calc(max(10px,1.4cqw) + max(44px,12cqh) + max(8px,1.2cqw))}
 body[data-role=admin] .qd{padding-left:calc(max(10px,1.6cqw) + max(44px,12cqh) + max(8px,1.2cqw))}
 
-/* 画面の切りかえは、ふわっと（メニュー・100マス・得点板・企画） */
+/* 画面の切りかえは、ふわっと（メニュー・70マス・得点板・企画） */
 body[data-mode=menu] .menu>*{animation:viewup .5s var(--ease-out) backwards}
 body[data-mode=menu] .menu>:nth-child(2){animation-delay:.05s}body[data-mode=menu] .menu>:nth-child(3){animation-delay:.1s}
 body[data-mode=menu] .menu>:nth-child(4){animation-delay:.15s}body[data-mode=menu] .menu>:nth-child(n+5){animation-delay:.2s}
 @keyframes viewup{from{opacity:0;transform:translateY(10px)}}
 body[data-mode=board] .board,body[data-mode=score] .score,body[data-mode=kikaku] .score{animation:viewin .38s var(--ease-out)}
 @keyframes viewin{from{opacity:0;transform:scale(.985)}}
-/* 100マスを開いたとき、左上から斜めに波のように並ぶ */
+/* 70マスを開いたとき、左上から斜めに波のように並ぶ */
 .grid.enter .cell{animation:cellin .45s var(--ease-out) backwards;animation-delay:var(--d,0s)}
 @keyframes cellin{from{opacity:0;transform:translateY(6px) scale(.92)}}
 

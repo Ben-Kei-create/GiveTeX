@@ -1,5 +1,5 @@
-/* relics 企画ブース — 早押し100問クイズ（2026.12.19）
-   ・メニュー（縦長）→ 100マス／得点板（横向き。縦持ちのスマホでは画面ごと90°まわす）
+/* relics 企画ブース — 早押し60問クイズ（2026.12.19）
+   ・メニュー（縦長）→ 70マス／得点板（横向き。縦持ちのスマホでは画面ごと90°まわす）
    ・マスを押すと、全画面の問題。問題文はカラオケのように1文字ずつ流れて出る
    ・開いたマスは、とじると番号が消えて押せなくなる（メニューの「記録をリセット」で戻る）
    ・正解したチームを押すと、その問題の配点（questions.js の pt）が入る
@@ -10,7 +10,7 @@
 (function () {
   'use strict';
   var D = window.RELICS_QUIZ || { teams: [], questions: [] };
-  var N = 100, KEY = 'relics-quiz-20261219';
+  var N = 70, KEY = 'relics-quiz-20261219';
   var ARTS = ['ghost', 'candle', 'cat', 'moon', 'owl', 'crystal', 'bat', 'wisp'];
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -148,11 +148,12 @@
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.ok) setHere(j.here); }).catch(function () {});
   }
   function q(n) {
-    var x = (D.questions || [])[n - 1] || {};
-    var media = x.video ? { kind: 'video', src: String(x.video) } : x.img ? { kind: 'img', src: String(x.img) } : null;
     var L = layout(), sp = L.sp[n] || '';
-    if (sp) return { text: SP[sp], pt: 0, media: null, pic: '', art: '', sp: sp, gh: 0 };   // 特別なマス（指定ジャンプ・ジャンプカード）
-    return { text: x.q != null ? String(x.q) : 'サンプルテキスト', pt: Number(x.pt) > 0 ? Number(x.pt) : 10, media: media,
+    if (sp) return { text: SP[sp], pt: 0, media: null, pic: '', art: '', sp: sp, gh: 0 };   // 特別なマス（ジャンプアップ・指定ジャンプアップ）
+    var x = (D.questions || [])[L.qi[n]] || {};                                                // どのマスにどの問題が入るかはゲームごとにばらばら
+    var media = x.video ? { kind: 'video', src: String(x.video) } : x.img ? { kind: 'img', src: String(x.img) } : null;
+    var card = x.card === 'jama' || x.card === 'tasuke' ? x.card : '';
+    return { text: x.q != null ? String(x.q) : 'サンプルテキスト', pt: card ? Number(x.pt) || 0 : Number(x.pt) > 0 ? Number(x.pt) : 10, media: media, card: card, dbl: !!x.double,
       pic: x.pic ? String(x.pic) : '',
       art: ARTS.indexOf(x.art) >= 0 ? x.art : '', sp: '', gh: L.gh[n] };                    // art を書かなければ、おばけ50パターンのどれか
   }
@@ -160,15 +161,16 @@
   // マスの並べかえはゲームごとの数（S.seed）で決める。管理人と見る人で同じ数なので、どの画面でも同じ配置になる
   function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function shuffle(r) { var a = []; for (var i = 1; i <= N; i++) a.push(i); for (var j = a.length - 1; j > 0; j--) { var k = Math.floor(r() * (j + 1)), x = a[j]; a[j] = a[k]; a[k] = x; } return a; }
-  var GN = 50, SP = { jump: '指定ジャンプ', card: 'ジャンプカード！' }, lay = { seed: -1, sp: {}, gh: {} };
+  var GN = 50, SP = { jump: '指定ジャンプアップ', card: 'ジャンプアップ' }, lay = { seed: -1, sp: {}, gh: {}, qi: {} };
   function layout() {
     var sd = Number(S.seed) || 1;
     if (lay.seed === sd) return lay;
-    var r = rng(sd), a = shuffle(r), b = shuffle(r), sp = {}, gh = {};
-    a.slice(0, 3).forEach(function (n) { sp[n] = 'jump'; });      // 3マスは「指定ジャンプ」
-    a.slice(3, 8).forEach(function (n) { sp[n] = 'card'; });      // 5マスは「ジャンプカード！」
-    b.forEach(function (n, i) { gh[n] = i % GN; });               // 50パターンのおばけを2回ずつ
-    lay = { seed: sd, sp: sp, gh: gh };
+    var r = rng(sd), a = shuffle(r), b = shuffle(r), sp = {}, gh = {}, qi = {};
+    a.slice(0, 1).forEach(function (n) { sp[n] = 'jump'; });      // 1マスは「指定ジャンプアップ」
+    a.slice(1, 5).forEach(function (n) { sp[n] = 'card'; });      // 4マスは「ジャンプアップ」
+    b.forEach(function (n, i) { gh[n] = i % GN; });               // 50パターンのおばけ
+    a.slice(5).forEach(function (n, i) { qi[n] = i; });          // のこりの65マスに、問題とカードをばらばらに（questions.js の順番とは関係なく散らす）
+    lay = { seed: sd, sp: sp, gh: gh, qi: qi };
     return lay;
   }
   var GC = ['#fff8ec', '#e6f2ff', '#f1e6ff', '#e6fbe8', '#ffeef3', '#fffadc', '#eef0f3', '#ffe8d4', '#dcf6f3', '#f7ecdc'];
@@ -280,10 +282,10 @@
     if (mode === 'kikaku') requestAnimationFrame(function () { snapGame(false); });
     if (mode === 'board' && !reduce) waveIn();
   }
-  // 100マスを開いたとき、左上から斜めに波のように並べる
+  // 70マスを開いたとき、左上から斜めに波のように並べる
   var waveT = 0;
   function waveIn() {
-    cells.forEach(function (c, n) { if (c) { var i = n - 1; c.style.setProperty('--d', (((i % 10) + Math.floor(i / 10)) * 0.018).toFixed(3) + 's'); } });
+    cells.forEach(function (c, n) { if (c) { var i = n - 1; c.style.setProperty('--d', (((i % 10) + Math.floor(i / 10)) * 0.02).toFixed(3) + 's'); } });
     grid.classList.remove('enter'); void grid.offsetWidth; grid.classList.add('enter');
     clearTimeout(waveT); waveT = setTimeout(function () { grid.classList.remove('enter'); }, 900);
   }
@@ -347,7 +349,7 @@
   }
   function paintMenu() {}
 
-  /* ---------- 100マス ---------- */
+  /* ---------- 70マス ---------- */
   var grid = $('.grid'), cells = [];
   for (var i = 1; i <= N; i++) (function (n) {
     var c = document.createElement('button'); c.type = 'button'; c.className = 'cell'; c.textContent = n; c.setAttribute('data-n', n);
@@ -409,7 +411,7 @@
     qText.innerHTML = '';
     var spans = Array.from(text).map(function (ch) {
       var s = document.createElement('span');
-      if (/\s/.test(ch)) s.className = 'sp'; else { s.className = 'ch'; s.textContent = ch; }
+      if (ch === '\n') s.className = 'br'; else if (/\s/.test(ch)) s.className = 'sp'; else { s.className = 'ch'; s.textContent = ch; }
       qText.appendChild(s); return s;
     }).filter(function (s) { return s.className === 'ch'; });
     qText.setAttribute('aria-label', text);
@@ -455,8 +457,10 @@
     else { svg.setAttribute('viewBox', '0 -24 120 124'); svg.innerHTML = ghost(d.gh); }
     var qin = $('.qd-in'); qin.classList.toggle('sp', !!d.sp); qin.setAttribute('data-sp', d.sp);
     qin.classList.toggle('plain', !d.sp);   // ふつうの問題は上の帯（番号・点・イラスト）を出さず、問題文を大きく
+    var kind = $('.qd-kind'); kind.hidden = !d.card && !d.dbl; kind.setAttribute('data-k', d.card || 'dbl');
+    kind.textContent = d.card === 'jama' ? 'お邪魔カード' : d.card === 'tasuke' ? 'お助けカード' : d.dbl ? '正解で持ち点が倍' : '';
     $('.qd-tag').textContent = d.sp ? '特別' : '早押し';
-    $('.qd-who').textContent = d.sp ? 'もらうチーム' : '正解したチーム';
+    $('.qd-who').textContent = d.sp ? 'もらうチーム' : d.card ? '引いたチーム' : '正解したチーム';
     if (d.pic) { pic.src = d.pic; pic.hidden = false; svg.style.display = 'none'; }
     else { pic.removeAttribute('src'); pic.hidden = true; svg.style.display = ''; }
     qText.innerHTML = '';
@@ -501,14 +505,15 @@
       var b = document.createElement('button'); b.type = 'button'; b.textContent = S.names[t];
       b.style.setProperty('--tc', 'var(--t' + t + ')');
       b.setAttribute('aria-pressed', S.opened[cur] === t ? 'true' : 'false');
-      var pt = cur ? q(cur).pt : 10;
-      b.setAttribute('aria-label', cur && q(cur).sp ? S.names[t] + 'がもらう（マスをこのチームの色にする）' : S.names[t] + 'が正解（' + pt + '点たして、マスをこのチームの色にする）');
+      var pt = cur ? q(cur).pt : 10, dq = cur ? q(cur) : {};
+      b.setAttribute('aria-label', dq.sp || dq.card ? S.names[t] + 'がもらう（マスをこのチームの色にする）' : dq.dbl ? S.names[t] + 'が正解（持ち点が倍になり、マスをこのチームの色にする）' : S.names[t] + 'が正解（' + pt + '点たして、マスをこのチームの色にする）');
       b.addEventListener('click', function () {
         if (!cur || !admin || winning) return;
         var n = cur, prev = S.opened[n], p = q(n).pt;
         if (prev === t) return;
         var bt = [t];
-        if (prev >= 0) { S.scores[prev] -= (Number(S.gave[n]) || p); bt.push(prev); } // 押しまちがいの付けかえ
+        if (prev >= 0) { S.scores[prev] -= (S.gave[n] != null ? Number(S.gave[n]) || 0 : p); bt.push(prev); } // 押しまちがいの付けかえ
+        if (q(n).dbl) p = Math.max(0, S.scores[t]);                                   // 持ち点が倍になる問題
         S.scores[t] += p; S.gave[n] = p; S.opened[n] = t; save(); SND.win();
         paintTeams(bt);
         showWin(n, t, function () { closeQ(); burst(n, t); });
@@ -524,9 +529,9 @@
     var w = $('.qd-win'); winning = true;
     w.style.setProperty('--tc', 'var(--t' + t + ')');
     $('.qd-win-t').textContent = S.names[t];
-    var sp = q(n).sp;
-    $('.qd-win-o').textContent = sp ? 'ゲット！' : '正解！';
-    $('.qd-win-p').textContent = sp ? '' : '+' + (Number(S.gave[n]) || q(n).pt);
+    var d = q(n), sp = d.sp || d.card, g = S.gave[n] != null ? Number(S.gave[n]) || 0 : d.pt;
+    $('.qd-win-o').textContent = d.card === 'jama' ? 'ざんねん…' : sp ? 'ゲット！' : '正解！';
+    $('.qd-win-p').textContent = d.dbl ? '×2' : g > 0 ? '+' + g : g < 0 ? String(g) : '';
     Array.prototype.forEach.call($('.qd-teams').children, function (b, i) { b.setAttribute('aria-pressed', i === t ? 'true' : 'false'); });
     w.hidden = false; w.classList.remove('go'); void w.offsetWidth; w.classList.add('go');
     clearTimeout(winT);

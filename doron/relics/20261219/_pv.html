@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta name="robots" content="noindex">
 <meta charset="UTF-8">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>bounas忘年会 早押し100問クイズ（2026.12.19）| relics 企画ブース | どろん</title>
-<meta name="description" content="どろんの座談会 relics の企画ブース。2026年12月19日（土）の bounas忘年会でやる早押し100問クイズで使う、100マスの問題ボードと4チームの得点板。">
-<meta property="og:title" content="bounas忘年会 早押し100問クイズ（2026.12.19）| relics 企画ブース">
-<meta property="og:description" content="どろんの座談会 relics の企画ブース。12月19日（土）の bounas忘年会でやる早押し100問クイズで使う、100マスの問題ボードと4チームの得点板。">
+<title>bounas忘年会 早押し60問クイズ（2026.12.19）| relics 企画ブース | どろん</title>
+<meta name="description" content="どろんの座談会 relics の企画ブース。2026年12月19日（土）の bounas忘年会でやる早押し60問クイズで使う、70マスの問題ボードと4チームの得点板。">
+<meta property="og:title" content="bounas忘年会 早押し60問クイズ（2026.12.19）| relics 企画ブース">
+<meta property="og:description" content="どろんの座談会 relics の企画ブース。12月19日（土）の bounas忘年会でやる早押し60問クイズで使う、70マスの問題ボードと4チームの得点板。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.givetex.org/doron/relics/20261219/">
 <meta property="og:locale" content="ja_JP">
@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preload" as="font" type="font/woff2" href="/doron/fonts/osorosige-core.woff2" crossorigin>
 <link rel="stylesheet" href="/doron/fonts/osorosige.css">
-<link rel="stylesheet" href="quiz.css?v=29">
+<link rel="stylesheet" href="quiz.css?v=30">
 <script src="/assets/img-fallback.js"></script>
 <!-- seo -->
 <link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
@@ -30,8 +30,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="bounas忘年会 早押し100問クイズ（2026.12.19）| relics 企画ブース">
-<meta name="twitter:description" content="どろんの座談会 relics の企画ブース。12月19日（土）の bounas忘年会でやる早押し100問クイズで使う、100マスの問題ボードと4チームの得点板。">
+<meta name="twitter:title" content="bounas忘年会 早押し60問クイズ（2026.12.19）| relics 企画ブース">
+<meta name="twitter:description" content="どろんの座談会 relics の企画ブース。12月19日（土）の bounas忘年会でやる早押し60問クイズで使う、70マスの問題ボードと4チームの得点板。">
 <meta name="twitter:image" content="https://www.givetex.org/assets/og/p/doron.jpg?v=80ddce8f">
 <link rel="stylesheet" href="/assets/gt-fx.css">
 <script src="/assets/gt-fx.js" defer></script>
@@ -170,13 +170,13 @@
   </div>
 </main>
 
-<!-- ===== 横向きの画面（100マス・得点板） ===== -->
+<!-- ===== 横向きの画面（70マス・得点板） ===== -->
 <div class="stage" id="stage">
   <button type="button" class="st-refresh" aria-label="最新の得点を読みこむ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button type="button" class="st-ok" disabled aria-label="みんなの画面に反映済み"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>確定</b></button>
-  <section class="board" aria-label="100マス">
-    <div class="grid" role="group" aria-label="問題のマス（1〜100）"></div>
-    <nav class="bar" aria-label="100マスの操作">
+  <section class="board" aria-label="70マス">
+    <div class="grid" role="group" aria-label="問題のマス（1〜70）"></div>
+    <nav class="bar" aria-label="70マスの操作">
       <button type="button" class="b-menu" data-go="menu">≡ メニュー</button>
       <ul class="b-teams" aria-label="チームの得点"></ul>
       <button type="button" class="b-go" data-go="score">得点板 →</button>
@@ -202,7 +202,7 @@
       </div>
       <button type="button" class="sc-pm sc-minus" data-d="-1" aria-label="選んだチームを10点へらす">−</button>
       <button type="button" class="sc-pm sc-plus" data-d="1" aria-label="選んだチームに10点たす">＋</button>
-      <button type="button" class="b-go sc-go" data-go="board">100マス →</button>
+      <button type="button" class="b-go sc-go" data-go="board">70マス →</button>
     </div>
   </section>
 
@@ -216,6 +216,7 @@
         <p class="qd-tag" aria-hidden="true">早押し</p>
       </div>
       <div class="qd-body">
+        <p class="qd-kind" hidden></p>
         <div class="qd-media" hidden></div>
         <p class="qd-text" aria-live="polite" title="押すと全文を出す"></p>
       </div>
@@ -284,9 +285,8 @@
 </section>
 
 <noscript><p class="m-noscript">このクイズは JavaScript を使います。設定で JavaScript をオンにしてください。</p></noscript>
-<script src="questions.js?v=5"></script>
-<script>RELICS_QUIZ.questions[1].q="同じ現象がbounasでも見られると思いますが、誘拐事件や監禁事件などの被害者が、犯人と長時間生活を共にするうちに、恐怖心から犯人に対して連帯感や好意を抱いてしまう心理現象を、1973年に発生したスウェーデンの銀行強盗人質事件にちなんで何と言うでしょう？";RELICS_QUIZ.questions[2].q="SUDDEN DEATH\n言葉の通り死亡です。\nこのゲーム中は死亡者扱いです。";</script>
-<script src="_pvq.js?v=1"></script>
+<script src="questions.js?v=6"></script>
+<script src="_pvq.js?v=2"></script>
 <script src="renraku.js?v=9"></script>
 </body>
 </html>

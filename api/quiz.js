@@ -1,4 +1,4 @@
-/* relics 企画ブース（2026.12.19 早押し100問クイズ）の得点を、みんなの画面にそろえる
+/* relics 企画ブース（2026.12.19 早押し60問クイズ）の得点を、みんなの画面にそろえる
    GET  /api/quiz                      → { ok, v, meta:{names,game,custom,at,q,qs,cols?}, game:{scores,opened,gave,since,seed}|null, here, now }
         meta.q はいま管理人が開いている問題の番号（0＝開いていない）、qs は開くたび・もう一度読むたびに増える数。みんなの画面で同じ演出を出す
         見る人の画面は数秒ごとにこれを読む。CDN に1秒だけ置くので、人数が増えても Redis はほとんど増えない
@@ -42,7 +42,7 @@ function tidy(s) {
   if (!names) return null;
   const opened = {}, gave = {};
   if (s.opened && typeof s.opened === 'object') for (const k in s.opened) { const n = int(k, 1, 100), t = int(s.opened[k], -1, 3); if (n !== null && t !== null) opened[n] = t; }
-  if (s.gave && typeof s.gave === 'object') for (const k in s.gave) { const n = int(k, 1, 100), p = int(s.gave[k], 0, 10000); if (n !== null && p !== null) gave[n] = p; }
+  if (s.gave && typeof s.gave === 'object') for (const k in s.gave) { const n = int(k, 1, 100), p = int(s.gave[k], -10000, 100000); if (n !== null && p !== null) gave[n] = p; }
   const game = int(s.game, 0, 50) || 0;
   const custom = L.mask(L.clean(s.custom, 30, true) || '');
   const q = int(s.q, 0, 100) || 0, qs = int(s.qs, 0, 1e9) || 0;
