@@ -253,24 +253,3 @@ body[data-role=viewer] .board,body[data-role=viewer] .score{padding-left:calc(ma
 .qd-in.sp .qd-text .ch.on{color:#fff6c8;text-shadow:0 0 26px #ffd23f}
 .qd-in.sp .qd-text .ch.on.old{color:#ffd23f;text-shadow:0 0 18px #ff9d3c99,0 3px 0 #7a4a00}
 .qd-in.sp .qd-art{box-shadow:inset 0 0 0 2px #ffd23f88,inset 0 0 40px #000,0 0 24px #ffd23f44}
-
-/* ---------- 得点板の格付け（4チームすべてに点が入ってから） ---------- */
-.sc-rank{position:absolute;left:max(10px,1.2cqw);bottom:max(4px,7cqh);margin:0;font:800 min(13cqh,4.6cqw)/1 var(--serif);letter-spacing:.06em;color:var(--sub);white-space:nowrap;pointer-events:none}
-.sc-rank[hidden]{display:none}
-.sc-p.rk1,.sc-p.rk2,.sc-p.rk3,.sc-p.rk4{transition:background .4s,border-color .4s}
-.sc-p.rk1{border-color:#fff0b3;border-left-color:var(--tc);background:linear-gradient(115deg,#8a6414 0%,#d9ab3c 17%,#fff1a8 33%,#f0c958 47%,#a87b1e 64%,#f3d06a 82%,#7c5a12 100%);box-shadow:0 0 0 2px #ffe08a66,0 0 30px #ffcf5a99,inset 0 0 0 1px #fff7}
-.sc-p.rk1::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,#ffffffa8 48%,transparent 60%);transform:translateX(-130%);animation:shine 3.4s ease-in-out infinite;pointer-events:none}
-@keyframes shine{0%,35%{transform:translateX(-130%)}75%,100%{transform:translateX(130%)}}
-.sc-p.rk2{border-color:#f1f4f7;border-left-color:var(--tc);background:linear-gradient(115deg,#5d636c 0%,#c9cfd6 18%,#fff 34%,#d4d9df 50%,#8b929b 68%,#e6eaee 85%,#60666e 100%);box-shadow:0 0 18px #dfe6ee55,inset 0 0 0 1px #fff8}
-.sc-p.rk3{border-color:#7a5530;border-left-color:var(--tc);background:repeating-linear-gradient(90deg,#0000 0 6px,#5a3a1418 6px 8px),linear-gradient(180deg,#cf9f68,#a8763f);box-shadow:inset 0 0 0 1px #ffffff22,inset 0 -6px 14px #5a3a1433}
-.sc-p.rk3::after{content:"";position:absolute;right:-5%;top:10%;width:30%;height:15%;background:#efe3c1c4;box-shadow:0 1px 2px #0003;transform:rotate(16deg);pointer-events:none}
-.sc-p.rk4{border-color:#7fb1ff;border-left-color:var(--tc);background:linear-gradient(160deg,#ffffff26,#0000 30%,#ffffff1a 46%,#0000 58%,#00000024 74%,#ffffff1f 88%,#0000),repeating-linear-gradient(0deg,#ffffff0f 0 1px,#0000 1px 4px),repeating-linear-gradient(90deg,#ffffff0f 0 1px,#0000 1px 4px),linear-gradient(125deg,#1f5fc4,#3b82e6 24%,#2264cc 40%,#4a90ee 57%,#1c56b8 74%,#3577dc)}
-.sc-p.rk4::before,.sc-p.rk4::after{content:"";position:absolute;right:max(6px,1cqw);width:max(10px,5cqh);height:max(10px,5cqh);border-radius:50%;background:radial-gradient(circle,#1f5fc4 0 32%,#e3e7ec 36% 60%,#8a9099 64% 78%,#0000 82%);pointer-events:none}
-.sc-p.rk4::before{top:max(5px,4cqh)}.sc-p.rk4::after{bottom:max(5px,4cqh)}
-.sc-p.rk1 .sc-name,.sc-p.rk1 .sc-num,.sc-p.rk1 .sc-rank{color:#3a2600;text-shadow:0 1px 0 #fff8}
-.sc-p.rk2 .sc-name,.sc-p.rk2 .sc-num,.sc-p.rk2 .sc-rank{color:#1e2329;text-shadow:0 1px 0 #fff9}
-.sc-p.rk3 .sc-name,.sc-p.rk3 .sc-num,.sc-p.rk3 .sc-rank{color:#3b2410;text-shadow:0 1px 0 #ffffff44}
-.sc-p.rk4 .sc-name,.sc-p.rk4 .sc-num,.sc-p.rk4 .sc-rank{color:#fff;text-shadow:0 2px 0 #0d2f6e88}
-.sc-p.rk1 .tick,.sc-p.rk2 .tick,.sc-p.rk3 .tick{color:#5a2a00;text-shadow:0 1px 0 #fff8}
-.sc-p[class*=rk][aria-checked=true]{box-shadow:0 0 0 3px var(--tc),0 0 30px color-mix(in srgb,var(--tc) 55%,transparent)}
-@media (prefers-reduced-motion:reduce){.sc-p.rk1::after{animation:none;display:none}}

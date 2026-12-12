@@ -464,8 +464,7 @@
     var name = nameInput(t); name.classList.add('sc-name');
     name.addEventListener('click', function (e) { e.stopPropagation(); pick(t); });
     var num = document.createElement('div'); num.className = 'sc-num'; num.textContent = S.scores[t];
-    var rk = document.createElement('span'); rk.className = 'sc-rank'; rk.hidden = true;
-    d.appendChild(name); d.appendChild(num); d.appendChild(rk); nums[t] = num;
+    d.appendChild(name); d.appendChild(num); nums[t] = num;
     d.addEventListener('click', function () { pick(t); SND.tap(); });
     d.addEventListener('keydown', function (e) {
       if (e.target !== d) return;
@@ -487,11 +486,10 @@
     $('.sc-sel').textContent = S.names[sel] + 'をえらんでいます'; // 読み上げ用（画面には出さない）
     rankPanels();
   }
-  // 得点板は順位順（1位 左上、2位 右上、3位 左下、4位 右下）。同点は同じ順位で、元の A→D の順
-  // 全チーム0点のときは元の並び。格付けのデザインは4チームすべてに点が入ってから（1位 黄金 … 4位 ブルーシート）
-  var RK = ['一流', '普通', '二流', '三流'], curOrd = [0, 1, 2, 3], lastOrd = '';
+  // 得点板は順位順（1位 左上、2位 右上、3位 左下、4位 右下）。同点は元の A→D の順。全チーム0点のときは元の並び
+  var curOrd = [0, 1, 2, 3], lastOrd = '';
   function rankPanels() {
-    var sc = S.scores, zero = sc.every(function (v) { return v === 0; }), full = sc.every(function (v) { return v !== 0; });
+    var sc = S.scores, zero = sc.every(function (v) { return v === 0; });
     var ord = [0, 1, 2, 3];
     if (!zero) ord.sort(function (a, b) { return sc[b] - sc[a] || a - b; });
     var key = ord.join(), kids = Array.prototype.slice.call(panels.children);
@@ -500,9 +498,6 @@
     kids.forEach(function (d, t) {
       var rank = zero ? 0 : 1 + sc.filter(function (v) { return v > sc[t]; }).length;
       d.style.order = ord.indexOf(t);
-      for (var k = 1; k <= 4; k++) d.classList.toggle('rk' + k, full && rank === k);
-      var b = d.querySelector('.sc-rank'); b.hidden = zero;
-      b.textContent = zero ? '' : (full && rank === 1 ? '♛ ' : '') + rank + '位' + (full ? ' ' + RK[rank - 1] : '');
       d.setAttribute('aria-label', S.names[t] + ' ' + sc[t] + '点' + (zero ? '' : '・' + rank + '位'));
     });
     if (flip) kids.forEach(function (d, t) {
