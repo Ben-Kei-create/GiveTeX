@@ -639,20 +639,20 @@
     { en: 'BLUE', ink: '#6fb6ff', deep: '#163a6e', hi: '#d6ecff', glow: '#3d8bff' },
     { en: 'NORMAL', ink: '#d9c7a3', deep: '#4a3a24', hi: '#fff3d6', glow: '#c9a46a' },
     { en: 'GOLD', ink: '#ffcc4d', deep: '#6b4300', hi: '#fff4c2', glow: '#ffb000' },
-    { en: 'PLATINUM', ink: '#e9f1ff', deep: '#4b5670', hi: '#ffffff', glow: '#b9d4ff' }
+    { en: 'PLATINUM', ink: '#dcd6ff', deep: '#5a4f8f', hi: '#ffffff', glow: '#cdb8ff' }
   ];
   function stampSvg(r, uid) {
     var c = RK[r], id = 'rk' + uid, o = '<svg viewBox="0 0 120 120" aria-hidden="true">';
     o += '<defs><radialGradient id="' + id + 'g" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="' + c.hi + '"/><stop offset=".55" stop-color="' + c.ink + '"/><stop offset="1" stop-color="' + c.deep + '"/></radialGradient>';
     o += '<path id="' + id + 'p" d="M60 60m-40 0a40 40 0 1 1 80 0a40 40 0 1 1-80 0"/>';
-    o += '<filter id="' + id + 'f" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="' + (r * 7 + 3) + '"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3.2 0 0 0 2.6"/><feComposite in="SourceGraphic" operator="in"/></filter></defs>';
+    o += '<filter id="' + id + 'f" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="' + (r * 7 + 3) + '"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 2.6"/><feComposite in="SourceGraphic" operator="in"/></filter></defs>';
     o += '<g filter="url(#' + id + 'f)" fill="url(#' + id + 'g)" stroke="url(#' + id + 'g)">';
     // まわりのギザギザ（封蝋のふち）
     var z = '';
     for (var k = 0; k < 36; k++) { var a = k / 36 * Math.PI * 2, rr = k % 2 ? 54 : 58; z += (k ? 'L' : 'M') + (60 + Math.cos(a) * rr).toFixed(1) + ' ' + (60 + Math.sin(a) * rr).toFixed(1); }
     o += '<path d="' + z + 'Z" fill-opacity=".16" stroke-width="2"/>';
     o += '<circle cx="60" cy="60" r="50" fill="none" stroke-width="3.4"/><circle cx="60" cy="60" r="31" fill="none" stroke-width="2"/>';
-    o += '<text font-family="Georgia,serif" font-size="11.5" font-weight="700" letter-spacing="2.2" stroke="none"><textPath href="#' + id + 'p" xlink:href="#' + id + 'p" startOffset="0">✦ ' + c.en + ' ✦ ' + c.en + ' ✦ ' + c.en + '</textPath></text>';
+    o += '<text font-family="Georgia,serif" font-size="11.5" font-weight="700" stroke="none"><textPath href="#' + id + 'p" xlink:href="#' + id + 'p" startOffset="0" textLength="246" lengthAdjust="spacing">✦ ' + c.en + ' ✦ ' + c.en + '</textPath></text>';
     // まんなかの絵
     if (r === 3) o += '<path d="M60 36L83 76H37Z" fill="none" stroke-width="3" stroke-linejoin="round"/><path d="M47 63q13-12 26 0q-13 12-26 0z" stroke="none"/><circle cx="60" cy="63" r="4" fill="' + c.deep + '" stroke="none"/><path d="M60 30v-6M74 34l3-5M46 34l-3-5M86 50l5-2M34 50l-5-2" stroke-width="2.4" stroke-linecap="round"/>';
     else if (r === 2) o += '<path d="M66 40a21 21 0 1 0 0 40a16 16 0 1 1 0-40z" stroke="none"/><path d="M75 49l2.6 5.4 6 .9-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6-4.3-4.2 6-.9z" stroke="none"/>';
