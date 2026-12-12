@@ -218,3 +218,21 @@ body{letter-spacing:.03em}
 .dr-eye i b{position:absolute;left:50%;top:50%;width:5px;height:9px;margin:-4.5px 0 0 -2.5px;border-radius:50%;background:#140b06;transform:translate(var(--x,0),var(--y,0));transition:transform .18s ease-out}
 .dr-eye.blink i{transform:scaleY(.08)}
 @media(max-width:600px){.dr-eye:nth-child(5){display:none}}
+
+/* relics の企画ブース（座談会で使う企画ゲームの道具を置く場所） */
+.kikaku{display:grid;gap:16px}
+.kk{position:relative;padding:22px 20px 20px;border-radius:var(--r);background:var(--card);color:var(--card-ink);box-shadow:0 0 0 1px #2a1a0c55,0 0 0 6px var(--card),0 0 0 7px #2a1a0c55,0 18px 40px #0008;background-image:radial-gradient(ellipse at 30% 0%,#fff8,transparent 60%)}
+.kk-date{display:flex;align-items:baseline;gap:8px;margin:0;font:700 15px/1 var(--mono);color:#8c3b1e;letter-spacing:.06em}
+.kk-date b{font:800 13px/1 var(--serif);padding:3px 7px;border-radius:5px;background:#8c3b1e;color:#f3e6c9}
+.kk-date i{font:800 13px/1 var(--serif);font-style:normal;color:var(--card-sub)}
+.kk-title{margin:10px 0 6px;font:800 clamp(24px,5.4vw,32px)/1.3 var(--serif)}
+.kk-title a{color:inherit;text-decoration:none}
+.kk-title em{font:400 1.2em/1 var(--creep);font-style:normal;color:#b07a2a;margin:0 .05em}
+.kk-copy{margin:0;font-size:14.5px;line-height:1.9;color:var(--card-sub)}
+.kk-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0 0;padding:0;list-style:none}
+.kk-tools a{display:grid;gap:2px;padding:12px 14px;border:1.5px dashed var(--card-line);border-radius:12px;text-decoration:none;color:var(--card-ink);transition:transform .15s,background .15s,border-color .15s}
+.kk-tools a:hover{background:#2a1a0c0d;border-color:#8c3b1e;transform:translateY(-2px)}
+.kk-tools b{font:800 18px/1.3 var(--serif)}
+.kk-tools span{font-size:12.5px;color:var(--card-sub)}
+.kk-open{display:inline-block;margin-top:14px;padding:9px 16px;border-radius:999px;background:#2a1a0c;color:#f3e6c9;font:800 14px/1 var(--serif);text-decoration:none;box-shadow:0 4px 0 #8c3b1e;transition:transform .12s,box-shadow .12s}
+.kk-open:active{transform:translateY(3px);box-shadow:0 1px 0 #8c3b1e}

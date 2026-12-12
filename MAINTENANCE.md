@@ -73,6 +73,15 @@ python3 -I tools/migrate_note.py /tmp/note-data .
   - 軽くするため、ページで使う文字だけの `osorosige-core.woff2`（約180KB）と、残りの漢字の `osorosige-rest.woff2`（必要なときだけ読み込み）に分けています。
   - どろんの文章を大きく書き足したら、`<fonttools入りのpython> -I tools/doron_font.py <OsorosigeMincho.ttf>` で作り直してください（元のTTFはリポジトリに入れていません）。作り直さなくても表示は崩れず、新しい漢字だけ rest から読み込まれます。
 
+### どろん relics の企画ブース（2026-12-12〜）
+- relics タブの「企画ブース」に、座談会で使う企画ゲームの道具を並べる（`doron/index.html` の `.kikaku`、見た目は `doron/doron.css` の末尾）。説明の 01〜03（持ち寄る・語り合う・収蔵する）はオーナーの指示で消した。
+- 1つ目：2026-12-19（土）の早押し100問クイズ `/doron/relics/20261219/`（`index.html`・`quiz.css`・`quiz.js`・`questions.js`）。
+  - 問題は `questions.js` の `questions`（上から 1〜100 番。`q` 問題文、`art` イラスト：ghost／candle／cat／moon／owl／crystal／bat／wisp）。いまは全部「サンプルテキスト」。差しかえたら `?v=` の数を上げる。
+  - メニュー（縦長）→ 100マス・得点板（横向き。縦持ちのスマホでは CSS で画面ごと90°まわす。Android の Chrome などは全画面＋横固定も試す）。
+  - マスを押すと全画面の問題（上に横長の枠とイラスト、下に大きな問題文。文字は1文字ずつ流れて出る。押すと全文）。「正解したチーム」を押すと1点たしてマスをそのチームの色に。
+  - 得点板：チームを押してえらび、＋／−で1点ずつ。チーム名は名前を押して書きかえ。記録はその端末の localStorage（`relics-quiz-20261219`）だけ。メニューの「記録をリセット」は2回押しで消える。
+  - 全画面の道具なので `tools/seo.py` の `PLAIN` に入れている。
+
 ### 創作ブースに作品を足す
 - `sousaku/works.js` に1件追加します。書き方の見本はファイルの先頭にあります。素材は `sousaku/works/<id>/` に置きます。
 - **公開状態** `status`：
