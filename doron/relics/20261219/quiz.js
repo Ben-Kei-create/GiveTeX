@@ -124,7 +124,7 @@
         if (!j || !j.ok) return;
         if (j.now) srv.off = j.now - Date.now();
         srv.at = (j.meta && j.meta.at) || srv.at; setHere(j.here);
-        if (admin && !j.v && lastV < 0) { lastV = 0; schedulePush(); }   // まだだれも書いていなければ、この端末の記録を出す
+        if (admin && !j.v && lastV < 0) { lastV = 0; if (used()) markPending(); }   // まだだれも書いていなければ、この端末の記録を「確定」で出せるようにする
         else if (j.v > lastV && !(admin && (pushing || dirty))) { lastV = j.v; lastChange = Date.now(); applyRemote(j); }
         paintLive();
       })

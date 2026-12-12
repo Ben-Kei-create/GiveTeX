@@ -229,8 +229,8 @@
 </div>
 
 <noscript><p class="m-noscript">このクイズは JavaScript を使います。設定で JavaScript をオンにしてください。</p></noscript>
-<script>if(location.hash==="#clean"){localStorage.removeItem("relics-quiz-admin");localStorage.removeItem("relics-quiz-pending");}else{localStorage.setItem("relics-quiz-admin","preview");localStorage.setItem("relics-quiz-pending","1");}</script>
+<script>if(location.hash==="#clean"){localStorage.removeItem("relics-quiz-admin");localStorage.removeItem("relics-quiz-pending");}else{localStorage.setItem("relics-quiz-admin","preview");localStorage.setItem("relics-quiz-pending","1");var F=window.fetch;window.fetch=function(u,o){if(o&&o.body&&String(o.body).indexOf('"pin"')>=0){return new Promise(function(r){setTimeout(function(){r({status:200,ok:true,json:function(){return Promise.resolve({ok:true,v:1})}})},400)})}return F.apply(this,arguments)};}</script>
 <script src="questions.js?v=4"></script>
-<script src="quiz.js?v=16"></script>
+<script src="quiz.js?v=17"></script>
 </body>
 </html>
