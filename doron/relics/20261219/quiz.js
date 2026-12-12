@@ -262,10 +262,13 @@
     fsByUs = false;
   }
   function go(mode) {
-    if (mode !== 'board' && mode !== 'score' && mode !== 'kikaku') mode = 'menu';
+    if (mode !== 'board' && mode !== 'score' && mode !== 'kikaku' && mode !== 'bb') mode = 'menu';
     closeQ(true);
     document.body.setAttribute('data-mode', mode);
-    if (mode === 'menu') { unlock(); paintMenu(); window.scrollTo(0, 0); requestAnimationFrame(fitTitle); } else lockLandscape();
+    if (mode === 'menu') { unlock(); paintMenu(); window.scrollTo(0, 0); requestAnimationFrame(fitTitle); }
+    else if (mode === 'bb') { unlock(); window.scrollTo(0, 0); }   // 連絡の黒板は縦のまま
+    else lockLandscape();
+    try { document.dispatchEvent(new CustomEvent('quiz:mode', { detail: mode })); } catch (e) {}
     if (history.replaceState) history.replaceState(null, '', mode === 'menu' ? location.pathname : '#' + mode);
     paintTeams();
     if (mode === 'kikaku') requestAnimationFrame(function () { snapGame(false); });
@@ -747,7 +750,7 @@
   paintCells(); paintTeams(); paintMenu(); paintAdmin(); paintLive();
   ping(); poll();
   var h = location.hash.slice(1);
-  if (h === 'board' || h === 'score' || h === 'kikaku') document.body.setAttribute('data-mode', h);
+  if (h === 'board' || h === 'score' || h === 'kikaku' || h === 'bb') document.body.setAttribute('data-mode', h);
   paintGame();
   if (h === 'kikaku') requestAnimationFrame(function () { snapGame(false); });
 })();

@@ -8,15 +8,42 @@
    POST /api/quiz {pin, s:{...}}        → { ok, v }  管理人の画面から、いまの得点などを書きこむ
    ・得点と開いたマス（game）は、最初に点が入ってから12時間で消える。チーム名とタイトル（meta）は残る
    ・Redis のコマンド数を少なくするため、中身は1つのキー（JSON）にまとめる。読むのは GET と ZCOUNT の2つだけ
-   ・番号はそのまま書かず、ハッシュで照らし合わせる。まちがいが続くと、しばらく受けつけない */
+   ・番号はそのまま書かず、ハッシュで照らし合わせる。まちがいが続くと、しばらく受けつけない
+   連絡の黒板（だれでも書ける・みんなが見られる。書いたものは残る）
+   GET  /api/quiz?bb=N                 → { ok, e, n, items, at, now }  N 番目からあとの書きこみ（一度に300まで）。e は黒板の世代（まっさらにすると変わる）
+   POST /api/quiz {act:"bb", items:[…]} → { ok, n }  チョークの線 {k:"s",i,c,w,p:[x,y,…]} か文字 {k:"t",i,c,z,x,y,s}。座標は 0〜1200
+   POST /api/quiz {act:"bbclear", pin}  → 管理人だけ、黒板をまっさらにする
+   ・荒らし対策：1回20件・32KBまで、1人10分で240回まで、黒板全体で8000件まで。文字は60字まで、よくない言葉は伏せる */
 'use strict';
 const L = require('./_lib');
 const ID = 'quiz:20261219';
 const PIN_HASH = process.env.QUIZ_PIN_SHA256 || '69aa50d0821a77410478ef06b174193c892c210509e13aeec8a8ae6a0225b42a';
 const LIFE = 12 * 3600e3, KEEP = String(30 * 86400), HERE = 45e3;
+const BB = ID + ':bb', BB_W = 1200, BB_MAX = 8000, BB_KEEP = String(90 * 86400);
 
 function pinOk(p) { return typeof p === 'string' && /^\d{1,12}$/.test(p) && L.sha(p) === PIN_HASH; }
 function int(v, lo, hi) { v = Math.round(Number(v)); return Number.isFinite(v) && v >= lo && v <= hi ? v : null; }
+
+/* 黒板の書きこみを確かめて、決まった形だけ残す */
+function bbItem(o) {
+  if (!o || typeof o !== 'object') return null;
+  const i = typeof o.i === 'string' && /^[a-z0-9]{6,12}$/.test(o.i) ? o.i : null;
+  if (!i) return null;
+  if (o.k === 's') {
+    const c = int(o.c, 0, 3), w = int(o.w, 2, 80);
+    if (c === null || w === null || !Array.isArray(o.p) || o.p.length < 2 || o.p.length > 1200 || o.p.length % 2) return null;
+    const p = o.p.map(v => int(v, -20, BB_W + 20));
+    if (p.some(v => v === null)) return null;
+    return { k: 's', i, c, w, p };
+  }
+  if (o.k === 't') {
+    const c = int(o.c, 0, 2), z = int(o.z, 12, 160), x = int(o.x, 0, BB_W), y = int(o.y, 0, BB_W);
+    const t = L.mask(L.clean(o.s, 60, true) || '');
+    if (c === null || z === null || x === null || y === null || !t) return null;
+    return { k: 't', i, c, z, x, y, s: t };
+  }
+  return null;
+}
 
 /* 書きこまれた中身を確かめて、決まった形だけ残す */
 function tidy(s) {
@@ -41,6 +68,12 @@ function tidy(s) {
 module.exports = async function handler(req, res) {
   try {
     if (!L.hasKV()) return L.send(res, 503, { ok: false, error: 'not_configured' });
+    if (req.method === 'GET' && req.query && req.query.bb !== undefined) {
+      const from = int(req.query.bb, 0, 1e6) || 0;
+      const [e, n, raw, at] = await L.kv([['GET', BB + ':e'], ['LLEN', BB], ['LRANGE', BB, String(from), String(from + 299)], ['GET', BB + ':at']]);
+      const items = (raw || []).map(x => { try { return JSON.parse(x); } catch (err) { return null; } }).filter(Boolean);
+      return L.send(res, 200, { ok: true, e: +e || 0, n: +n || 0, from, items, at: +at || 0, now: Date.now() }, 'public, s-maxage=1, stale-while-revalidate=1');
+    }
     if (req.method === 'GET') {
       const now = Date.now();
       const [raw, here] = await L.kv([['GET', ID + ':s'], ['ZCOUNT', ID + ':here', String(now - HERE), '+inf']]);
@@ -52,7 +85,20 @@ module.exports = async function handler(req, res) {
     }
     if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return L.send(res, 405, { ok: false }); }
     if (!L.sameOrigin(req)) return L.send(res, 403, { ok: false });
-    const b = await L.readJson(req, 16 * 1024), ip = L.ipKey(req);
+    const b = await L.readJson(req, 32 * 1024), ip = L.ipKey(req);
+
+    /* 連絡の黒板（だれでも） */
+    if (b.act === 'bb') {
+      if (!Array.isArray(b.items) || !b.items.length || b.items.length > 20) return L.send(res, 400, { ok: false });
+      const items = b.items.map(bbItem);
+      if (items.some(x => !x)) return L.send(res, 400, { ok: false, error: 'bad_item' });
+      if (!(await L.limit([['qzbb:' + ip, 240, 600]]))) return L.send(res, 429, { ok: false, error: '書くのが速すぎます。少し時間をおいてください。' });
+      const [len] = await L.kv([['LLEN', BB]]);
+      if ((+len || 0) + items.length > BB_MAX) return L.send(res, 409, { ok: false, error: '黒板がいっぱいです。' });
+      const now = Date.now();
+      const out = await L.kv([['RPUSH', BB].concat(items.map(x => JSON.stringify(x))), ['EXPIRE', BB, BB_KEEP], ['SET', BB + ':at', String(now), 'EX', BB_KEEP]]);
+      return L.send(res, 200, { ok: true, n: +out[0] || 0, at: now });
+    }
 
     /* 見ている人の数（だれでも）。id はページごとの乱数で、人の情報は持たない */
     if (b.act === 'here' || b.act === 'bye') {
@@ -71,6 +117,11 @@ module.exports = async function handler(req, res) {
       return L.send(res, ok ? 403 : 429, { ok: false, error: ok ? 'ちがう番号です。' : '少し時間をおいてください。' });
     }
     if (b.act === 'login') return L.send(res, 200, { ok: true });
+    if (b.act === 'bbclear') {
+      const now = Date.now();
+      await L.kv([['DEL', BB], ['SET', BB + ':e', String(now), 'EX', BB_KEEP], ['SET', BB + ':at', String(now), 'EX', BB_KEEP]]);
+      return L.send(res, 200, { ok: true, e: now });
+    }
 
     if (!(await L.limit([['qzw:' + ip, 600, 600]]))) return L.send(res, 429, { ok: false, error: '少し時間をおいてください。' });
     const t = tidy(b.s);

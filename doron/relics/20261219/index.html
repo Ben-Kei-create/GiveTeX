@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preload" as="font" type="font/woff2" href="/doron/fonts/osorosige-core.woff2" crossorigin>
 <link rel="stylesheet" href="/doron/fonts/osorosige.css">
-<link rel="stylesheet" href="quiz.css?v=20">
+<link rel="stylesheet" href="quiz.css?v=21">
 <script src="/assets/ga.js" defer></script>
 <script src="/assets/img-fallback.js"></script>
 <!-- seo -->
@@ -151,9 +151,13 @@
     <p class="m-date"><time datetime="2026-12-19">2026.12.19</time></p>
   </header>
   <div class="m-btns">
-    <button type="button" class="m-btn" data-go="board"><svg aria-hidden="true"><use href="#i-grid"/></svg><b>100マス</b></button>
+    <button type="button" class="m-btn" data-go="board"><svg aria-hidden="true"><use href="#i-grid"/></svg><b>企画</b></button>
     <button type="button" class="m-btn" data-go="score"><svg aria-hidden="true"><use href="#i-score"/></svg><b>得点板</b></button>
-    <button type="button" class="m-btn" data-go="kikaku"><svg aria-hidden="true"><use href="#i-kikaku"/></svg><b>企画</b></button>
+    <button type="button" class="m-btn" data-go="kikaku"><svg aria-hidden="true"><use href="#i-kikaku"/></svg><b>その他企画</b></button>
+    <button type="button" class="m-bb" data-go="bb" aria-label="連絡（だれでも書ける黒板）をひらく">
+      <span class="m-bb-head"><b>連絡</b><span class="m-bb-ago">最終更新 <i class="bb-ago">…</i></span></span>
+      <span class="m-bb-mini"><canvas width="600" height="600" aria-hidden="true"></canvas></span>
+    </button>
   </div>
   <p class="m-tools">
     <button type="button" class="m-sound" aria-pressed="true">♪ 音 オン</button>
@@ -228,8 +232,39 @@
   </div>
 </div>
 
+<!-- ===== 連絡の黒板（だれでも書ける・みんなが見られる） ===== -->
+<section class="bb" aria-label="連絡の黒板">
+  <header class="bb-top">
+    <button type="button" class="b-menu" data-go="menu">≡ メニュー</button>
+    <h2 class="bb-title">連絡</h2>
+    <p class="bb-meta">最終更新 <b class="bb-ago">…</b></p>
+  </header>
+  <div class="bb-view" tabindex="0" aria-label="黒板（2本指で拡大・移動）">
+    <div class="bb-sheet"><canvas class="bb-cv" width="2400" height="2400"></canvas></div>
+  </div>
+  <p class="bb-hint" aria-live="polite">2本指で拡大・移動できます</p>
+  <form class="bb-text" hidden>
+    <input type="text" maxlength="60" enterkeyhint="done" aria-label="黒板に書く文字" placeholder="黒板に書く文字（60字まで）">
+    <button type="submit">書く</button>
+    <button type="button" class="bb-text-x" aria-label="やめる">×</button>
+  </form>
+  <nav class="bb-tools" aria-label="黒板の道具">
+    <div class="bb-chalks" role="radiogroup" aria-label="道具">
+      <button type="button" role="radio" data-tool="0" aria-checked="true" aria-label="白のチョーク"><i style="--c:#f4f1e8"></i></button>
+      <button type="button" role="radio" data-tool="1" aria-checked="false" aria-label="黄色のチョーク"><i style="--c:#f6d94a"></i></button>
+      <button type="button" role="radio" data-tool="2" aria-checked="false" aria-label="赤のチョーク"><i style="--c:#ef6a5b"></i></button>
+      <button type="button" role="radio" data-tool="erase" aria-checked="false" aria-label="黒板消し"><span class="bb-eraser" aria-hidden="true"></span></button>
+      <button type="button" role="radio" data-tool="text" aria-checked="false" aria-label="文字を書く"><b aria-hidden="true">あ</b></button>
+      <button type="button" role="radio" data-tool="hand" aria-checked="false" aria-label="指で動かす"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <button type="button" class="bb-fit">全体</button>
+    <button type="button" class="bb-clear">まっさらにする</button>
+  </nav>
+</section>
+
 <noscript><p class="m-noscript">このクイズは JavaScript を使います。設定で JavaScript をオンにしてください。</p></noscript>
 <script src="questions.js?v=4"></script>
-<script src="quiz.js?v=17"></script>
+<script src="quiz.js?v=18"></script>
+<script src="board.js?v=1"></script>
 </body>
 </html>
