@@ -331,7 +331,7 @@
   for (var p = 0; p < 4; p++) (function (t) {
     var d = document.createElement('div'); d.className = 'sc-p'; d.setAttribute('role', 'radio'); d.tabIndex = t === 0 ? 0 : -1;
     d.style.setProperty('--tc', 'var(--t' + t + ')');
-    var name = nameInput(t); name.className = 'sc-name';
+    var name = nameInput(t); name.classList.add('sc-name');
     name.addEventListener('click', function (e) { e.stopPropagation(); pick(t); });
     var num = document.createElement('div'); num.className = 'sc-num'; num.textContent = S.scores[t];
     d.appendChild(name); d.appendChild(num); nums[t] = num;
