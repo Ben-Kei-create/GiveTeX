@@ -5,7 +5,7 @@
    ・同期は得点板が先。黒板は黒板を開いているとき2.5秒ごと、メニューでは6秒ごとに読み、ほかの画面では読まない */
 (function () {
   'use strict';
-  var W = 1200, R = 2, COLORS = ['#f4f1e8', '#f6d94a', '#ef6a5b'], CHALK = 6, ERASER = 44;
+  var W = 1200, R = 2, COLORS = ['#f4f1e8', '#f6d94a', '#ef6a5b'], CHALK = 3.5, ERASER = 18;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var root = $('.bb'); if (!root) return;
   var view = $('.bb-view'), sheet = $('.bb-sheet'), cv = $('.bb-cv'), cx = cv.getContext('2d');
@@ -182,7 +182,8 @@
     if (tool === 'hand') { pan = { x: p.x, y: p.y }; return; }
     if (tool === 'text') { tap = { x: p.x, y: p.y }; return; }
     var b = toBoard(p), c = tool === 'erase' ? 3 : +tool;
-    cur = { k: 's', c: c, w: c === 3 ? ERASER : CHALK, p: [b.x, b.y] };
+    // 線の太さは、いまの拡大率で画面上の見た目がそろうように決める（全体表示で書いても縮小図で読める太さ）
+    cur = { k: 's', c: c, w: c === 3 ? Math.max(24, Math.min(80, Math.round(ERASER / s))) : Math.max(4, Math.min(14, Math.round(CHALK / s))), p: [b.x, b.y] };
     if (!raf) raf = requestAnimationFrame(liveDraw);
   });
   view.addEventListener('pointermove', function (e) {
@@ -227,7 +228,7 @@
   /* ---------- 文字 ---------- */
   var tpos = null;
   function openText(b) {
-    tpos = b;
+    tpos = b; hint.classList.remove('on');
     form.hidden = false; fIn.value = ''; setTimeout(function () { fIn.focus(); }, 30);
   }
   function closeText() { form.hidden = true; tpos = null; }
