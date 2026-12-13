@@ -994,3 +994,38 @@
   var bg = document.querySelector('.m-bg');
   if (bg) bg.style.setProperty('--off', (Date.now() / 1000 % 120).toFixed(1) + 's');
 })();
+
+// メニューの QR コード（連絡の下のボタン → このメニューを開く QR を大きく出す）
+(function () {
+  var btn = document.querySelector('.m-qrb'), dlg = document.querySelector('.qr-dlg');
+  if (!btn || !dlg) return;
+  function close() { if (dlg.open) dlg.close(); }
+  btn.addEventListener('click', function () {
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+  });
+  dlg.querySelector('.qr-x').addEventListener('click', function () { if (dlg.close) close(); else dlg.removeAttribute('open'); });
+  // カードの外（暗いところ）を押しても閉じる
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+})();
+
+// PC だけ：見出しの日にちを、今日の日にちと今の時刻（2行）に
+(function () {
+  var box = document.querySelector('.m-clock'); if (!box) return;
+  var d = box.querySelector('.m-clock-d'), t = box.querySelector('.m-clock-t');
+  var pc = window.matchMedia('(hover:hover) and (pointer:fine) and (min-width:900px)');
+  var timer = 0, lastD = '', lastT = '';
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function tick() {
+    var now = new Date();
+    var ds = now.getFullYear() + '.' + p2(now.getMonth() + 1) + '.' + p2(now.getDate());
+    var ts = p2(now.getHours()) + '<i>:</i>' + p2(now.getMinutes());
+    if (ds !== lastD) { d.textContent = ds; lastD = ds; }
+    if (ts !== lastT) { t.innerHTML = ts; lastT = ts; }
+  }
+  function sync() {
+    clearInterval(timer); timer = 0;
+    if (pc.matches) { tick(); timer = setInterval(tick, 1000); }
+  }
+  if (pc.addEventListener) pc.addEventListener('change', sync); else if (pc.addListener) pc.addListener(sync);
+  sync();
+})();

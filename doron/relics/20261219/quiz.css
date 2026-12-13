@@ -543,3 +543,42 @@ body[data-role=admin] .qd-br{display:block;flex-basis:100%;height:0}   /* 管理
   100%{opacity:0;transform:scale(1.09) translate(-1.2%,-.8%)}
 }
 @keyframes mbg-still{0%{opacity:0}3.4%{opacity:1}20%{opacity:1}23.4%,100%{opacity:0}}
+
+/* ===== メニューの QR コード（連絡の下の小さなボタン → このメニューの QR、PC は大きめ） ===== */
+.m-qr-w{display:flex;justify-content:center;margin:-6px 0 0}
+.m-qrb{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:#1a10087a;border-radius:999px;padding:7px 15px 7px 12px;font-size:13px;letter-spacing:.06em;color:var(--sub);transition:border-color .2s,color .2s,background .2s,transform .2s var(--ease)}
+.m-qrb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.m-qrb:hover{border-color:#e0b25a99;color:var(--ink)}
+.m-qrb:active{transform:scale(.96)}
+.qr-dlg{padding:0;border:none;background:none;color:var(--paper-ink);max-width:none;max-height:none;overflow:visible}
+.qr-dlg::backdrop{background:#05030199;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.qr-dlg[open]{animation:qr-in .32s var(--ease-out)}
+.qr-dlg[open]::backdrop{animation:qr-fade .25s ease-out}
+@keyframes qr-in{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes qr-fade{from{opacity:0}to{opacity:1}}
+.qr-card{display:grid;justify-items:center;gap:10px;width:min(320px,calc(100vw - 40px));padding:20px 20px 16px;border-radius:22px;background:linear-gradient(180deg,#f6ead0,#e9d7b0);box-shadow:0 0 0 1.5px #e0b25a,0 0 0 7px #120b05,0 0 0 8.5px #e0b25a66,0 24px 60px #000c;text-align:center}
+.qr-t{margin:0;font:700 17px/1.4 var(--serif);letter-spacing:.06em}
+.qr-img{display:block;width:100%;max-width:260px;height:auto;aspect-ratio:1;padding:10px;background:#fff;border-radius:12px;box-shadow:inset 0 0 0 1px #2a1a0c22}
+.qr-s{margin:2px 0 0;font-size:13px;line-height:1.5;color:#5a4128}
+.qr-u{margin:0;font:400 min(11.5px,3.2vw)/1.4 var(--mono);color:#7a5c3a;white-space:nowrap;letter-spacing:0}
+.qr-x{margin-top:4px;min-width:150px;height:44px;border:none;border-radius:999px;background:#2a1a0c;color:#f3e6c9;font-size:15px;letter-spacing:.1em}
+.qr-x:hover{background:#3a2512}
+@media (prefers-reduced-motion:reduce){.qr-dlg[open],.qr-dlg[open]::backdrop{animation:none}}
+
+/* ===== PC だけ：2026.12.19 の代わりに、今日の日にちと今の時刻を2行で ===== */
+.m-clock{display:none}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){
+  .m-qrb{font-size:15px;padding:9px 18px 9px 14px}
+  .m-qrb svg{width:20px;height:20px}
+  .qr-card{width:min(520px,calc(100vw - 80px));padding:30px 32px 22px;gap:14px}
+  .qr-t{font-size:23px}
+  .qr-img{max-width:420px;padding:16px;border-radius:16px}
+  .qr-s{font-size:17px}
+  .qr-u{font-size:14px}
+  .qr-x{height:52px;min-width:190px;font-size:18px}
+  .m-head .m-date{display:none}
+  .m-clock{display:grid;gap:10px;margin:16px 0 2px;font:400 46px/1 var(--creep);letter-spacing:.08em;color:#e9d6ae;text-shadow:0 2px 0 #4a0d06,0 0 18px #b3001b88,0 0 40px #ff2d2d33}
+  .m-clock-t{font-size:66px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+  .m-clock-t i{font-style:normal;animation:m-colon 2s steps(1) infinite}
+}
+@keyframes m-colon{50%{opacity:.25}}

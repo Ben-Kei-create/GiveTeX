@@ -501,3 +501,5 @@ favicon・apple-touch-icon・manifest の `<link>` は、tools/seo.py が全ペ�
   - 4 赤い窓の家と懐中電灯の人 https://unsplash.com/photos/N8VVveiNVbU
   - 5 夜の廃墟と人影 https://unsplash.com/photos/oSpLS9xowo8
   - 6 たくさんのろうそく https://unsplash.com/photos/fvl4b1gjpbk
+- relics クイズのメニューの QR コード（2026-12-13、オーナーの指示「連絡ボタンの下に小さく QR コードボタン、押すとこのメニューの QR、PC版は大きめ」）：`.m-qrb` → `<dialog class="qr-dlg">` に `doron/relics/20261219/qr.svg`（https://www.givetex.org/doron/relics/20261219/ 、v4-L）。QR は `tools/make_qr.py`（ライブラリなしの自作。名刺の qr.svg / qr-card.svg と1マス残らず一致を確認）で作る。URL が変わったら `python3 tools/make_qr.py "URL" L 4 "#1a0f06" | tr -d '\n' > doron/relics/20261219/qr.svg`。
+- relics クイズの PC の見出し（2026-12-13、オーナーの指示「PC版のみ 2026.12.19 じゃなくて、日にちと時間を2行に」）：PC 条件（背景写真と同じ）のときだけ `.m-date` を隠し、`.m-clock` に見ている端末の今日の日にちと今の時刻（時:分、コロンがゆっくり点滅）を出す。スマホは 2026.12.19 のまま。

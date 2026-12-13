@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preload" as="font" type="font/woff2" href="/doron/fonts/osorosige-core.woff2" crossorigin>
 <link rel="stylesheet" href="/doron/fonts/osorosige.css">
-<link rel="stylesheet" href="quiz.css?v=38">
+<link rel="stylesheet" href="quiz.css?v=39">
 <script src="/assets/ga.js" defer></script>
 <script src="/assets/img-fallback.js"></script>
 <!-- seo -->
@@ -153,6 +153,7 @@
   <header class="m-head">
     <h1 id="m-title" class="m-event" aria-label="bounas忘年会"><span aria-hidden="true"><i>b</i><i>o</i><i>u</i><i>n</i><i>a</i><i>s</i><i>忘</i><i>年</i><i>会</i></span></h1>
     <p class="m-date"><time datetime="2026-12-19">2026.12.19</time></p>
+    <p class="m-clock" aria-hidden="true"><span class="m-clock-d">2026.12.19</span><span class="m-clock-t">--:--</span></p>
   </header>
   <div class="m-btns">
     <button type="button" class="m-btn" data-go="board"><svg aria-hidden="true"><use href="#i-grid"/></svg><b>企画</b></button>
@@ -160,6 +161,16 @@
     <button type="button" class="m-btn" data-go="kikaku"><svg aria-hidden="true"><use href="#i-kikaku"/></svg><b>その他企画</b></button>
     <button type="button" class="m-btn m-ren" data-go="ren"><svg aria-hidden="true"><use href="#i-ren"/></svg><span class="m-ren-l"><b>連絡</b><small class="m-ren-sub" aria-live="polite"></small></span></button>
   </div>
+  <p class="m-qr-w"><button type="button" class="m-qrb" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v6h-3M14.5 20.5v-2"/></svg>QRコード</button></p>
+  <dialog class="qr-dlg" aria-labelledby="qr-t">
+    <div class="qr-card">
+      <p class="qr-t" id="qr-t">このメニューのQRコード</p>
+      <img class="qr-img" src="qr.svg" width="370" height="370" alt="このメニュー（www.givetex.org/doron/relics/20261219/）を開くQRコード" decoding="async">
+      <p class="qr-s">カメラで読み取ると、このメニューが開きます</p>
+      <p class="qr-u">www.givetex.org/doron/relics/20261219/</p>
+      <button type="button" class="qr-x">閉じる</button>
+    </div>
+  </dialog>
   <p class="m-tools">
     <button type="button" class="m-reset">記録をリセット</button>
   </p>
@@ -273,7 +284,7 @@
 
 <noscript><p class="m-noscript">このクイズは JavaScript を使います。設定で JavaScript をオンにしてください。</p></noscript>
 <script src="questions.js?v=7"></script>
-<script src="quiz.js?v=34"></script>
+<script src="quiz.js?v=35"></script>
 <script src="renraku.js?v=11"></script>
 </body>
 </html>
