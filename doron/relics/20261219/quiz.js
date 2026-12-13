@@ -1,6 +1,7 @@
 /* relics 企画ブース — 早押し60問クイズ（2026.12.19）
-   ・メニュー（縦長）→ 30マス（シート3つ）／得点板（横向き。縦持ちのスマホでは画面ごと90°まわす）
-   ・マスの中身は開いた順番で決まる（1枚目は問題、2〜8枚目にチャンスとお邪魔が1枚ずつ、9枚目からは5枚に1枚がカード）
+   ・メニュー（縦長）→ 50マス（横10×縦5）／得点板（横向き。縦持ちのスマホでは画面ごと90°まわす）
+   ・マスの中身は開いた順番で決まる（35番は写真の問題。ほかは1枚目は問題、カードは10枚ごとに3・4・5・5・6回。くわしくは questions.js）
+   ・管理人の 📦 で、前の問題とカード（アーカイブ）からランダムに1つ出す
    ・マスを押すと、全画面の問題。問題文はカラオケのように1文字ずつ流れて出る
    ・開いたマスは、とじると番号が消えて押せなくなる（メニューの「記録をリセット」で戻る）
    ・正解したチームを押すと、その問題の配点（questions.js の pt）が入る
@@ -11,7 +12,8 @@
 (function () {
   'use strict';
   var D = window.RELICS_QUIZ || { teams: [], questions: [] };
-  var N = 30, SH = 3, COLS = 6, KEY = 'relics-quiz-20261219';   // 30マス（横6×縦5）× シート3つ
+  var N = 50, SH = 1, COLS = 10, KEY = 'relics-quiz-20261219';   // 50マス（横10×縦5）。2026-12-14 シート2・3はなくした（オーナーの指示）
+  var PH = Number(D.photoCell) || 35, ARC = 1000, FMT = 3;   // PH：写真の問題のマス。ARC：アーカイブを開くときの番号（1000＋何番目）。FMT：記録の形（前の形の記録は使わない）
   var ARTS = ['ghost', 'candle', 'cat', 'moon', 'owl', 'crystal', 'bat', 'wisp'];
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -29,10 +31,10 @@
   applyCols();
   // 得点と開いたマスは、最初に点が入る（マスを開く）と始まり、12時間たつと自動で消える
   var LIFE = 12 * 60 * 60 * 1000;
-  // 格付け：0 ブルー・1 ノーマル・2 ゴールド・3 プラチナ。
-  // 基本は得点の順位で自動に決まる（1位プラチナ・2位ゴールド・3位ノーマル・4位ブルー、同点は同じ格。4チームすべてに点が入るまでは全チームノーマル）。
-  // そこに S.radj（チームごとの上げ下げ）を足す。ジャンプアップのマスや JUMPING CHANCE で +1、DOWNSIZING で −1、管理人がスタンプを押して選ぶとその格になる差を入れる
-  var RANKS = ['ブルー', 'ノーマル', 'ゴールド', 'プラチナ'];
+  // 格付け：0 使用人・1 ノーマル・2 ゴールド・3 一流オカリスト（2026-12-14 オーナーの指示で、上と下の名前を変えた）。
+  // 基本は得点の順位で自動に決まる（1位 一流オカリスト・2位ゴールド・3位ノーマル・4位 使用人、同点は同じ格。4チームすべてに点が入るまでは全チームノーマル）。
+  // そこに S.radj（チームごとの上げ下げ）を足す。下克上チャンスで +1、スーパー下克上で +2、都落ちで −1、管理人がスタンプを押して選ぶとその格になる差を入れる
+  var RANKS = ['使用人', 'ノーマル', 'ゴールド', '一流オカリスト'];
   function okAdj(a) { return Array.isArray(a) && a.length === 4 && a.every(function (v) { return v === Math.round(v) && v >= -3 && v <= 3; }); }
   if (!okAdj(S.radj)) S.radj = [0, 0, 0, 0];
   delete S.rank;
@@ -51,12 +53,10 @@
   function used() { return S.scores.some(function (v) { return v !== 0; }) || Object.keys(S.opened || {}).length > 0 || S.radj.some(function (v) { return v !== 0; }); }
   function expired() { return used() && Number(S.since) > 0 && Date.now() - Number(S.since) > LIFE; }
   function clearGame() { S.scores = [0, 0, 0, 0]; S.opened = {}; S.gave = {}; S.since = 0; S.seed = 0; S.radj = [0, 0, 0, 0]; S.rup = {}; S.ord = {}; }
-  // マスの番号は「シート×30＋マス」（1〜90）。S.ord はマスごとの「何枚目に開いたか」。前の70マスの記録は消す
-  if (S.v !== 2) { clearGame(); S.v = 2; }
+  // マスの番号は 1〜50。S.ord はマスごとの「何枚目に開いたか」。前の形（30マス×シート3つ）の記録は消す
+  if (S.v !== FMT) { clearGame(); S.v = FMT; }
   if (!S.ord || typeof S.ord !== 'object') S.ord = {};
-  S.sheet = Math.max(1, Math.min(SH, Math.round(Number(S.sheet)) || 1));
-  function sheetOf(k) { return Math.floor((k - 1) / N) + 1; }
-  function base() { return (S.sheet - 1) * N; }
+  S.sheet = 1;   // シートは1つだけ（2026-12-14 オーナーの指示でシート2・3は削除）
   function save(fromServer) {
     if (!used()) S.since = 0; else if (!Number(S.since)) S.since = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
@@ -71,7 +71,7 @@
   setRole();
   var lastV = -1, pushing = false, pushT = 0, dirty = false, srv = { at: 0, off: 0, here: 0 };
   var qs = 0, rq = 0, rqs = -1;   // qs：問題を開く・もう一度読むたびに増やす（みんなの画面で同じ演出を出す合図）
-  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, radj: S.radj, rup: S.rup, spd: S.spd, ord: S.ord, sheet: S.sheet }; }
+  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, radj: S.radj, rup: S.rup, spd: S.spd, ord: S.ord, fmt: FMT }; }
   // 管理人の操作は、この端末だけに入れておき、「確定」を押したときにまとめてみんなの画面へ送る（オーナーの指示）
   var PKEY = 'relics-quiz-pending', okBtn = null;
   try { dirty = admin && localStorage.getItem(PKEY) === '1'; } catch (e) {}
@@ -131,17 +131,16 @@
     if (typeof m.game === 'number') S.game = Math.max(0, Math.min(KN - 1, m.game));
     if (typeof m.custom === 'string') S.custom = m.custom;
     if (m.spd >= 1 && m.spd <= 5) setSpd(m.spd, true);
+    if (g && g.fmt !== FMT) g = null;   // 前の形（30マス×シート3つ）の記録は使わない
     if (g && Array.isArray(g.scores)) { S.scores = g.scores.map(Number); S.opened = g.opened || {}; S.gave = g.gave || {}; S.since = Number(g.since) || 0; S.seed = Number(g.seed) || 0; S.radj = okAdj(g.radj) ? g.radj.slice() : [0, 0, 0, 0]; S.rup = g.rup || {}; S.ord = g.ord && typeof g.ord === 'object' ? g.ord : {}; }
     else clearGame();
     if (!g || !g.ord) { S.opened = {}; S.gave = {}; S.rup = {}; }   // 前の70マスの記録は使わない
-    var shWas = S.sheet;
-    if (m.sheet >= 1 && m.sheet <= SH) S.sheet = m.sheet;
     save(true);
     var ci = track.querySelector('.kk-custom'); if (ci && document.activeElement !== ci) ci.value = S.custom || '';
     var changed = [];
     for (var t = 0; t < 4; t++) if (before[t] !== S.scores[t]) { changed.push(t); roll(t, before[t], S.scores[t]); }
     rolling = changed.length ? changed : -1; paintTeams(changed); rolling = -1;
-    paintSheet(shWas !== S.sheet); paintGame();
+    paintCells(); paintGame();
     paintRanks();
     if (document.body.getAttribute('data-mode') === 'kikaku') snapGame(!reduce);
     if (!admin) remoteFx(m, beforeOpen, changed.length > 0);
@@ -195,61 +194,81 @@
     fetch('/api/quiz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body })
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.ok) setHere(j.here); }).catch(function () {});
   }
-  // n はマスの番号（シート×30＋マス）。中身は「そのシートで何枚目に開いたか」（S.ord）で決まる
+  // n はマスの番号（1〜50）。35番は写真の問題。ほかは「何枚目に開いたか」（S.ord）で中身が決まる。1000〜 は 📦 アーカイブ
   function q(n) {
-    var k = Number(S.ord && S.ord[n]) || 0, it = k ? seq(sheetOf(n))[k - 1] : null, x = it ? it.x : {};
-    if (x.sp) return { text: SP[x.sp], pt: 0, media: null, pic: '', art: '', sp: x.sp, gh: 0, k: k };   // 特別なカード（ジャンプアップ・指定ジャンプアップ）
-    var media = x.video ? { kind: 'video', src: String(x.video) } : x.img ? { kind: 'img', src: String(x.img) } : null;
-    var card = x.card === 'jama' || x.card === 'tasuke' ? x.card : '';
-    var ph = Array.isArray(x.photos) && x.photos.length ? { src: x.photos.map(String), faces: Array.isArray(x.faces) ? x.faces : [] } : null;
-    return { text: x.q != null ? String(x.q) : '', pt: card ? Number(x.pt) || 0 : Number(x.pt) > 0 ? Number(x.pt) : 10, media: media, ph: ph, card: card, dbl: !!x.double, rk: x.rank === 1 || x.rank === -1 ? x.rank : 0,
-      pic: x.pic ? String(x.pic) : '', voice: x.voice ? String(x.voice) : '', art: ARTS.indexOf(x.art) >= 0 ? x.art : '', sp: '', gh: k % GN, k: k, lend: it ? it.lend : 0 };
+    if (n >= ARC) return mk((D.archive || [])[n - ARC] || {}, 0, true);
+    if (n === PH) return mk(D.photo || {}, 0);
+    var k = slotOf(n), it = k ? seq()[k - 1] : null;
+    return mk(it ? it.x : {}, k);
   }
-  /* ---------- 開いた順番で中身を決める（ゲームごとの数 S.seed とシートで決まるので、管理人と見る人で同じになる） ---------- */
+  function mk(x, k, arc) {
+    var media = x.video ? { kind: 'video', src: String(x.video) } : x.img ? { kind: 'img', src: String(x.img) } : null;
+    var card = x.card === 'jama' || x.card === 'tasuke' ? x.card : '', gift = card ? Math.max(0, Number(x.gift) || 0) : 0;
+    var ph = Array.isArray(x.photos) && x.photos.length ? { src: x.photos.map(String), faces: Array.isArray(x.faces) ? x.faces : [] } : null;
+    var rk = Math.round(Number(x.rank)) || 0; rk = Math.max(-2, Math.min(2, rk));
+    return { text: x.q != null ? String(x.q) : '', pt: card ? (gift ? gift * 3 : Number(x.pt) || 0) : Number(x.pt) > 0 ? Number(x.pt) : 10, media: media, ph: ph, card: card, dbl: !!x.double, rk: rk,
+      gift: gift, rest: card ? Math.max(0, Math.round(Number(x.rest)) || 0) : 0, no: Number(x.no) || 0, arc: !!arc,
+      pic: x.pic ? String(x.pic) : '', voice: x.voice ? String(x.voice) : '', art: ARTS.indexOf(x.art) >= 0 ? x.art : '', sp: '', gh: k % GN, k: k };
+  }
+  // 写真のマス（35番）は数えないので、それより後に開いたマスは1つ前の中身になる
+  function slotOf(n) { var o = Number(S.ord && S.ord[n]) || 0, p = Number(S.ord && S.ord[PH]) || 0; return !o ? 0 : p && p < o ? o - 1 : o; }
+  /* ---------- 開いた順番で中身を決める（ゲームごとの数 S.seed で決まるので、管理人と見る人で同じになる） ---------- */
   function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function mix(a, r) { a = a.slice(); for (var j = a.length - 1; j > 0; j--) { var k = Math.floor(r() * (j + 1)), x = a[j]; a[j] = a[k]; a[k] = x; } return a; }
-  var GN = 50, SP = { jump: '指定ジャンプアップ', card: 'ジャンプアップ' }, sq = { seed: -1, s: [] }, pl = null;
-  function pools() {
-    if (pl) return pl;
-    pl = { q: [[], [], [], []], c: [{ sp: 'card' }, { sp: 'jump' }], j: [] };
-    (D.questions || []).forEach(function (x) {
-      if (x.card === 'tasuke') pl.c.push(x); else if (x.card === 'jama') pl.j.push(x);
-      else pl.q[Math.max(1, Math.min(SH, Number(x.sheet) || 1))].push(x);
-    });
-    return pl;
-  }
-  function seq(s) {
+  var GN = 50, SP = { jump: '指定ジャンプアップ', card: 'ジャンプアップ' }, sq = { seed: -1, s: null };
+  function seq() {
     var sd = Number(S.seed) || 1;
-    if (sq.seed !== sd) sq = { seed: sd, s: [] };
-    if (sq.s[s]) return sq.s[s];
-    var r = rng(sd * 31 + s * 7919), P = pools(), ty = [], k;
-    for (k = 0; k < N; k++) ty.push('q');
-    // 2〜8枚目（1枚目は問題）に、チャンス1枚とお邪魔1枚。となりあわないように
-    var a, b; do { a = 1 + Math.floor(r() * 7); b = 1 + Math.floor(r() * 7); } while (Math.abs(a - b) < 2);
-    ty[a] = 'c'; ty[b] = 'j';
-    // 9枚目からは5枚に1枚（9〜13・14〜18・19〜23・24〜28枚目のどこか）。カードが続かないように
-    for (var st = 8; st + 5 <= N - 2; st += 5) {
-      var p = st, g = 0; do { p = st + Math.floor(r() * 5); } while (ty[p - 1] !== 'q' && g++ < 20);
-      ty[p] = r() < 0.5 ? 'c' : 'j';
+    if (sq.seed === sd && sq.s) return sq.s;
+    var r = rng(sd * 31 + 7919), L = N - 1, ty = [], k, i;
+    for (k = 0; k < L; k++) ty.push('q');
+    // 1) カードの場所：10枚ごとに決まった回数（1枚目は問題）。カードがなるべく続かないよう、何通りか試して続きの少ないものにする
+    var plan = D.cardPlan || {}, counts = Array.isArray(plan.counts) ? plan.counts : [3, 4, 5, 5, 6];
+    for (var b = 0; b * 10 < L; b++) {
+      var lo = b * 10, hi = Math.min(L, lo + 10), cand = [];
+      for (i = lo; i < hi; i++) if (i > 0) cand.push(i);
+      var cnt = Math.max(0, Math.min(cand.length, Number(counts[Math.min(b, counts.length - 1)]) || 0)), best = [], bs = 1e9;
+      for (var tr = 0; tr < 80 && bs > 0; tr++) {
+        var pk = mix(cand, r).slice(0, cnt).sort(function (x, y) { return x - y; }), sc = 0;
+        pk.forEach(function (p, j) { if (j ? pk[j - 1] === p - 1 : p > 0 && ty[p - 1] === 'c') sc++; });
+        if (sc < bs) { bs = sc; best = pk; }
+      }
+      best.forEach(function (p) { ty[p] = 'c'; });
     }
-    var nq = ty.filter(function (t) { return t === 'q'; }).length;
-    var qq = mix(P.q[s], r).map(function (x) { return { x: x, lend: 0 }; });
-    if (qq.length < nq) {   // 問題が足りないシートは、ほかのシートの問題を仮で出す
-      var oth = [];
-      for (var o = 1; o <= SH; o++) if (o !== s) P.q[o].forEach(function (x) { oth.push({ x: x, lend: o }); });
-      qq = qq.concat(mix(oth, r).slice(0, nq - qq.length));
+    // 2) カードの順番：序盤 → 中盤 → 残りのカード（6番はここ）→ 出しきったら13種からランダム。同じカードは続けない（都落ちが続かないように）
+    var C = (D.cards || []).filter(function (c) { return c && c.no; }), byNo = {}, left = [], order = [];
+    C.forEach(function (c) { byNo[c.no] = c; for (var m = 0; m < Math.max(1, Number(c.n) || 1); m++) left.push(c.no); });
+    function take(no) { var j = left.indexOf(no); if (j >= 0) left.splice(j, 1); return j >= 0; }
+    function add(list) {
+      list = list.filter(function (no) { return byNo[no]; });
+      function ok(a) { for (var j = 0; j < a.length; j++) if (a[j] === (j ? a[j - 1] : order[order.length - 1])) return false; return true; }
+      for (var tr = 0; tr < 60 && !ok(list); tr++) list = mix(list, r);   // 同じカードが続かない並びになるまで混ぜなおす
+      list.forEach(function (no) { take(no); order.push(no); });
     }
-    function deck(list, earlyFirst) {   // 最初の1枚は early（ゲームがくずれない）カードから。なくなったら混ぜ直して使う
-      var e = list.filter(function (x) { return x.early; }), first = earlyFirst && e.length ? e[Math.floor(r() * e.length)] : null;
-      var rest = mix(list.filter(function (x) { return x !== first; }), r), out = first ? [first] : [];
-      return { next: function () { if (out.length) return out.shift(); if (!rest.length) rest = mix(list, r); return rest.shift(); } };
+    (Array.isArray(plan.phases) ? plan.phases : []).forEach(function (ph) { add(mix(ph, r)); });
+    add(mix(left.slice(), r));
+    var need = ty.filter(function (t) { return t === 'c'; }).length, nos = Object.keys(byNo).map(Number);
+    while (order.length < need && nos.length) {
+      var last = order[order.length - 1], pool = nos.length > 1 ? nos.filter(function (no) { return no !== last; }) : nos;
+      order.push(pool[Math.floor(r() * pool.length)]);
     }
-    var dc = deck(P.c, true), dj = deck(P.j, true), qi = 0, res = [];
-    for (k = 0; k < N; k++) res.push(ty[k] === 'c' ? { x: dc.next() || {}, t: 'c' } : ty[k] === 'j' ? { x: dj.next() || {}, t: 'j' } : qq[qi] ? (qi++, { x: qq[qi - 1].x, lend: qq[qi - 1].lend, t: 'q' }) : { x: {}, t: 'q' });
-    sq.s[s] = res;
+    // 3) 問題：70問をばらばらの順で
+    var qq = mix(D.questions || [], r), qi = 0, ci = 0, res = [];
+    for (k = 0; k < L; k++) res.push(ty[k] === 'c' ? { x: byNo[order[ci++]] || {}, t: 'c' } : { x: qq[qi++] || {}, t: 'q' });
+    sq = { seed: sd, s: res };
     return res;
   }
-  function nextOrd(s) { var m = 0; for (var key in S.ord) if (sheetOf(Number(key)) === s) m = Math.max(m, Number(S.ord[key]) || 0); return Math.min(N, m + 1); }
+  function nextOrd() { var m = 0; for (var key in S.ord) m = Math.max(m, Number(S.ord[key]) || 0); return Math.min(N, m + 1); }
+  // カードでお休みのチーム（仮病・1泊旅行）。引いたあと、その数の問題が開いて、次の問題が開くまで「お休み」
+  function resting(t) {
+    for (var key in S.opened) {
+      if (S.opened[key] !== t) continue;
+      var n = Number(key), d = q(n); if (!d.rest) continue;
+      var k0 = Number(S.ord[n]) || 0, c = 0;
+      for (var m in S.ord) if (Number(S.ord[m]) > k0 && S.opened[m] !== undefined && !q(Number(m)).card) c++;
+      if (c <= d.rest) return true;
+    }
+    return false;
+  }
   var GC = ['#fff8ec', '#e6f2ff', '#f1e6ff', '#e6fbe8', '#ffeef3', '#fffadc', '#eef0f3', '#ffe8d4', '#dcf6f3', '#f7ecdc'];
   function ghost(i) {
     var bt = i % 5, ey = (i * 3) % 8, mo = (i * 5 + 2) % 7, ac = (i * 7 + 3) % 11, ar = Math.floor(i / 5) % 3, col = GC[(i * 3 + 1) % 10];
@@ -415,6 +434,7 @@
       bt.setAttribute('aria-pressed', !admin && vSel === t ? 'true' : 'false');
       bt.setAttribute('aria-label', S.names[t] + ' ' + S.scores[t] + '点（押すとこのチームで、マスに作戦の印をつけられます）');
       var s = document.createElement('span'); s.textContent = S.names[t];
+      if (resting(t)) { li.classList.add('rest'); var rs = document.createElement('i'); rs.className = 'rest-b'; rs.textContent = 'お休み'; s.appendChild(rs); }
       var b = document.createElement('b'); b.textContent = S.scores[t];
       if (bumps.indexOf(t) >= 0 && !reduce) { b.className = 'bump'; count(b, barShown[t], S.scores[t], 700); }
       barShown[t] = S.scores[t];
@@ -453,7 +473,7 @@
   for (var i = 1; i <= N; i++) (function (n) {
     var c = document.createElement('button'); c.type = 'button'; c.className = 'cell'; c.textContent = n; c.setAttribute('data-n', n);
     c.addEventListener('click', function () {
-      var key = base() + n;
+      var key = n;
       if (admin) { openQ(key, c); return; }   // 管理人はどのマスももう一度開ける（正解したチームの付けかえ・取り消しのため）
       if (S.opened[key] !== undefined) { openQ(key, c); return; }   // 出題ずみのマスは、見る人も問題を見られる
       if (vSel < 0) { nudgeTeams(); return; }                    // まだチームをえらんでいない
@@ -463,10 +483,11 @@
     });
     grid.appendChild(c); cells[n] = c;
   })(i);
-  function cellOf(key) { return sheetOf(key) === S.sheet ? cells[key - base()] : null; }
-  function paintCell(n) {   // n はマスの番号（シート×30＋マス）
+  function cellOf(key) { return key >= 1 && key <= N ? cells[key] : null; }
+  function paintCell(n) {   // n はマスの番号（1〜50）
     var c = cellOf(n); if (!c) return;
-    var o = S.opened[n], used = o !== undefined, cn = n - base();
+    var o = S.opened[n], used = o !== undefined, cn = n;
+    c.classList.toggle('ph35', admin && n === PH);   // 写真問題のマス（管理人だけに印）
     c.classList.toggle('done', o === -1);
     c.classList.toggle('won', o >= 0);
     c.disabled = false;                      // 管理人：どのマスももう一度開ける（押しまちがいの付けかえ）。見る人：出題ずみのマスは問題を見られる
@@ -484,22 +505,14 @@
     if (o >= 0) c.style.setProperty('--tc', 'var(--t' + o + ')'); else if (mt.length) c.style.setProperty('--tc', 'var(--t' + (mt.indexOf(vSel) >= 0 ? vSel : mt[0]) + ')'); else c.style.removeProperty('--tc');
     c.setAttribute('aria-label', cn + '番' + (spc ? '・' + SP[q(n).sp] : '') + (o >= 0 ? '（' + S.names[o] + 'が正解・開いたマス' + (admin ? '・押すと付けかえ・取り消しができます' : '') + '）' : o === -1 ? (admin ? '（開いたマス・押すともう一度開けます）' : '（開いたマス・押すと問題を見られます）') : c.classList.contains('memo') ? '（作戦の印）' : ''));
   }
-  function paintCells() { for (var n = 1; n <= N; n++) paintCell(base() + n); }
-  // シート：管理人がバーの 1・2・3 で切りかえる（「確定」でみんなの画面も切りかわる）。シートごとにマスの色を変える
-  var shBox = $('.b-sheet');
-  function paintSheet(anim) {
-    grid.setAttribute('data-sheet', S.sheet);
-    grid.setAttribute('aria-label', 'シート' + S.sheet + 'の問題のマス（1〜' + N + '）');
-    if (shBox) Array.prototype.forEach.call(shBox.querySelectorAll('[data-sh]'), function (b) { b.setAttribute('aria-checked', Number(b.getAttribute('data-sh')) === S.sheet ? 'true' : 'false'); });
-    paintCells();
-    if (anim && onBoard() && !reduce) waveIn();
-  }
-  function setSheet(v) {
-    v = Math.max(1, Math.min(SH, v));
-    if (!admin || v === S.sheet || (cur && !qd.hidden)) return;
-    S.sheet = v; save(); paintSheet(true);
-  }
-  if (shBox) shBox.addEventListener('click', function (e) { var b = e.target.closest('[data-sh]'); if (b) setSheet(Number(b.getAttribute('data-sh'))); });
+  function paintCells() { grid.setAttribute('aria-label', '問題のマス（1〜' + N + '）'); for (var n = 1; n <= N; n++) paintCell(n); }
+  // 📦 アーカイブ：前の問題とカードから、ランダムに1つ出す（管理人だけ。点は入らない。過去資料としてのこす：オーナーの指示）
+  var arcBtn = $('.b-arc'), arcLast = -1;
+  if (arcBtn) arcBtn.addEventListener('click', function () {
+    var A = D.archive || []; if (!admin || !A.length || (cur && !qd.hidden)) return;
+    var k; do { k = Math.floor(Math.random() * A.length); } while (A.length > 1 && k === arcLast);
+    arcLast = k; openQ(ARC + k, arcBtn);
+  });
 
   function sparks(c, tc) {
     if (reduce || !c.offsetWidth) return;
@@ -530,7 +543,8 @@
     // 英数字の単語はひとかたまりにして、途中で改行しないようにする
     var NOSTART = '、。，．,.!?！？」』）)】〕〉》・ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ々〜～…:：;；', NOEND = '「『（(【〔〈《';
     var spans = [], grp = null, prev = '';
-    Array.from(text).forEach(function (ch) {
+    var chars = typeof Intl !== 'undefined' && Intl.Segmenter ? Array.from(new Intl.Segmenter('ja', { granularity: 'grapheme' }).segment(text), function (g) { return g.segment; }) : Array.from(text);   // 絵文字（👰‍♀️ など）を割らない
+    chars.forEach(function (ch) {
       var s = document.createElement('span');
       if (ch === '\n' || /\s/.test(ch)) { s.className = ch === '\n' ? 'br' : 'sp'; qText.appendChild(s); grp = null; prev = ''; return; }
       s.className = 'ch'; s.textContent = ch; spans.push(s);
@@ -605,9 +619,9 @@
     cur = n; lastFocus = c;
     SND.open();
     if (c && !reduce) { c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); sparks(c); }
-    if (admin) { qs++; if (!Number(S.seed)) S.seed = 1 + Math.floor(Math.random() * 2147483646); if (S.opened[n] === undefined) { S.opened[n] = -1; S.ord[n] = nextOrd(sheetOf(n)); } save(); }
+    if (admin) { qs++; if (!Number(S.seed)) S.seed = 1 + Math.floor(Math.random() * 2147483646); if (n < ARC && S.opened[n] === undefined) { S.opened[n] = -1; S.ord[n] = nextOrd(); } save(); if (n < ARC) paintTeams(); }
     var d = q(n);
-    $('.qd-no b').textContent = n - (sheetOf(n) - 1) * N;
+    $('.qd-no b').textContent = n >= ARC ? '📦' : n;
     $('.qd-pt b').textContent = d.pt;
     var pic = $('.qd-art img'), svg = $('.qd-art svg');
     if (d.sp) { svg.setAttribute('viewBox', '0 -24 120 124'); svg.innerHTML = SPART[d.sp]; }
@@ -615,11 +629,10 @@
     else { svg.setAttribute('viewBox', '0 -24 120 124'); svg.innerHTML = ghost(d.gh); }
     var qin = $('.qd-in'); qin.classList.toggle('sp', !!d.sp); qin.setAttribute('data-sp', d.sp);
     qin.classList.toggle('plain', !d.sp);   // ふつうの問題は上の帯（番号・点・イラスト）を出さず、問題文を大きく
-    var lend = admin && d.lend && !d.card && !d.sp;   // 問題の足りないシートで、ほかのシートの問題を仮で出しているとき（管理人だけに出す）
-    var kind = $('.qd-kind'); kind.hidden = !d.card && !d.dbl && !lend; kind.setAttribute('data-k', d.card || (d.dbl ? 'dbl' : 'lend'));
-    kind.textContent = d.card === 'jama' ? 'お邪魔カード' : d.card === 'tasuke' ? 'チャンスカード' : d.dbl ? '正解で持ち点が倍' : lend ? '仮：シート' + d.lend + 'の問題' : '';
+    var kind = $('.qd-kind'); kind.hidden = !d.card && !d.dbl && !d.arc; kind.setAttribute('data-k', d.card || (d.dbl ? 'dbl' : 'lend'));
+    kind.textContent = (d.arc ? '📦 アーカイブ' + (d.card || d.dbl ? '・' : '') : '') + (d.card === 'jama' ? 'お邪魔カード' : d.card === 'tasuke' ? 'チャンスカード' : d.dbl ? '正解で持ち点が倍' : '');
     $('.qd-tag').textContent = d.sp ? '特別' : '早押し';
-    $('.qd-who').textContent = d.sp ? 'もらうチーム' : d.card ? '引いたチーム' : '正解したチーム';
+    $('.qd-who').textContent = d.arc ? '📦 前の問題（点は入りません）' : d.sp ? 'もらうチーム' : d.card ? '引いたチーム' : '正解したチーム';
     if (d.pic) { pic.src = d.pic; pic.hidden = false; svg.style.display = 'none'; }
     else { pic.removeAttribute('src'); pic.hidden = true; svg.style.display = ''; }
     qText.innerHTML = '';
@@ -753,12 +766,13 @@
   function paintQTeams() {
     var box = $('.qd-teams'); box.innerHTML = '';
     var ub = $('.qd-undo'); if (ub) ub.hidden = !(admin && cur && S.opened[cur] >= 0);
+    if (cur >= ARC) return;   // 📦 アーカイブは見るだけ（点は入らない）
     for (var t = 0; t < 4; t++) (function (t) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = S.names[t];
       b.style.setProperty('--tc', 'var(--t' + t + ')');
       b.setAttribute('aria-pressed', S.opened[cur] === t ? 'true' : 'false');
       var pt = cur ? q(cur).pt : 10, dq = cur ? q(cur) : {};
-      b.setAttribute('aria-label', dq.sp || dq.card ? S.names[t] + 'がもらう（マスをこのチームの色にする）' : dq.dbl ? S.names[t] + 'が正解（持ち点が倍になり、マスをこのチームの色にする）' : S.names[t] + 'が正解（' + pt + '点たして、マスをこのチームの色にする）');
+      b.setAttribute('aria-label', dq.sp || dq.card ? S.names[t] + 'が引いた（マスをこのチームの色にする）' : dq.dbl ? S.names[t] + 'が正解（持ち点が倍になり、マスをこのチームの色にする）' : S.names[t] + 'が正解（' + pt + '点たして、マスをこのチームの色にする）');
       b.addEventListener('click', function () {
         if (!cur || !admin || winning) return;
         var n = cur, prev = S.opened[n], p = q(n).pt;
@@ -767,7 +781,9 @@
         if (prev >= 0) { undoAward(n); bt.push(prev); }                               // 押しまちがいの付けかえ（前のチームの点と格付けを戻す）
         if (q(n).dbl) p = Math.max(0, S.scores[t]);                                   // 持ち点が倍になる問題
         S.scores[t] += p; S.gave[n] = p; S.opened[n] = t;
-        var rd = q(n).sp ? 1 : q(n).rk;                                               // ジャンプアップのマスと JUMPING CHANCE は格が一つ上、DOWNSIZING は一つ下
+        var gf = q(n).gift;                                                           // 電撃結婚：ほかの3チームから gift 点ずつ
+        if (gf) for (var u = 0; u < 4; u++) if (u !== t) { S.scores[u] -= gf; if (bt.indexOf(u) < 0) bt.push(u); }
+        var rd = q(n).sp ? 1 : q(n).rk;                                               // 下克上は格が上、都落ちは一つ下
         if (rd) { var got = shiftRank(t, rd); if (got) S.rup[n] = got; }
         save(); SND.win();
         paintTeams(bt);
@@ -780,14 +796,16 @@
   function undoAward(n) {
     var o = S.opened[n]; if (!(o >= 0)) return;
     S.scores[o] -= S.gave[n] != null ? Number(S.gave[n]) || 0 : q(n).pt;
+    var gf = q(n).gift; if (gf) for (var u = 0; u < 4; u++) if (u !== o) S.scores[u] += gf;   // 電撃結婚で払った分を戻す
     if (S.rup[n]) S.radj[o] = Math.max(-3, Math.min(3, S.radj[o] - S.rup[n]));
     delete S.gave[n]; delete S.rup[n]; S.opened[n] = -1;
   }
   $('.qd-undo').addEventListener('click', function () {
     if (!cur || !admin || winning || !(S.opened[cur] >= 0)) return;
-    var n = cur, o = S.opened[n], from = S.scores[o];
+    var n = cur, o = S.opened[n], was = S.scores.slice(), ch = [];
     undoAward(n); save(); SND.down();
-    roll(o, from, S.scores[o]); rolling = o; paintTeams(o); rolling = -1; paintCell(n); paintRanks();
+    for (var u = 0; u < 4; u++) if (was[u] !== S.scores[u]) { ch.push(u); roll(u, was[u], S.scores[u]); }
+    rolling = ch; paintTeams(ch); rolling = -1; paintCell(n); paintRanks();
   });
   $('.qd-x').addEventListener('click', function () { closeQ(); });
   $('.qd-again').addEventListener('click', function () { karaoke(q(cur).text); playVoice(q(cur).voice); if (admin) { qs++; markPending(); } });
@@ -801,7 +819,9 @@
     $('.qd-win-t').textContent = S.names[t];
     var d = q(n), sp = d.sp || d.card, g = S.gave[n] != null ? Number(S.gave[n]) || 0 : d.pt;
     $('.qd-win-o').textContent = d.card === 'jama' ? 'ざんねん…' : sp ? 'ゲット！' : '正解！';
-    $('.qd-win-p').textContent = d.dbl ? '×2' : g > 0 ? '+' + g : g < 0 ? String(g) : '';
+    // 正解は「○点」を大きく。カードは何が起きたか（点・格付け・お休み）
+    var ru = Number(S.rup[n]) || 0, rkT = d.rk ? (ru > 0 ? '格付け ' + (ru > 1 ? '↑↑' : '↑') : ru < 0 ? '格付け ↓' : '格付けはそのまま') : '';
+    $('.qd-win-p').textContent = d.dbl ? '×2' : !d.card ? g + '点' : d.gift ? '+' + g + '点' : rkT || (d.rest ? d.rest + '問お休み' : g > 0 ? '+' + g + '点' : g < 0 ? g + '点' : '');
     Array.prototype.forEach.call($('.qd-teams').children, function (b, i) { b.setAttribute('aria-pressed', i === t ? 'true' : 'false'); });
     w.hidden = false; w.classList.remove('go'); void w.offsetWidth; w.classList.add('go');
     clearTimeout(winT);
@@ -839,10 +859,10 @@
   /* ---------- 格付けのスタンプ（オカルト風の印。得点の順位とは別） ---------- */
   // 印の形：外の二重の輪と文字、まわりのギザギザ、まんなかの絵。格ごとに色と絵が変わる
   var RK = [
-    { en: 'BLUE', ink: '#6fb6ff', deep: '#163a6e', hi: '#d6ecff', glow: '#3d8bff' },
+    { en: 'SERVANT', ink: '#6fb6ff', deep: '#163a6e', hi: '#d6ecff', glow: '#3d8bff' },
     { en: 'NORMAL', ink: '#d9c7a3', deep: '#4a3a24', hi: '#fff3d6', glow: '#c9a46a' },
     { en: 'GOLD', ink: '#ffcc4d', deep: '#6b4300', hi: '#fff4c2', glow: '#ffb000' },
-    { en: 'PLATINUM', ink: '#dcd6ff', deep: '#5a4f8f', hi: '#ffffff', glow: '#cdb8ff' }
+    { en: 'OCCULTIST', ink: '#dcd6ff', deep: '#5a4f8f', hi: '#ffffff', glow: '#cdb8ff' }
   ];
   function stampSvg(r, uid) {
     var c = RK[r], id = 'rk' + uid, o = '<svg viewBox="0 0 120 120" aria-hidden="true">';
@@ -889,7 +909,7 @@
     var live = !corners.hidden && corners.offsetWidth > 0;
     for (var t = 0; t < 4; t++) {
       var d = cCards[t], pos = zero ? 0 : 1 + sc.filter(function (v) { return v > sc[t]; }).length, r = rankOf(t);
-      d.setAttribute('data-q', ord.indexOf(t));
+      d.setAttribute('data-q', ord.indexOf(t)); d.style.setProperty('--rk', RK[r].glow); d.classList.toggle('rest', resting(t));
       d.querySelector('.mc-pos').textContent = zero ? 'ABCD'.charAt(t) : pos + '位';
       d.querySelector('.mc-name').textContent = S.names[t];
       d.setAttribute('aria-label', S.names[t] + ' ' + sc[t] + '点' + (zero ? '' : '・' + pos + '位') + '・格付け ' + RANKS[r]);
@@ -986,6 +1006,8 @@
       var inp = d.querySelector('input'); if (document.activeElement !== inp) inp.value = S.names[t];
       inp.readOnly = !admin; inp.tabIndex = admin ? 0 : -1;   // 見る人は名前を書きかえられない（押すとぷよんだけ）
       if (t !== rolling && !(Array.isArray(rolling) && rolling.indexOf(t) >= 0) && !nums[t]._raf) nums[t].textContent = S.scores[t];
+      d.style.setProperty('--rk', RK[rankOf(t)].glow);   // 格付けの色をうっすら
+      d.classList.toggle('rest', resting(t));             // カードでお休み中
     });
     $('.sc-sel').textContent = S.names[sel] + 'をえらんでいます'; // 読み上げ用（画面には出さない）
     paintRanks();
@@ -1097,9 +1119,9 @@
   // 同じ端末で別のタブ・窓に開いていても、得点をそろえる
   window.addEventListener('storage', function (e) {
     if (e.key !== KEY || !e.newValue) return;
-    try { var v = JSON.parse(e.newValue); ['scores', 'names', 'opened', 'gave', 'game', 'custom', 'since', 'seed', 'cols', 'radj', 'rup', 'spd', 'ord', 'sheet'].forEach(function (k) { if (v[k] !== undefined) S[k] = v[k]; }); if (!okCols(S.cols)) S.cols = DEF_COLS.slice(); if (!okAdj(S.radj)) S.radj = [0, 0, 0, 0]; applyCols(); paintRanks(); paintSpd(); } catch (x) { return; }
+    try { var v = JSON.parse(e.newValue); ['scores', 'names', 'opened', 'gave', 'game', 'custom', 'since', 'seed', 'cols', 'radj', 'rup', 'spd', 'ord'].forEach(function (k) { if (v[k] !== undefined) S[k] = v[k]; }); if (!okCols(S.cols)) S.cols = DEF_COLS.slice(); if (!okAdj(S.radj)) S.radj = [0, 0, 0, 0]; applyCols(); paintRanks(); paintSpd(); } catch (x) { return; }
     var ci = track.querySelector('.kk-custom'); if (ci && document.activeElement !== ci) ci.value = S.custom || '';
-    paintSheet(false); paintTeams();
+    paintCells(); paintTeams();
     if (document.body.getAttribute('data-mode') === 'kikaku') snapGame(false);
   });
 
@@ -1178,7 +1200,7 @@
     for (var r = 0; r < 4; r++) paintRank(r, 'up');
     if (onBoard()) {
       var k = 0;
-      for (var n = base() + 1; n <= base() + N; n++) if (S.opened[n] >= 0) (function (n, t, d) { setTimeout(function () { burst(n, t); }, d); })(n, S.opened[n], Math.min(k++, 30) * 45);
+      for (var n = 1; n <= N; n++) if (S.opened[n] >= 0) (function (n, t, d) { setTimeout(function () { burst(n, t); }, d); })(n, S.opened[n], Math.min(k++, 30) * 45);
     }
   }
   rBtn.addEventListener('click', function () {
@@ -1222,7 +1244,7 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { ping(); poll(); } });
   window.addEventListener('pagehide', function () { ping('bye'); });
 
-  paintSheet(false); paintTeams(); paintMenu(); paintAdmin(); paintLive();
+  paintCells(); paintTeams(); paintMenu(); paintAdmin(); paintLive();
   ping(); poll();
   var h = location.hash.slice(1);
   if (h === 'board' || h === 'score' || h === 'kikaku' || h === 'ren') document.body.setAttribute('data-mode', h);

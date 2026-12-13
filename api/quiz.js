@@ -1,6 +1,6 @@
 /* relics 企画ブース（2026.12.19 早押し60問クイズ）の得点を、みんなの画面にそろえる
-   GET  /api/quiz                      → { ok, v, meta:{names,game,custom,at,q,qs,spd,sheet,cols?}, game:{scores,opened,gave,since,seed,radj,rup,ord}|null, here, now }
-        マスの番号は「シート×30＋マス」（1〜90）。ord はマスごとの「そのシートで何枚目に開いたか」（中身はこの順番で決まる）。sheet はいま管理人が出しているシート
+   GET  /api/quiz                      → { ok, v, meta:{names,game,custom,at,q,qs,spd,sheet,cols?}, game:{scores,opened,gave,since,seed,radj,rup,ord,fmt}|null, here, now }
+        マスの番号は 1〜50（シート1つ）。ord はマスごとの「何枚目に開いたか」（中身はこの順番で決まる）。q が 1000 以上は📦アーカイブ（点は入らない）。fmt は盤の形の番号（前の形の記録を使わないため）
         meta.q はいま管理人が開いている問題の番号（0＝開いていない）、qs は開くたび・もう一度読むたびに増える数。みんなの画面で同じ演出を出す
         見る人の画面は数秒ごとにこれを読む。CDN に1秒だけ置くので、人数が増えても Redis はほとんど増えない
    POST /api/quiz {act:"here", id}     → { ok, here }  ページを開いている人の合図（20秒ごと）。45秒こなければ数えない
@@ -46,14 +46,14 @@ function tidy(s) {
   if (s.gave && typeof s.gave === 'object') for (const k in s.gave) { const n = int(k, 1, 100), p = int(s.gave[k], -10000, 100000); if (n !== null && p !== null) gave[n] = p; }
   const game = int(s.game, 0, 50) || 0;
   const custom = L.mask(L.clean(s.custom, 30, true) || '');
-  const q = int(s.q, 0, 100) || 0, qs = int(s.qs, 0, 1e9) || 0;
+  const q = int(s.q, 0, 1999) || 0, qs = int(s.qs, 0, 1e9) || 0;
   const seed = int(s.seed, 0, 2147483647) || 0;
-  // 格付け（0 ブルー・1 ノーマル・2 ゴールド・3 プラチナ）と、ジャンプアップのマスで上げた分（取り消し・付けかえで戻すため）
+  // 格付け（0 使用人・1 ノーマル・2 ゴールド・3 一流オカリスト）と、カードで上げ下げした分（取り消し・付けかえで戻すため）
   const radj = Array.isArray(s.radj) && s.radj.length === 4 && s.radj.every(v => int(v, -3, 3) !== null) ? s.radj.map(v => int(v, -3, 3)) : [0, 0, 0, 0];
   const rup = {};
-  if (s.rup && typeof s.rup === 'object') for (const k in s.rup) { const n = int(k, 1, 100), u = int(s.rup[k], -1, 1); if (n !== null && u) rup[n] = u; }
+  if (s.rup && typeof s.rup === 'object') for (const k in s.rup) { const n = int(k, 1, 100), u = int(s.rup[k], -2, 2); if (n !== null && u) rup[n] = u; }
   const ord = {};
-  if (s.ord && typeof s.ord === 'object') for (const k in s.ord) { const n = int(k, 1, 100), o = int(s.ord[k], 1, 30); if (n !== null && o !== null && opened[n] !== undefined) ord[n] = o; }
+  if (s.ord && typeof s.ord === 'object') for (const k in s.ord) { const n = int(k, 1, 100), o = int(s.ord[k], 1, 50); if (n !== null && o !== null && opened[n] !== undefined) ord[n] = o; }
   const sheet = int(s.sheet, 1, 3) || 1;
   const spd = int(s.spd, 1, 5) || 3;   // 問題文が流れる速さ（管理人が決める）   // おばけと特別なマス（指定ジャンプ・ジャンプカード）の置き場所を決める数。ゲームごとに管理人の画面で決める
   // チームの色（管理人が変えられる）。#rrggbb を4つ、同じ色は2チームに使えない。形が違えば送らない（画面は元の色のまま）
@@ -62,7 +62,7 @@ function tidy(s) {
   let since = int(s.since, 0, Date.now() + 60e3) || 0;
   const used = scores.some(v => v !== 0) || Object.keys(opened).length > 0 || radj.some(v => v !== 0);
   if (!used) since = 0; else if (!since || Date.now() - since > LIFE) since = Date.now();
-  return { meta: { names, game, custom, q, qs, spd, sheet, at: Date.now(), ...(cols ? { cols } : {}) }, game: used ? { scores, opened, gave, since, seed, radj, rup, ord } : null };
+  return { meta: { names, game, custom, q, qs, spd, sheet, at: Date.now(), ...(cols ? { cols } : {}) }, game: used ? { scores, opened, gave, since, seed, radj, rup, ord, fmt: int(s.fmt, 0, 9) || 0 } : null };
 }
 
 module.exports = async function handler(req, res) {
