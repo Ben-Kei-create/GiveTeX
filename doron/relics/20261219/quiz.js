@@ -1,5 +1,6 @@
 /* relics 企画ブース — 早押し60問クイズ（2026.12.19）
-   ・メニュー（縦長）→ 70マス／得点板（横向き。縦持ちのスマホでは画面ごと90°まわす）
+   ・メニュー（縦長）→ 30マス（シート3つ）／得点板（横向き。縦持ちのスマホでは画面ごと90°まわす）
+   ・マスの中身は開いた順番で決まる（1枚目は問題、2〜8枚目にチャンスとお邪魔が1枚ずつ、9枚目からは5枚に1枚がカード）
    ・マスを押すと、全画面の問題。問題文はカラオケのように1文字ずつ流れて出る
    ・開いたマスは、とじると番号が消えて押せなくなる（メニューの「記録をリセット」で戻る）
    ・正解したチームを押すと、その問題の配点（questions.js の pt）が入る
@@ -10,7 +11,7 @@
 (function () {
   'use strict';
   var D = window.RELICS_QUIZ || { teams: [], questions: [] };
-  var N = 70, KEY = 'relics-quiz-20261219';
+  var N = 30, SH = 3, COLS = 6, KEY = 'relics-quiz-20261219';   // 30マス（横6×縦5）× シート3つ
   var ARTS = ['ghost', 'candle', 'cat', 'moon', 'owl', 'crystal', 'bat', 'wisp'];
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -49,7 +50,13 @@
   S.spd = Math.max(1, Math.min(5, Math.round(Number(S.spd)) || 3));
   function used() { return S.scores.some(function (v) { return v !== 0; }) || Object.keys(S.opened || {}).length > 0 || S.radj.some(function (v) { return v !== 0; }); }
   function expired() { return used() && Number(S.since) > 0 && Date.now() - Number(S.since) > LIFE; }
-  function clearGame() { S.scores = [0, 0, 0, 0]; S.opened = {}; S.gave = {}; S.since = 0; S.seed = 0; S.radj = [0, 0, 0, 0]; S.rup = {}; }
+  function clearGame() { S.scores = [0, 0, 0, 0]; S.opened = {}; S.gave = {}; S.since = 0; S.seed = 0; S.radj = [0, 0, 0, 0]; S.rup = {}; S.ord = {}; }
+  // マスの番号は「シート×30＋マス」（1〜90）。S.ord はマスごとの「何枚目に開いたか」。前の70マスの記録は消す
+  if (S.v !== 2) { clearGame(); S.v = 2; }
+  if (!S.ord || typeof S.ord !== 'object') S.ord = {};
+  S.sheet = Math.max(1, Math.min(SH, Math.round(Number(S.sheet)) || 1));
+  function sheetOf(k) { return Math.floor((k - 1) / N) + 1; }
+  function base() { return (S.sheet - 1) * N; }
   function save(fromServer) {
     if (!used()) S.since = 0; else if (!Number(S.since)) S.since = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
@@ -64,7 +71,7 @@
   setRole();
   var lastV = -1, pushing = false, pushT = 0, dirty = false, srv = { at: 0, off: 0, here: 0 };
   var qs = 0, rq = 0, rqs = -1;   // qs：問題を開く・もう一度読むたびに増やす（みんなの画面で同じ演出を出す合図）
-  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, radj: S.radj, rup: S.rup, spd: S.spd }; }
+  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, radj: S.radj, rup: S.rup, spd: S.spd, ord: S.ord, sheet: S.sheet }; }
   // 管理人の操作は、この端末だけに入れておき、「確定」を押したときにまとめてみんなの画面へ送る（オーナーの指示）
   var PKEY = 'relics-quiz-pending', okBtn = null;
   try { dirty = admin && localStorage.getItem(PKEY) === '1'; } catch (e) {}
@@ -107,14 +114,17 @@
     if (typeof m.game === 'number') S.game = Math.max(0, Math.min(KN - 1, m.game));
     if (typeof m.custom === 'string') S.custom = m.custom;
     if (m.spd >= 1 && m.spd <= 5) setSpd(m.spd, true);
-    if (g && Array.isArray(g.scores)) { S.scores = g.scores.map(Number); S.opened = g.opened || {}; S.gave = g.gave || {}; S.since = Number(g.since) || 0; S.seed = Number(g.seed) || 0; S.radj = okAdj(g.radj) ? g.radj.slice() : [0, 0, 0, 0]; S.rup = g.rup || {}; }
+    if (g && Array.isArray(g.scores)) { S.scores = g.scores.map(Number); S.opened = g.opened || {}; S.gave = g.gave || {}; S.since = Number(g.since) || 0; S.seed = Number(g.seed) || 0; S.radj = okAdj(g.radj) ? g.radj.slice() : [0, 0, 0, 0]; S.rup = g.rup || {}; S.ord = g.ord && typeof g.ord === 'object' ? g.ord : {}; }
     else clearGame();
+    if (!g || !g.ord) { S.opened = {}; S.gave = {}; S.rup = {}; }   // 前の70マスの記録は使わない
+    var shWas = S.sheet;
+    if (m.sheet >= 1 && m.sheet <= SH) S.sheet = m.sheet;
     save(true);
     var ci = track.querySelector('.kk-custom'); if (ci && document.activeElement !== ci) ci.value = S.custom || '';
     var changed = [];
     for (var t = 0; t < 4; t++) if (before[t] !== S.scores[t]) { changed.push(t); roll(t, before[t], S.scores[t]); }
     rolling = changed.length ? changed : -1; paintTeams(changed); rolling = -1;
-    paintCells(); paintGame();
+    paintSheet(shWas !== S.sheet); paintGame();
     paintRanks();
     if (document.body.getAttribute('data-mode') === 'kikaku') snapGame(!reduce);
     if (!admin) remoteFx(m, beforeOpen, changed.length > 0);
@@ -133,7 +143,7 @@
     if (!first && !winning) {
       if (q2 && (q2 !== rq || qs2 !== rqs)) {
         if (q2 === cur && !qd.hidden) karaoke(q(q2).text);     // もう一度読む
-        else openQ(q2, onBoard() ? cells[q2] : null);
+        else openQ(q2, onBoard() ? cellOf(q2) : null);
       } else if (!q2 && rq && cur === rq) closeQ(true);   // 自分で開いた出題ずみの問題は、管理人がとじても閉じない
     } else if (first && q2 && document.body.getAttribute('data-mode') !== 'menu') openQ(q2, null);
     rq = q2; rqs = qs2;
@@ -168,32 +178,61 @@
     fetch('/api/quiz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body })
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.ok) setHere(j.here); }).catch(function () {});
   }
+  // n はマスの番号（シート×30＋マス）。中身は「そのシートで何枚目に開いたか」（S.ord）で決まる
   function q(n) {
-    var L = layout(), sp = L.sp[n] || '';
-    if (sp) return { text: SP[sp], pt: 0, media: null, pic: '', art: '', sp: sp, gh: 0 };   // 特別なマス（ジャンプアップ・指定ジャンプアップ）
-    var x = (D.questions || [])[L.qi[n]] || {};                                                // どのマスにどの問題が入るかはゲームごとにばらばら
+    var k = Number(S.ord && S.ord[n]) || 0, it = k ? seq(sheetOf(n))[k - 1] : null, x = it ? it.x : {};
+    if (x.sp) return { text: SP[x.sp], pt: 0, media: null, pic: '', art: '', sp: x.sp, gh: 0, k: k };   // 特別なカード（ジャンプアップ・指定ジャンプアップ）
     var media = x.video ? { kind: 'video', src: String(x.video) } : x.img ? { kind: 'img', src: String(x.img) } : null;
     var card = x.card === 'jama' || x.card === 'tasuke' ? x.card : '';
-    return { text: x.q != null ? String(x.q) : 'サンプルテキスト', pt: card ? Number(x.pt) || 0 : Number(x.pt) > 0 ? Number(x.pt) : 10, media: media, card: card, dbl: !!x.double, rk: x.rank === 1 || x.rank === -1 ? x.rank : 0,
-      pic: x.pic ? String(x.pic) : '',
-      art: ARTS.indexOf(x.art) >= 0 ? x.art : '', sp: '', gh: L.gh[n] };                    // art を書かなければ、おばけ50パターンのどれか
+    var ph = Array.isArray(x.photos) && x.photos.length ? { src: x.photos.map(String), faces: Array.isArray(x.faces) ? x.faces : [] } : null;
+    return { text: x.q != null ? String(x.q) : '', pt: card ? Number(x.pt) || 0 : Number(x.pt) > 0 ? Number(x.pt) : 10, media: media, ph: ph, card: card, dbl: !!x.double, rk: x.rank === 1 || x.rank === -1 ? x.rank : 0,
+      pic: x.pic ? String(x.pic) : '', art: ARTS.indexOf(x.art) >= 0 ? x.art : '', sp: '', gh: k % GN, k: k, lend: it ? it.lend : 0 };
   }
-  /* ---------- おばけ（50パターンを絵の部品の組み合わせで作る）と特別なマス ---------- */
-  // マスの並べかえはゲームごとの数（S.seed）で決める。管理人と見る人で同じ数なので、どの画面でも同じ配置になる
+  /* ---------- 開いた順番で中身を決める（ゲームごとの数 S.seed とシートで決まるので、管理人と見る人で同じになる） ---------- */
   function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function shuffle(r) { var a = []; for (var i = 1; i <= N; i++) a.push(i); for (var j = a.length - 1; j > 0; j--) { var k = Math.floor(r() * (j + 1)), x = a[j]; a[j] = a[k]; a[k] = x; } return a; }
-  var GN = 50, SP = { jump: '指定ジャンプアップ', card: 'ジャンプアップ' }, lay = { seed: -1, sp: {}, gh: {}, qi: {} };
-  function layout() {
-    var sd = Number(S.seed) || 1;
-    if (lay.seed === sd) return lay;
-    var r = rng(sd), a = shuffle(r), b = shuffle(r), sp = {}, gh = {}, qi = {};
-    a.slice(0, 1).forEach(function (n) { sp[n] = 'jump'; });      // 1マスは「指定ジャンプアップ」
-    a.slice(1, 5).forEach(function (n) { sp[n] = 'card'; });      // 4マスは「ジャンプアップ」
-    b.forEach(function (n, i) { gh[n] = i % GN; });               // 50パターンのおばけ
-    a.slice(5).forEach(function (n, i) { qi[n] = i; });          // のこりの65マスに、問題とカードをばらばらに（questions.js の順番とは関係なく散らす）
-    lay = { seed: sd, sp: sp, gh: gh, qi: qi };
-    return lay;
+  function mix(a, r) { a = a.slice(); for (var j = a.length - 1; j > 0; j--) { var k = Math.floor(r() * (j + 1)), x = a[j]; a[j] = a[k]; a[k] = x; } return a; }
+  var GN = 50, SP = { jump: '指定ジャンプアップ', card: 'ジャンプアップ' }, sq = { seed: -1, s: [] }, pl = null;
+  function pools() {
+    if (pl) return pl;
+    pl = { q: [[], [], [], []], c: [{ sp: 'card' }, { sp: 'jump' }], j: [] };
+    (D.questions || []).forEach(function (x) {
+      if (x.card === 'tasuke') pl.c.push(x); else if (x.card === 'jama') pl.j.push(x);
+      else pl.q[Math.max(1, Math.min(SH, Number(x.sheet) || 1))].push(x);
+    });
+    return pl;
   }
+  function seq(s) {
+    var sd = Number(S.seed) || 1;
+    if (sq.seed !== sd) sq = { seed: sd, s: [] };
+    if (sq.s[s]) return sq.s[s];
+    var r = rng(sd * 31 + s * 7919), P = pools(), ty = [], k;
+    for (k = 0; k < N; k++) ty.push('q');
+    // 2〜8枚目（1枚目は問題）に、チャンス1枚とお邪魔1枚。となりあわないように
+    var a, b; do { a = 1 + Math.floor(r() * 7); b = 1 + Math.floor(r() * 7); } while (Math.abs(a - b) < 2);
+    ty[a] = 'c'; ty[b] = 'j';
+    // 9枚目からは5枚に1枚（9〜13・14〜18・19〜23・24〜28枚目のどこか）。カードが続かないように
+    for (var st = 8; st + 5 <= N - 2; st += 5) {
+      var p = st, g = 0; do { p = st + Math.floor(r() * 5); } while (ty[p - 1] !== 'q' && g++ < 20);
+      ty[p] = r() < 0.5 ? 'c' : 'j';
+    }
+    var nq = ty.filter(function (t) { return t === 'q'; }).length;
+    var qq = mix(P.q[s], r).map(function (x) { return { x: x, lend: 0 }; });
+    if (qq.length < nq) {   // 問題が足りないシートは、ほかのシートの問題を仮で出す
+      var oth = [];
+      for (var o = 1; o <= SH; o++) if (o !== s) P.q[o].forEach(function (x) { oth.push({ x: x, lend: o }); });
+      qq = qq.concat(mix(oth, r).slice(0, nq - qq.length));
+    }
+    function deck(list, earlyFirst) {   // 最初の1枚は early（ゲームがくずれない）カードから。なくなったら混ぜ直して使う
+      var e = list.filter(function (x) { return x.early; }), first = earlyFirst && e.length ? e[Math.floor(r() * e.length)] : null;
+      var rest = mix(list.filter(function (x) { return x !== first; }), r), out = first ? [first] : [];
+      return { next: function () { if (out.length) return out.shift(); if (!rest.length) rest = mix(list, r); return rest.shift(); } };
+    }
+    var dc = deck(P.c, true), dj = deck(P.j, true), qi = 0, res = [];
+    for (k = 0; k < N; k++) res.push(ty[k] === 'c' ? { x: dc.next() || {}, t: 'c' } : ty[k] === 'j' ? { x: dj.next() || {}, t: 'j' } : qq[qi] ? (qi++, { x: qq[qi - 1].x, lend: qq[qi - 1].lend, t: 'q' }) : { x: {}, t: 'q' });
+    sq.s[s] = res;
+    return res;
+  }
+  function nextOrd(s) { var m = 0; for (var key in S.ord) if (sheetOf(Number(key)) === s) m = Math.max(m, Number(S.ord[key]) || 0); return Math.min(N, m + 1); }
   var GC = ['#fff8ec', '#e6f2ff', '#f1e6ff', '#e6fbe8', '#ffeef3', '#fffadc', '#eef0f3', '#ffe8d4', '#dcf6f3', '#f7ecdc'];
   function ghost(i) {
     var bt = i % 5, ey = (i * 3) % 8, mo = (i * 5 + 2) % 7, ac = (i * 7 + 3) % 11, ar = Math.floor(i / 5) % 3, col = GC[(i * 3 + 1) % 10];
@@ -303,10 +342,10 @@
     if (mode === 'kikaku') requestAnimationFrame(function () { snapGame(false); });
     if (mode === 'board' && !reduce) waveIn();
   }
-  // 70マスを開いたとき、左上から斜めに波のように並べる
+  // 30マスを開いたとき、左上から斜めに波のように並べる
   var waveT = 0;
   function waveIn() {
-    cells.forEach(function (c, n) { if (c) { var i = n - 1; c.style.setProperty('--d', (((i % 10) + Math.floor(i / 10)) * 0.02).toFixed(3) + 's'); } });
+    cells.forEach(function (c, n) { if (c) { var i = n - 1; c.style.setProperty('--d', (((i % COLS) + Math.floor(i / COLS)) * 0.035).toFixed(3) + 's'); } });
     grid.classList.remove('enter'); void grid.offsetWidth; grid.classList.add('enter');
     clearTimeout(waveT); waveT = setTimeout(function () { grid.classList.remove('enter'); }, 900);
   }
@@ -370,22 +409,25 @@
   }
   function paintMenu() {}
 
-  /* ---------- 70マス ---------- */
+  /* ---------- 30マス（シート3つ） ---------- */
   var grid = $('.grid'), cells = [];
   for (var i = 1; i <= N; i++) (function (n) {
     var c = document.createElement('button'); c.type = 'button'; c.className = 'cell'; c.textContent = n; c.setAttribute('data-n', n);
     c.addEventListener('click', function () {
-      if (admin) { openQ(n, c); return; }   // 管理人はどのマスももう一度開ける（正解したチームの付けかえ・取り消しのため）
-      if (S.opened[n] !== undefined) { openQ(n, c); return; }   // 出題ずみのマスは、見る人も問題を見られる
+      var key = base() + n;
+      if (admin) { openQ(key, c); return; }   // 管理人はどのマスももう一度開ける（正解したチームの付けかえ・取り消しのため）
+      if (S.opened[key] !== undefined) { openQ(key, c); return; }   // 出題ずみのマスは、見る人も問題を見られる
       if (vSel < 0) { nudgeTeams(); return; }                    // まだチームをえらんでいない
-      if (memo[vSel][n]) delete memo[vSel][n]; else memo[vSel][n] = 1;
-      paintCell(n);
-      if (memo[vSel][n] && !reduce) { c.classList.remove('mpop'); void c.offsetWidth; c.classList.add('mpop'); }
+      if (memo[vSel][key]) delete memo[vSel][key]; else memo[vSel][key] = 1;
+      paintCell(key);
+      if (memo[vSel][key] && !reduce) { c.classList.remove('mpop'); void c.offsetWidth; c.classList.add('mpop'); }
     });
     grid.appendChild(c); cells[n] = c;
   })(i);
-  function paintCell(n) {
-    var c = cells[n], o = S.opened[n], used = o !== undefined;
+  function cellOf(key) { return sheetOf(key) === S.sheet ? cells[key - base()] : null; }
+  function paintCell(n) {   // n はマスの番号（シート×30＋マス）
+    var c = cellOf(n); if (!c) return;
+    var o = S.opened[n], used = o !== undefined, cn = n - base();
     c.classList.toggle('done', o === -1);
     c.classList.toggle('won', o >= 0);
     c.disabled = false;                      // 管理人：どのマスももう一度開ける（押しまちがいの付けかえ）。見る人：出題ずみのマスは問題を見られる
@@ -397,13 +439,28 @@
       mt.forEach(function (t, k) { st.push('color-mix(in srgb,var(--t' + t + ') 42%,#efece6) ' + (k * w) + 'px ' + ((k + 1) * w) + 'px'); });
       c.style.background = 'repeating-linear-gradient(135deg,' + st.join(',') + ')';
     } else c.style.removeProperty('background');
-    var spc = used && !!layout().sp[n];
+    var spc = used && !!q(n).sp;
     c.classList.toggle('spc', spc);
-    c.textContent = spc ? '★' : used ? '' : n;   // 番号は消す。特別なマスは開いたあと★
+    c.textContent = spc ? '★' : used ? '' : cn;   // 番号は消す。特別なマスは開いたあと★
     if (o >= 0) c.style.setProperty('--tc', 'var(--t' + o + ')'); else if (mt.length) c.style.setProperty('--tc', 'var(--t' + (mt.indexOf(vSel) >= 0 ? vSel : mt[0]) + ')'); else c.style.removeProperty('--tc');
-    c.setAttribute('aria-label', n + '番' + (spc ? '・' + SP[layout().sp[n]] : '') + (o >= 0 ? '（' + S.names[o] + 'が正解・開いたマス' + (admin ? '・押すと付けかえ・取り消しができます' : '') + '）' : o === -1 ? (admin ? '（開いたマス・押すともう一度開けます）' : '（開いたマス・押すと問題を見られます）') : c.classList.contains('memo') ? '（作戦の印）' : ''));
+    c.setAttribute('aria-label', cn + '番' + (spc ? '・' + SP[q(n).sp] : '') + (o >= 0 ? '（' + S.names[o] + 'が正解・開いたマス' + (admin ? '・押すと付けかえ・取り消しができます' : '') + '）' : o === -1 ? (admin ? '（開いたマス・押すともう一度開けます）' : '（開いたマス・押すと問題を見られます）') : c.classList.contains('memo') ? '（作戦の印）' : ''));
   }
-  function paintCells() { for (var n = 1; n <= N; n++) paintCell(n); }
+  function paintCells() { for (var n = 1; n <= N; n++) paintCell(base() + n); }
+  // シート：管理人がバーの 1・2・3 で切りかえる（「確定」でみんなの画面も切りかわる）。シートごとにマスの色を変える
+  var shBox = $('.b-sheet');
+  function paintSheet(anim) {
+    grid.setAttribute('data-sheet', S.sheet);
+    grid.setAttribute('aria-label', 'シート' + S.sheet + 'の問題のマス（1〜' + N + '）');
+    if (shBox) Array.prototype.forEach.call(shBox.querySelectorAll('[data-sh]'), function (b) { b.setAttribute('aria-checked', Number(b.getAttribute('data-sh')) === S.sheet ? 'true' : 'false'); });
+    paintCells();
+    if (anim && onBoard() && !reduce) waveIn();
+  }
+  function setSheet(v) {
+    v = Math.max(1, Math.min(SH, v));
+    if (!admin || v === S.sheet || (cur && !qd.hidden)) return;
+    S.sheet = v; save(); paintSheet(true);
+  }
+  if (shBox) shBox.addEventListener('click', function (e) { var b = e.target.closest('[data-sh]'); if (b) setSheet(Number(b.getAttribute('data-sh'))); });
 
   function sparks(c, tc) {
     if (reduce || !c.offsetWidth) return;
@@ -419,7 +476,7 @@
 
   // 正解が決まったマスが、チームの色ではじける
   function burst(n, t) {
-    var c = cells[n]; if (!c || reduce) return;
+    var c = cellOf(n); if (!c || reduce) return;
     c.classList.remove('hit', 'claim'); void c.offsetWidth; c.classList.add('claim');
     setTimeout(function () { c.classList.remove('claim'); }, 900);
     sparks(c, 'var(--t' + t + ')');
@@ -509,9 +566,9 @@
     cur = n; lastFocus = c;
     SND.open();
     if (c && !reduce) { c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); sparks(c); }
-    if (admin) { qs++; if (!Number(S.seed)) S.seed = 1 + Math.floor(Math.random() * 2147483646); if (S.opened[n] === undefined) S.opened[n] = -1; save(); }
+    if (admin) { qs++; if (!Number(S.seed)) S.seed = 1 + Math.floor(Math.random() * 2147483646); if (S.opened[n] === undefined) { S.opened[n] = -1; S.ord[n] = nextOrd(sheetOf(n)); } save(); }
     var d = q(n);
-    $('.qd-no b').textContent = n;
+    $('.qd-no b').textContent = n - (sheetOf(n) - 1) * N;
     $('.qd-pt b').textContent = d.pt;
     var pic = $('.qd-art img'), svg = $('.qd-art svg');
     if (d.sp) { svg.setAttribute('viewBox', '0 -24 120 124'); svg.innerHTML = SPART[d.sp]; }
@@ -519,14 +576,15 @@
     else { svg.setAttribute('viewBox', '0 -24 120 124'); svg.innerHTML = ghost(d.gh); }
     var qin = $('.qd-in'); qin.classList.toggle('sp', !!d.sp); qin.setAttribute('data-sp', d.sp);
     qin.classList.toggle('plain', !d.sp);   // ふつうの問題は上の帯（番号・点・イラスト）を出さず、問題文を大きく
-    var kind = $('.qd-kind'); kind.hidden = !d.card && !d.dbl; kind.setAttribute('data-k', d.card || 'dbl');
-    kind.textContent = d.card === 'jama' ? 'お邪魔カード' : d.card === 'tasuke' ? 'お助けカード' : d.dbl ? '正解で持ち点が倍' : '';
+    var lend = admin && d.lend && !d.card && !d.sp;   // 問題の足りないシートで、ほかのシートの問題を仮で出しているとき（管理人だけに出す）
+    var kind = $('.qd-kind'); kind.hidden = !d.card && !d.dbl && !lend; kind.setAttribute('data-k', d.card || (d.dbl ? 'dbl' : 'lend'));
+    kind.textContent = d.card === 'jama' ? 'お邪魔カード' : d.card === 'tasuke' ? 'チャンスカード' : d.dbl ? '正解で持ち点が倍' : lend ? '仮：シート' + d.lend + 'の問題' : '';
     $('.qd-tag').textContent = d.sp ? '特別' : '早押し';
     $('.qd-who').textContent = d.sp ? 'もらうチーム' : d.card ? '引いたチーム' : '正解したチーム';
     if (d.pic) { pic.src = d.pic; pic.hidden = false; svg.style.display = 'none'; }
     else { pic.removeAttribute('src'); pic.hidden = true; svg.style.display = ''; }
     qText.innerHTML = '';
-    showMedia(d.media);
+    if (d.ph) showPhotos(d.ph); else showMedia(d.media);
     if (c) {
       var x = c.offsetLeft + c.offsetWidth / 2, y = c.offsetTop + c.offsetHeight / 2;
       var st = $('#stage');
@@ -543,7 +601,7 @@
   }
   var qMedia = $('.qd-media');
   function showMedia(m) {
-    qMedia.innerHTML = ''; qMedia.hidden = !m; $('.qd-in').classList.toggle('has-media', !!m);
+    stopPh(); qMedia.innerHTML = ''; qMedia.hidden = !m; $('.qd-in').classList.toggle('has-media', !!m); $('.qd-in').classList.remove('has-ph');
     if (!m) return;
     var el = document.createElement(m.kind === 'video' ? 'video' : 'img');
     el.src = m.src;
@@ -551,9 +609,97 @@
     else { el.alt = ''; el.decoding = 'async'; }
     qMedia.appendChild(el);
   }
+  /* ---------- 写真の問題：何枚かの写真をスワイプ（またはタップ）で次へ。「アニメ」でゆっくり拡大して、写っている人の顔を順に映す ---------- */
+  var phS = null;   // { i, n, box, track, slides, faces, run, t }
+  function stopPh() { if (phS) { clearTimeout(phS.t); phS.run = false; } }
+  function showPhotos(P) {
+    stopPh(); qMedia.innerHTML = ''; qMedia.hidden = false;
+    var qin = $('.qd-in'); qin.classList.add('has-media', 'has-ph');
+    var box = document.createElement('div'); box.className = 'ph';
+    var tr = document.createElement('div'); tr.className = 'ph-t'; box.appendChild(tr);
+    var slides = P.src.map(function (src, i) {
+      var sl = document.createElement('div'); sl.className = 'ph-s';
+      var z = document.createElement('div'); z.className = 'ph-z';
+      var im = document.createElement('img'); im.alt = '写真 ' + (i + 1); im.decoding = 'async'; im.draggable = false;
+      im.addEventListener('load', function () { fitPh(sl); });
+      im.addEventListener('error', function () { sl.classList.add('ph-none'); });   // 写真がまだないときは、枠と番号だけ
+      im.src = src;
+      var no = document.createElement('span'); no.className = 'ph-ph'; no.textContent = '写真 ' + (i + 1);
+      z.appendChild(im); sl.appendChild(z); sl.appendChild(no); tr.appendChild(sl);
+      return sl;
+    });
+    var nav = document.createElement('div'); nav.className = 'ph-nav';
+    var dots = document.createElement('p'); dots.className = 'ph-dots';
+    P.src.forEach(function (x, i) { var d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', '写真 ' + (i + 1)); d.addEventListener('click', function (e) { e.stopPropagation(); goPh(i); }); dots.appendChild(d); });
+    var an = document.createElement('button'); an.type = 'button'; an.className = 'ph-an';
+    an.addEventListener('click', function (e) { e.stopPropagation(); if (phS.run) { stopPh(); resetZ(phS.slides[phS.i], true); paintPh(); } else animPh(); });
+    nav.appendChild(dots); nav.appendChild(an); box.appendChild(nav);
+    qMedia.appendChild(box);
+    phS = { i: 0, n: slides.length, box: box, track: tr, slides: slides, faces: P.faces, run: false, t: 0, dots: dots, an: an };
+    // スワイプで前後、タップで次（最後の次は1枚目）
+    var x0 = null, y0 = 0;
+    tr.addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; });
+    tr.addEventListener('pointerup', function (e) {
+      if (x0 === null) return;
+      var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) goPh(phS.i + (dx < 0 ? 1 : -1));
+      else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) goPh((phS.i + 1) % phS.n);
+    });
+    tr.addEventListener('pointercancel', function () { x0 = null; });
+    paintPh();
+    requestAnimationFrame(function () { slides.forEach(fitPh); });
+  }
+  function paintPh() {
+    if (!phS) return;
+    phS.track.style.transform = 'translateX(' + (-phS.i * 100) + '%)';
+    Array.prototype.forEach.call(phS.dots.children, function (d, i) { d.setAttribute('aria-current', i === phS.i ? 'true' : 'false'); });
+    phS.an.innerHTML = phS.run ? '<i aria-hidden="true">■</i>とめる' : '<i aria-hidden="true">▶</i>アニメ';
+    phS.an.disabled = !(phS.faces[phS.i] || []).length;
+  }
+  function goPh(i) {
+    if (!phS) return;
+    i = Math.max(0, Math.min(phS.n - 1, i)); if (i === phS.i) return;
+    stopPh(); resetZ(phS.slides[phS.i], false);
+    phS.i = i; paintPh();
+  }
+  // 写真を枠の中に収める（縦横の比はそのまま）。顔の位置はこの箱の中の割合で決める
+  function fitPh(sl) {
+    var im = sl.querySelector('img'), z = sl.querySelector('.ph-z');
+    if (!im.naturalWidth || !sl.clientWidth) return;
+    var W = sl.clientWidth, H = sl.clientHeight, r = im.naturalWidth / im.naturalHeight, w = W, h = W / r;
+    if (h > H) { h = H; w = H * r; }
+    z.style.width = w + 'px'; z.style.height = h + 'px'; z.style.left = (W - w) / 2 + 'px'; z.style.top = (H - h) / 2 + 'px';
+  }
+  window.addEventListener('resize', function () { if (phS) phS.slides.forEach(fitPh); });
+  function resetZ(sl, slow) { var z = sl.querySelector('.ph-z'); z.style.transition = slow ? 'transform 2.2s cubic-bezier(.45,0,.25,1)' : 'none'; z.style.transform = ''; }
+  function focusZ(sl, f, zoom, dur) {
+    var z = sl.querySelector('.ph-z'), W = sl.clientWidth, H = sl.clientHeight;
+    var l = parseFloat(z.style.left) || 0, t = parseFloat(z.style.top) || 0, w = parseFloat(z.style.width) || W, h = parseFloat(z.style.height) || H;
+    var tx = W / 2 - l - f[0] * w * zoom, ty = H / 2 - t - f[1] * h * zoom;
+    if (w * zoom >= W) tx = Math.max(W - l - w * zoom, Math.min(-l, tx));   // 写真の外の黒いところが出ないように
+    if (h * zoom >= H) ty = Math.max(H - t - h * zoom, Math.min(-t, ty));
+    z.style.transition = reduce ? 'none' : 'transform ' + dur + 's cubic-bezier(.45,0,.25,1)';
+    z.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + zoom + ')';
+  }
+  function animPh() {
+    if (!phS) return;
+    var sl = phS.slides[phS.i], F = phS.faces[phS.i] || [], i = 0;
+    if (!F.length) return;
+    var zoom = F.length > 3 ? 3.2 : 2.4;
+    phS.run = true; paintPh();
+    (function step() {
+      if (!phS || !phS.run) return;
+      if (i >= F.length) { resetZ(sl, true); phS.t = setTimeout(function () { phS.run = false; paintPh(); }, 2200); return; }
+      var first = i === 0;
+      focusZ(sl, F[i], zoom, first ? 3.6 : 2.4);   // 最初はゆ〜っくり寄る
+      i++;
+      phS.t = setTimeout(step, (first ? 3.6 : 2.4) * 1000 + 1500);
+    })();
+  }
   function closeQ(silent) {
     clearTimeout(opening); opening = 0; clearInterval(timer); clearTimeout(winT); winning = false; $('.qd-win').hidden = true;
     var v = qMedia.querySelector('video'); if (v) try { v.pause(); } catch (e) {}
+    stopPh();
     if (qd.hidden) { cur = 0; return; }
     qd.hidden = true; qd.classList.remove('open');
     var was = cur; cur = 0;
@@ -906,9 +1052,9 @@
   // 同じ端末で別のタブ・窓に開いていても、得点をそろえる
   window.addEventListener('storage', function (e) {
     if (e.key !== KEY || !e.newValue) return;
-    try { var v = JSON.parse(e.newValue); ['scores', 'names', 'opened', 'gave', 'game', 'custom', 'since', 'seed', 'cols', 'radj', 'rup', 'spd'].forEach(function (k) { if (v[k] !== undefined) S[k] = v[k]; }); if (!okCols(S.cols)) S.cols = DEF_COLS.slice(); if (!okAdj(S.radj)) S.radj = [0, 0, 0, 0]; applyCols(); paintRanks(); paintSpd(); } catch (x) { return; }
+    try { var v = JSON.parse(e.newValue); ['scores', 'names', 'opened', 'gave', 'game', 'custom', 'since', 'seed', 'cols', 'radj', 'rup', 'spd', 'ord', 'sheet'].forEach(function (k) { if (v[k] !== undefined) S[k] = v[k]; }); if (!okCols(S.cols)) S.cols = DEF_COLS.slice(); if (!okAdj(S.radj)) S.radj = [0, 0, 0, 0]; applyCols(); paintRanks(); paintSpd(); } catch (x) { return; }
     var ci = track.querySelector('.kk-custom'); if (ci && document.activeElement !== ci) ci.value = S.custom || '';
-    paintCells(); paintTeams();
+    paintSheet(false); paintTeams();
     if (document.body.getAttribute('data-mode') === 'kikaku') snapGame(false);
   });
 
@@ -985,7 +1131,7 @@
     for (var r = 0; r < 4; r++) paintRank(r, 'up');
     if (onBoard()) {
       var k = 0;
-      for (var n = 1; n <= N; n++) if (S.opened[n] >= 0) (function (n, t, d) { setTimeout(function () { burst(n, t); }, d); })(n, S.opened[n], Math.min(k++, 30) * 45);
+      for (var n = base() + 1; n <= base() + N; n++) if (S.opened[n] >= 0) (function (n, t, d) { setTimeout(function () { burst(n, t); }, d); })(n, S.opened[n], Math.min(k++, 30) * 45);
     }
   }
   rBtn.addEventListener('click', function () {
@@ -1029,7 +1175,7 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { ping(); poll(); } });
   window.addEventListener('pagehide', function () { ping('bye'); });
 
-  paintCells(); paintTeams(); paintMenu(); paintAdmin(); paintLive();
+  paintSheet(false); paintTeams(); paintMenu(); paintAdmin(); paintLive();
   ping(); poll();
   var h = location.hash.slice(1);
   if (h === 'board' || h === 'score' || h === 'kikaku' || h === 'ren') document.body.setAttribute('data-mode', h);

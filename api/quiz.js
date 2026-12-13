@@ -1,5 +1,6 @@
 /* relics 企画ブース（2026.12.19 早押し60問クイズ）の得点を、みんなの画面にそろえる
-   GET  /api/quiz                      → { ok, v, meta:{names,game,custom,at,q,qs,spd,cols?}, game:{scores,opened,gave,since,seed,radj,rup}|null, here, now }
+   GET  /api/quiz                      → { ok, v, meta:{names,game,custom,at,q,qs,spd,sheet,cols?}, game:{scores,opened,gave,since,seed,radj,rup,ord}|null, here, now }
+        マスの番号は「シート×30＋マス」（1〜90）。ord はマスごとの「そのシートで何枚目に開いたか」（中身はこの順番で決まる）。sheet はいま管理人が出しているシート
         meta.q はいま管理人が開いている問題の番号（0＝開いていない）、qs は開くたび・もう一度読むたびに増える数。みんなの画面で同じ演出を出す
         見る人の画面は数秒ごとにこれを読む。CDN に1秒だけ置くので、人数が増えても Redis はほとんど増えない
    POST /api/quiz {act:"here", id}     → { ok, here }  ページを開いている人の合図（20秒ごと）。45秒こなければ数えない
@@ -51,6 +52,9 @@ function tidy(s) {
   const radj = Array.isArray(s.radj) && s.radj.length === 4 && s.radj.every(v => int(v, -3, 3) !== null) ? s.radj.map(v => int(v, -3, 3)) : [0, 0, 0, 0];
   const rup = {};
   if (s.rup && typeof s.rup === 'object') for (const k in s.rup) { const n = int(k, 1, 100), u = int(s.rup[k], -1, 1); if (n !== null && u) rup[n] = u; }
+  const ord = {};
+  if (s.ord && typeof s.ord === 'object') for (const k in s.ord) { const n = int(k, 1, 100), o = int(s.ord[k], 1, 30); if (n !== null && o !== null && opened[n] !== undefined) ord[n] = o; }
+  const sheet = int(s.sheet, 1, 3) || 1;
   const spd = int(s.spd, 1, 5) || 3;   // 問題文が流れる速さ（管理人が決める）   // おばけと特別なマス（指定ジャンプ・ジャンプカード）の置き場所を決める数。ゲームごとに管理人の画面で決める
   // チームの色（管理人が変えられる）。#rrggbb を4つ、同じ色は2チームに使えない。形が違えば送らない（画面は元の色のまま）
   let cols = Array.isArray(s.cols) && s.cols.length === 4 && s.cols.every(c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) ? s.cols.map(c => c.toLowerCase()) : null;
@@ -58,7 +62,7 @@ function tidy(s) {
   let since = int(s.since, 0, Date.now() + 60e3) || 0;
   const used = scores.some(v => v !== 0) || Object.keys(opened).length > 0 || radj.some(v => v !== 0);
   if (!used) since = 0; else if (!since || Date.now() - since > LIFE) since = Date.now();
-  return { meta: { names, game, custom, q, qs, spd, at: Date.now(), ...(cols ? { cols } : {}) }, game: used ? { scores, opened, gave, since, seed, radj, rup } : null };
+  return { meta: { names, game, custom, q, qs, spd, sheet, at: Date.now(), ...(cols ? { cols } : {}) }, game: used ? { scores, opened, gave, since, seed, radj, rup, ord } : null };
 }
 
 module.exports = async function handler(req, res) {

@@ -617,3 +617,44 @@ body[data-role=admin] .qd-br{display:block;flex-basis:100%;height:0}   /* 管理
   .mc.loss .mc-num{animation:numdip .6s ease-out}
 }
 @media (hover:hover) and (pointer:fine) and (min-width:900px) and (prefers-reduced-motion:reduce){.m-corners.ready .mc{transition:none}.m-corners.in .mc{animation:none}}
+
+/* ===== 30マス × シート3つ（2026-12-13、オーナーの指示） ===== */
+.grid{grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr);gap:max(5px,1cqh)}
+.cell{font-size:clamp(14px,7cqh,46px);border-radius:max(6px,1.4cqh)}
+.cell.spc{font-size:clamp(16px,8cqh,52px)}
+/* シートごとのマスの色（切りかえたとわかるように、3つとも別の色） */
+.grid[data-sheet="1"] .cell:not(.done):not(.won):not(.memo){background:linear-gradient(180deg,#efe4c4,#cbb98c);color:#4a3a1c}
+.grid[data-sheet="2"] .cell:not(.done):not(.won):not(.memo){background:linear-gradient(180deg,#dde8ef,#a9bccb);color:#25384a}
+.grid[data-sheet="3"] .cell:not(.done):not(.won):not(.memo){background:linear-gradient(180deg,#efdad6,#c7a39d);color:#4f2a25}
+/* シートの切りかえ（管理人だけ） */
+.b-sheet{display:none;flex:none;align-items:center;gap:2px;padding:2px;border:1.5px solid var(--line);border-radius:999px;background:#ffffff08}
+body[data-role=admin] .b-sheet{display:flex}
+.b-sheet span{padding:0 max(4px,.6cqw) 0 max(8px,1cqw);font-size:clamp(10px,2.8cqh,13px);color:var(--sub);letter-spacing:.06em}
+.b-sheet button{min-width:max(28px,6cqh);height:max(28px,6cqh);padding:0;border:0;border-radius:999px;background:none;color:var(--sub);font:700 clamp(12px,3.4cqh,16px)/1 var(--mono);transition:background .2s,color .2s,transform .15s}
+.b-sheet button:active{transform:scale(.92)}
+.b-sheet button[data-sh="1"][aria-checked=true]{background:#e2d3a6;color:#3b2c10}
+.b-sheet button[data-sh="2"][aria-checked=true]{background:#c3d3df;color:#1d3042}
+.b-sheet button[data-sh="3"][aria-checked=true]{background:#dcbab4;color:#45221d}
+.qd-kind[data-k=lend]{color:#cfc3a8;background:#ffffff0d;font-size:clamp(11px,3.4cqh,17px)}
+.qd-kind[data-k=tasuke]{color:#7fe0a0}
+
+/* 写真の問題：スワイプ（タップ）で次の写真、「アニメ」で顔に寄る */
+.qd-in.has-ph .qd-body{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+.qd-in.has-ph.plain .qd-text{padding:max(10px,4cqh) max(8px,1.6cqw)}
+.qd-media:has(.ph){display:block;place-items:initial}
+.ph{position:relative;width:100%;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.ph-t{display:flex;height:100%;min-height:0;transition:transform .5s var(--ease-out);touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
+.ph-s{position:relative;flex:0 0 100%;height:100%;overflow:hidden}
+.ph-z{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;will-change:transform}
+.qd-media .ph-z img{width:100%;height:100%;max-width:none;max-height:none;object-fit:fill;display:block;pointer-events:none}
+.ph-ph{display:none}
+.ph-s.ph-none .ph-z{display:none}
+.ph-s.ph-none .ph-ph{display:grid;place-items:center;position:absolute;inset:max(8px,2cqh);border:2px dashed #e0b25a55;border-radius:max(8px,2cqh);color:#cfc3a8;font:700 clamp(14px,5cqh,28px)/1 var(--serif);letter-spacing:.1em}
+.ph-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(6px,1.4cqh) max(10px,1.4cqw);background:linear-gradient(180deg,#0000,#000c)}
+.ph-dots{display:flex;gap:8px;margin:0}
+.ph-dots button{width:max(10px,2.4cqh);height:max(10px,2.4cqh);padding:0;border:1.5px solid #e0b25a99;border-radius:50%;background:none;transition:background .25s,transform .25s var(--ease)}
+.ph-dots button[aria-current=true]{background:#e0b25a;transform:scale(1.15)}
+.ph-an{display:inline-flex;align-items:center;gap:.5em;padding:max(5px,1.2cqh) max(12px,1.6cqw);border:1.5px solid #e0b25a8c;border-radius:999px;background:#2b1b0dcc;color:#fff2cf;font:700 clamp(12px,3.6cqh,17px)/1 var(--serif);letter-spacing:.08em;transition:transform .15s,background .2s}
+.ph-an i{font-style:normal;font-size:.8em;color:#e0b25a}
+.ph-an:active{transform:scale(.95)}
+.ph-an:disabled{opacity:.4}
