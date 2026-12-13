@@ -410,7 +410,7 @@ body[data-mode=ren] .ren::after{content:"";position:absolute;inset:0;pointer-eve
 
 .ren-sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;background:#000000a8;opacity:0;transition:opacity .2s}
 .ren-sheet.on{opacity:1}
-.ren-sheet[hidden],.ren-pad[hidden],.ren-view[hidden]{display:none}
+.ren-sheet[hidden],.ren-view[hidden]{display:none}
 .ren-form{width:100%;max-width:600px;margin:0 auto;display:grid;gap:12px;padding:18px 16px calc(16px + env(safe-area-inset-bottom));border:1.5px solid #e0b25a8c;border-bottom:0;border-radius:20px 20px 0 0;background:linear-gradient(180deg,#26170b,#140c06);box-shadow:0 -14px 40px #000c;transform:translateY(24px);transition:transform .25s var(--ease-out)}
 .ren-sheet.on .ren-form{transform:none}
 .ren-sheet-t{margin:0;font:800 18px/1 var(--serif);letter-spacing:.08em;color:#f3e2bd}
@@ -420,9 +420,6 @@ body[data-mode=ren] .ren::after{content:"";position:absolute;inset:0;pointer-eve
 .ren-prev img{display:block;max-width:100%;max-height:150px;border:5px solid #fbf4e2;border-bottom-width:12px;border-radius:2px;transform:rotate(-1.5deg);box-shadow:0 6px 14px #000a}
 .ren-prev-x{position:absolute;right:-10px;top:-10px;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--acc);background:#1d1209;color:var(--ink);font:700 16px/1 var(--mono)}
 .ren-add{display:flex;align-items:center;gap:8px}
-.ren-pick,.ren-draw-open{display:inline-flex;align-items:center;height:38px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;background:#ffffff08;color:var(--ink);font:700 14px/1 var(--serif);cursor:pointer;white-space:nowrap}
-.ren-pick:hover,.ren-draw-open:hover{border-color:#e0b25a88}
-.ren-pick:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 .ren-count{margin-left:auto;font:12px/1 var(--mono);color:var(--sub)}
 .ren-count.over{color:#ff9e88}
 .ren-err{margin:-4px 0 0;min-height:1em;font-size:13px;color:#ffb59e}
@@ -433,19 +430,6 @@ body[data-mode=ren] .ren::after{content:"";position:absolute;inset:0;pointer-eve
 .ren-post{border:0;background:linear-gradient(180deg,#f0c56c,#d49a3a);color:#2a1a0c;box-shadow:0 4px 0 #7a5418,0 0 22px #ff9d3c44}
 .ren-post:active{transform:translateY(2px);box-shadow:0 2px 0 #7a5418}
 
-.ren-pad{position:fixed;inset:0;z-index:50;display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;background:#0d0906;padding:calc(12px + env(safe-area-inset-top)) 12px 0;opacity:0;transition:opacity .2s}
-.ren-pad.on{opacity:1}
-.ren-pad-cv{width:min(calc(100vw - 52px),calc((100dvh - 150px) * 1.5));aspect-ratio:3/2;height:auto;border-radius:4px;touch-action:none;cursor:crosshair;
-  background:radial-gradient(70% 55% at 28% 22%,#ffffff0d,#0000 70%),linear-gradient(160deg,#2c4a3b,#1b3428 55%,#14281e);box-shadow:0 0 0 12px #6b4a24,0 0 0 14px #3a2410,0 20px 50px #000c}
-.ren-pad-tools{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px;width:100%;max-width:560px;padding:16px 0 calc(12px + env(safe-area-inset-bottom))}
-.ren-pad-clr{justify-self:end}
-.ren-chalks{display:flex;gap:6px}
-.ren-chalks button{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:#ffffff06}
-.ren-chalks button[aria-checked=true]{border-color:var(--acc);background:#e0b25a22;box-shadow:0 0 14px #ff9d3c33}
-.ren-chalks i{width:26px;height:9px;border-radius:3px;background:var(--c);transform:rotate(-24deg);box-shadow:0 0 8px var(--c),inset 0 -2px 0 #0003}
-.ren-eraser{width:26px;height:16px;border-radius:3px;background:linear-gradient(180deg,#c9a46a 0 45%,#3b3b44 45%);box-shadow:0 2px 0 #0006;transform:rotate(-12deg)}
-.ren-pad-tools>button{height:46px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--sub);font:700 15px/1 var(--serif);white-space:nowrap}
-.ren-pad-tools .ren-pad-ok{border:0;background:linear-gradient(180deg,#f0c56c,#d49a3a);color:#2a1a0c;font-size:17px;box-shadow:0 4px 0 #7a5418}
 
 .ren-view{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#000000e6;opacity:0;transition:opacity .2s;cursor:zoom-out}
 .ren-view.on{opacity:1}

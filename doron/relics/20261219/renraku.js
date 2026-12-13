@@ -1,9 +1,8 @@
 /* relics 企画ブース：連絡（だれでも書けて、みんなが見られる掲示板）
-   ・新しい連絡が上に積み重なる。横長のカードに文字・写真・イラスト（チョークで描く）
+   ・新しい連絡が上に積み重なる。横長のカードに文字（写真とイラストはオーナーの指示で外した。前に貼った画像つきの連絡はそのまま出る）
    ・カードをタップすると、だれでも書きかえられる（ロック中は外してから）。長押しで持ち上げて並べかえ。横にスワイプで消す（数秒は「もどす」で取り消せる）。ロック中はロックを外すまで消せない
    ・10回に1回くらい、書いた連絡が古びた紙になって出てくる（カードの番号で決まるので、みんなの画面で同じ）
    ・時刻は1時間までは「◯秒前・◯分前」、それより前は 18:24:35 の形（日がちがえば 12/19 18:24:35）
-   ・写真は端末で縮小（長い辺1000pxの JPEG、約180KBまで）してから送る
    ・同期は得点板が先。連絡を開いているときは3秒ごと、メニューでは15秒ごとに読み、ほかの画面では読まない */
 (function () {
   'use strict';
@@ -11,7 +10,7 @@
   var root = $('.ren'); if (!root) return;
   var list = $('.ren-list'), empty = $('.ren-empty'), toastEl = $('.ren-toast'), sub = $('.m-ren-sub');
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var COLORS = ['#f4f1e8', '#f6d94a', '#ef6a5b'], PINS = ['var(--t0)', 'var(--t1)', 'var(--t2)', 'var(--t3)'];
+  var PINS = ['var(--t0)', 'var(--t1)', 'var(--t2)', 'var(--t3)'];
   var AKEY = 'relics-quiz-admin';
 
   var items = [], nodes = {}, srvAt = 0, off = 0, mode = 'menu', ops = 0, drag = null;
@@ -366,7 +365,7 @@
 
   /* ---------- 書く ---------- */
   var sheet = $('.ren-sheet'), form = $('.ren-form'), ta = $('textarea', form), count = $('.ren-count'), err = $('.ren-err');
-  var prev = $('.ren-prev'), prevImg = $('img', prev), file = $('.ren-pick input'), shot = null;
+  var prev = $('.ren-prev'), prevImg = $('img', prev), shot = null;
   var editing = null, sheetT = $('.ren-sheet-t'), postBtn = $('.ren-post');
   function sheetMode(ed) {
     editing = ed;
@@ -375,7 +374,7 @@
   }
   function openEdit(it) {
     sheetMode(it);
-    ta.value = it.t || ''; file.value = ''; paintCount();
+    ta.value = it.t || ''; paintCount();
     var src = it.src || (it.im ? '/api/quiz?im=' + it.im : '');
     setShot(src ? { url: src, w: it.w, h: it.h, keep: true } : null);
     openSheet();
@@ -393,41 +392,18 @@
     shot = s; prev.hidden = !s;
     if (s) prevImg.src = s.url; else prevImg.removeAttribute('src');
   }
-  function resetForm() { ta.value = ''; setShot(null); file.value = ''; paintCount(); }
+  function resetForm() { ta.value = ''; setShot(null); paintCount(); }
   function paintCount() { var n = Array.from(ta.value).length; count.textContent = n + '/140'; count.classList.toggle('over', n > 140); }
   $('.ren-new').addEventListener('click', function () { if (editing) { sheetMode(null); resetForm(); } openSheet(); });
   $('.ren-cancel').addEventListener('click', closeSheet);
   sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
   ta.addEventListener('input', paintCount);
-  $('.ren-prev-x').addEventListener('click', function () { setShot(null); file.value = ''; });
-  file.addEventListener('change', function () {
-    var f = file.files && file.files[0]; if (!f) return;
-    err.textContent = '写真を小さくしています…';
-    var u = URL.createObjectURL(f), im = new Image();
-    im.onload = function () { shrink(im, im.naturalWidth, im.naturalHeight).then(function (s) { URL.revokeObjectURL(u); err.textContent = ''; setShot(s); }); };
-    im.onerror = function () { URL.revokeObjectURL(u); err.textContent = 'この写真は読みこめませんでした。'; };
-    im.src = u;
-  });
-  // 長い辺1000pxの JPEG にして、約180KB をこえたら、さらに小さくする
-  function shrink(src, w0, h0) {
-    return new Promise(function (ok) {
-      var max = 1000, q = .74, out;
-      for (var k = 0; k < 7; k++) {
-        var s = Math.min(1, max / Math.max(w0, h0)), w = Math.max(16, Math.round(w0 * s)), h = Math.max(16, Math.round(h0 * s));
-        var c = document.createElement('canvas'); c.width = w; c.height = h;
-        var g = c.getContext('2d'); g.fillStyle = '#120b05'; g.fillRect(0, 0, w, h); g.drawImage(src, 0, 0, w, h);
-        out = { url: c.toDataURL('image/jpeg', q), w: w, h: h };
-        if (out.url.length <= 230000) break;
-        max = Math.round(max * .82); q = Math.max(.5, q - .06);
-      }
-      ok(out);
-    });
-  }
+  $('.ren-prev-x').addEventListener('click', function () { setShot(null); });   // 前に貼った画像をなおすときに外せる
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var t = ta.value.trim();
     if (Array.from(t).length > 140) { err.textContent = '140字までです。'; return; }
-    if (!t && !shot) { err.textContent = '文字か画像を入れてください。'; ta.focus(); return; }
+    if (!t && !shot) { err.textContent = '文字を入れてください。'; ta.focus(); return; }
     if (editing) { saveEdit(editing, t); return; }
     var it = { i: rid(), t: t, im: '', src: shot ? shot.url : '', w: shot ? shot.w : 0, h: shot ? shot.h : 0, lk: 0, o: now() + 1e6, at: now(), pend: 1 };
     var draft = { t: ta.value, shot: shot };
@@ -474,50 +450,12 @@
     });
   }
 
-  /* ---------- イラストを描く（チョーク） ---------- */
-  var pad = $('.ren-pad'), pcv = $('.ren-pad-cv'), pg = pcv.getContext('2d'), pc = 0, pts = null, padDirty = false;
-  function openPad() { pad.hidden = false; requestAnimationFrame(function () { pad.classList.add('on'); }); }
-  function closePad() { if (pad.hidden) return; pad.classList.remove('on'); setTimeout(function () { pad.hidden = true; }, reduce ? 0 : 200); }
-  $('.ren-draw-open').addEventListener('click', openPad);
-  $('.ren-pad-x').addEventListener('click', closePad);
-  $('.ren-pad-clr').addEventListener('click', function () { pg.clearRect(0, 0, pcv.width, pcv.height); padDirty = false; });
-  pad.querySelectorAll('.ren-chalks button').forEach(function (b) {
-    b.addEventListener('click', function () {
-      pc = +b.getAttribute('data-c');
-      pad.querySelectorAll('.ren-chalks button').forEach(function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
-    });
-  });
-  function padPt(e) { var r = pcv.getBoundingClientRect(); return [(e.clientX - r.left) * pcv.width / r.width, (e.clientY - r.top) * pcv.height / r.height]; }
-  function seg(a, b) {
-    pg.save(); pg.lineCap = 'round'; pg.lineJoin = 'round';
-    if (pc === 3) { pg.globalCompositeOperation = 'destination-out'; pg.lineWidth = 56; pg.strokeStyle = '#000'; pg.beginPath(); pg.moveTo(a[0], a[1]); pg.lineTo(b[0], b[1]); pg.stroke(); }
-    else {
-      var col = COLORS[pc]; pg.strokeStyle = col;
-      pg.beginPath(); pg.moveTo(a[0], a[1]); pg.lineTo(b[0] + .01, b[1] + .01);
-      pg.globalAlpha = .25; pg.lineWidth = 17; pg.stroke();
-      pg.globalAlpha = .92; pg.lineWidth = 10; pg.shadowColor = col; pg.shadowBlur = 4; pg.stroke();
-    }
-    pg.restore();
-  }
-  pcv.addEventListener('pointerdown', function (e) { e.preventDefault(); try { pcv.setPointerCapture(e.pointerId); } catch (x) {} pts = padPt(e); seg(pts, pts); padDirty = true; });
-  pcv.addEventListener('pointermove', function (e) { if (!pts) return; var p = padPt(e); seg(pts, p); pts = p; });
-  pcv.addEventListener('pointerup', function () { pts = null; });
-  pcv.addEventListener('pointercancel', function () { pts = null; });
-  $('.ren-pad-ok').addEventListener('click', function () {
-    if (!padDirty) { closePad(); return; }
-    var c = document.createElement('canvas'); c.width = pcv.width; c.height = pcv.height;
-    var g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, c.width, c.height);
-    gr.addColorStop(0, '#2c4a3b'); gr.addColorStop(.55, '#1b3428'); gr.addColorStop(1, '#14281e');
-    g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height); g.drawImage(pcv, 0, 0);
-    shrink(c, c.width, c.height).then(function (s) { setShot(s); closePad(); });
-  });
-
   /* ---------- 画像を大きく ---------- */
   var view = $('.ren-view');
   function openView(src) { $('img', view).src = src; view.hidden = false; requestAnimationFrame(function () { view.classList.add('on'); }); }
   function closeView() { if (view.hidden) return; view.classList.remove('on'); setTimeout(function () { view.hidden = true; }, reduce ? 0 : 200); }
   view.addEventListener('click', closeView);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeView(); closePad(); closeSheet(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeView(); closeSheet(); } });
 
   /* 豆電球（パーティの飾り） */
   var lights = $('.ren-lights');
