@@ -674,3 +674,11 @@ body[data-role=admin] .st-live[aria-checked=true] i{background:#ff5a3c;box-shado
 @keyframes liveon{70%,100%{box-shadow:0 0 0 max(6px,1.6cqh) #ff5a3c00}}
 /* すぐ反映のあいだ、「確定」は送れなかったときだけ光る（ふだんは控えめに） */
 body.is-live[data-role=admin] .st-ok.on{animation:none}
+
+/* 問題の声：ブラウザに止められて流せなかったときだけ出る（押すと流れる） */
+.qd-body{position:relative}
+.qd-voice{position:absolute;z-index:6;right:max(6px,1cqw);bottom:max(6px,1cqh);display:inline-flex;align-items:center;gap:.45em;padding:max(7px,1.6cqh) max(14px,2cqw);border:1.5px solid #e0b25a;border-radius:999px;background:#2b1b0de6;color:#fff2cf;font:700 clamp(13px,3.8cqh,18px)/1 var(--serif);letter-spacing:.06em;box-shadow:0 0 0 0 #e0b25a88,0 6px 16px #0008;animation:vowait 1.6s ease-out infinite}
+.qd-voice[hidden]{display:none}
+.qd-voice svg{width:1.25em;height:1.25em;color:#e0b25a}
+.qd-voice:active{transform:scale(.95)}
+@keyframes vowait{70%,100%{box-shadow:0 0 0 max(8px,2cqh) #e0b25a00,0 6px 16px #0008}}

@@ -159,7 +159,7 @@
     });
     if (!first && !winning) {
       if (q2 && (q2 !== rq || qs2 !== rqs)) {
-        if (q2 === cur && !qd.hidden) karaoke(q(q2).text);     // もう一度読む
+        if (q2 === cur && !qd.hidden) { karaoke(q(q2).text); playVoice(q(q2).voice); }     // もう一度読む
         else openQ(q2, onBoard() ? cellOf(q2) : null);
       } else if (!q2 && rq && cur === rq) closeQ(true);   // 自分で開いた出題ずみの問題は、管理人がとじても閉じない
     } else if (first && q2 && document.body.getAttribute('data-mode') !== 'menu') openQ(q2, null);
@@ -203,7 +203,7 @@
     var card = x.card === 'jama' || x.card === 'tasuke' ? x.card : '';
     var ph = Array.isArray(x.photos) && x.photos.length ? { src: x.photos.map(String), faces: Array.isArray(x.faces) ? x.faces : [] } : null;
     return { text: x.q != null ? String(x.q) : '', pt: card ? Number(x.pt) || 0 : Number(x.pt) > 0 ? Number(x.pt) : 10, media: media, ph: ph, card: card, dbl: !!x.double, rk: x.rank === 1 || x.rank === -1 ? x.rank : 0,
-      pic: x.pic ? String(x.pic) : '', art: ARTS.indexOf(x.art) >= 0 ? x.art : '', sp: '', gh: k % GN, k: k, lend: it ? it.lend : 0 };
+      pic: x.pic ? String(x.pic) : '', voice: x.voice ? String(x.voice) : '', art: ARTS.indexOf(x.art) >= 0 ? x.art : '', sp: '', gh: k % GN, k: k, lend: it ? it.lend : 0 };
   }
   /* ---------- 開いた順番で中身を決める（ゲームごとの数 S.seed とシートで決まるので、管理人と見る人で同じになる） ---------- */
   function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -330,6 +330,28 @@
   var SND = { open: function () { tone([880, 1318.5], .11, 'triangle', .2); }, tap: function () { tone([660], .05, 'sine', .12); },
     up: function () { tone([784, 1046.5], .07, 'triangle', .16); }, down: function () { tone([392, 311], .08, 'sine', .14); },
     win: function () { tone([784, 988, 1318.5], .09, 'triangle', .18); } };
+  /* ---------- 問題の声（questions.js の voice に mp3 を書いた問題だけ。開くと流れ、「もう一度読む」でもう一度。2026-12-13 オーナーの指示） ---------- */
+  var vo = null, voBtn = null, SILENT = 'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+  function voEl() { if (!vo) { vo = new Audio(); vo.preload = 'auto'; } return vo; }
+  // スマホやPCのブラウザは、画面を一度も押していないと音を出させない。最初に押したときに、無音を鳴らして許可をもらっておく
+  function voUnlock() {
+    var a = voEl(); if (a.src && !/^data:/.test(a.src)) return;
+    a.muted = true; a.src = SILENT;
+    var p = a.play(); if (p && p.then) p.then(function () { if (a.src === SILENT) { a.pause(); a.muted = false; } }, function () { if (a.src === SILENT) a.muted = false; });
+  }
+  document.addEventListener('pointerdown', voUnlock, { once: true, capture: true });
+  document.addEventListener('keydown', voUnlock, { once: true, capture: true });
+  function stopVoice() { if (vo) { try { vo.pause(); } catch (e) {} } if (voBtn) voBtn.hidden = true; }
+  function playVoice(src) {
+    stopVoice();
+    if (!src) return;
+    var a = voEl(); a.muted = false;
+    if (a.getAttribute('data-src') !== src) { a.src = src; a.setAttribute('data-src', src); }
+    try { a.currentTime = 0; } catch (e) {}
+    var p = a.play();
+    // 流せなかったとき（まだ画面を押していない見る人の画面など）は、問題の右上に「声を流す」ボタンを出す
+    if (p && p.catch) p.catch(function () { if (voBtn && cur && !qd.hidden) voBtn.hidden = false; });
+  }
 
   /* ---------- 画面の切りかえ ---------- */
   var fsByUs = false;
@@ -613,7 +635,7 @@
       qd.hidden = false; qd.classList.remove('open'); void qd.offsetWidth; qd.classList.add('open');
       paintQTeams();
       $('.qd-x').focus({ preventScroll: true });
-      setTimeout(function () { if (cur === n && !qd.hidden) karaoke(d.text); }, reduce ? 0 : 480);
+      setTimeout(function () { if (cur === n && !qd.hidden) { karaoke(d.text); playVoice(d.voice); } }, reduce ? 0 : 480);
     }, reduce || !c ? 0 : 230);
   }
   var qMedia = $('.qd-media');
@@ -720,7 +742,7 @@
   function closeQ(silent) {
     clearTimeout(opening); opening = 0; clearInterval(timer); clearTimeout(winT); winning = false; $('.qd-win').hidden = true;
     var v = qMedia.querySelector('video'); if (v) try { v.pause(); } catch (e) {}
-    dropPh();
+    dropPh(); stopVoice();
     if (qd.hidden) { cur = 0; return; }
     qd.hidden = true; qd.classList.remove('open');
     var was = cur; cur = 0;
@@ -768,7 +790,9 @@
     roll(o, from, S.scores[o]); rolling = o; paintTeams(o); rolling = -1; paintCell(n); paintRanks();
   });
   $('.qd-x').addEventListener('click', function () { closeQ(); });
-  $('.qd-again').addEventListener('click', function () { karaoke(q(cur).text); if (admin) { qs++; markPending(); } });
+  $('.qd-again').addEventListener('click', function () { karaoke(q(cur).text); playVoice(q(cur).voice); if (admin) { qs++; markPending(); } });
+  voBtn = $('.qd-voice');
+  if (voBtn) voBtn.addEventListener('click', function (e) { e.stopPropagation(); if (cur) { voBtn.hidden = true; playVoice(q(cur).voice); } });
   // 正解の発表：チームの色で「正解！」が大きく出てから、問題がとじる
   var winT = 0, winning = false;
   function showWin(n, t, done) {
