@@ -140,6 +140,9 @@
   <url><loc>https://www.givetex.org/apps/ionstep/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/ionstep/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/ionstep/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/janmoney/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/janmoney/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/janmoney/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/kuragoyomi/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/kuragoyomi/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/kuragoyomi/support/</loc><priority>0.5</priority></url>
@@ -155,6 +158,7 @@
   <url><loc>https://www.givetex.org/apps/paperstory/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/paperstory/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/paperstory/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/pokephysics/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/telopper/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/telopper/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/telopper/support/</loc><priority>0.5</priority></url>
@@ -182,7 +186,4 @@
   <url><loc>https://www.givetex.org/game/moon-school/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/game/seven-wonders-two/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/note/posts/about-this-booth.html</loc><priority>0.5</priority></url>
-  <url><loc>https://www.givetex.org/apps/janmoney/</loc><priority>0.5</priority></url>
-  <url><loc>https://www.givetex.org/apps/janmoney/privacy/</loc><priority>0.5</priority></url>
-  <url><loc>https://www.givetex.org/apps/janmoney/support/</loc><priority>0.5</priority></url>
 </urlset>
