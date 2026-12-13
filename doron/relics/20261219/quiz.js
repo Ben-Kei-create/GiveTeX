@@ -724,7 +724,8 @@
     corners.hidden = !on; cBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
     document.body.classList.toggle('corners-on', on);
     if (!keep) try { localStorage.setItem(CKEY, on ? '1' : '0'); } catch (e) {}
-    if (on) { corners.classList.remove('in'); void corners.offsetWidth; corners.classList.add('in'); paintCorners(); }
+    corners.classList.remove('ready');   // 出した直後は角から角へすべらせない（順位が変わったときだけ動かす）
+    if (on) { paintCorners(); corners.classList.remove('in'); void corners.offsetWidth; corners.classList.add('in'); requestAnimationFrame(function () { requestAnimationFrame(function () { corners.classList.add('ready'); }); }); }
   }
   if (cBtn) {
     cBtn.addEventListener('click', function () { setCorners(corners.hidden); });

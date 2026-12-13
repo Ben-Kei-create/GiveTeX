@@ -595,8 +595,8 @@ body[data-role=admin] .qd-br{display:block;flex-basis:100%;height:0}   /* 管理
   body[data-mode=menu] .m-corners:not([hidden]){display:block;position:fixed;inset:0;z-index:1;pointer-events:none;
     --gap:clamp(14px,1.8vw,28px);--w:min(400px,calc((100vw - 520px) / 2 - var(--gap) * 2));--h:min(320px,calc((100vh - var(--gap) * 3) / 2))}
   .mc{position:absolute;left:var(--gap);top:var(--gap);width:var(--w);height:var(--h);container-type:size;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:10px;padding:clamp(14px,1.5vw,22px) clamp(16px,1.6vw,24px) clamp(10px,1.1vw,16px);border:2px solid #e0b25a55;border-left:clamp(8px,.9vw,14px) solid var(--tc);border-radius:clamp(14px,1.6vw,24px);
-    background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--tc) 26%,transparent),transparent 62%),linear-gradient(180deg,#1f140ae6,#130b05e6);box-shadow:inset 0 1px 0 #ffe7b314,0 14px 34px #000a;
-    transition:left .8s cubic-bezier(.2,.9,.25,1),top .8s cubic-bezier(.2,.9,.25,1)}
+    background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--tc) 26%,transparent),transparent 62%),linear-gradient(180deg,#1f140ae6,#130b05e6);box-shadow:inset 0 1px 0 #ffe7b314,0 14px 34px #000a}
+  .m-corners.ready .mc{transition:left .8s cubic-bezier(.2,.9,.25,1),top .8s cubic-bezier(.2,.9,.25,1)}
   .mc[data-q="1"]{left:calc(100vw - var(--gap) - var(--w))}
   .mc[data-q="2"]{top:calc(100vh - var(--gap) - var(--h))}
   .mc[data-q="3"]{left:calc(100vw - var(--gap) - var(--w));top:calc(100vh - var(--gap) - var(--h))}
@@ -616,4 +616,4 @@ body[data-role=admin] .qd-br{display:block;flex-basis:100%;height:0}   /* 管理
   .mc.gain .mc-num{animation:numpop .7s var(--ease-out)}
   .mc.loss .mc-num{animation:numdip .6s ease-out}
 }
-@media (hover:hover) and (pointer:fine) and (min-width:900px) and (prefers-reduced-motion:reduce){.mc{transition:none}.m-corners.in .mc{animation:none}}
+@media (hover:hover) and (pointer:fine) and (min-width:900px) and (prefers-reduced-motion:reduce){.m-corners.ready .mc{transition:none}.m-corners.in .mc{animation:none}}
