@@ -152,6 +152,7 @@ def jdate(iso):
 
 # ---------------- データ ----------------
 RELEASED = [
+ ('/apps/doparika/', '/apps/doparika/images/icon.png?v=20261213', 'ドパリカ！', '地球・宇宙・深海をめぐりながら、2択クイズで中学理科を学ぼう。', 'https://apps.apple.com/us/app/%E3%83%89%E3%83%91%E3%83%AA%E3%82%AB/id6826456430'),
  ('/apps/ionstep/', '/apps/ionstep/images/icon.jpg', 'イオンステップ', '高校化学の電気分解と酸化・還元を、反応式を組み立てながら学ぶ。', 'https://apps.apple.com/jp/app/id6821881917'),
  ('/apps/heydrum/', '/apps/heydrum/images/icon.jpg', 'HeyDrum！', 'ドラムの合図のあとで文章を読み上げる。白い画面に大きな文字。', 'https://apps.apple.com/jp/app/id6824921157'),
  (None, '/assets/store/awstudy-clf.jpg', 'AWSTUDY(CLF)', 'AWSの基礎を2択クイズで。3ステージ・全60問、回答ごとにポイント解説。', 'https://apps.apple.com/jp/app/id6819971113'),
@@ -163,6 +164,7 @@ RELEASED = [
  ('/apps/paperstory/', '/apps/paperstory/images/icon.jpg', 'PaperStory', '紙を引き出して読む、物語のアプリ。', 'https://apps.apple.com/jp/app/id6829360362'),
 ]
 DEV = [
+ ('janmoney', 'ジャン・マネー', 'じゃんけんでお金を積み上げるクリッカー。'),
  ('aws-saa-dojo', 'SAA 設計道場', 'AWS設計判断トレーナー。10問ずつ何度でも。'),
  ('minigamer', 'MiniGamer', '本棚から選んですぐ遊べるミニゲーム集。'),
  ('kuragoyomi', '蔵ごよみ', '日本酒を1日ひとつ、約60日で学ぶ。'),
@@ -171,10 +173,9 @@ DEV = [
  ('zayping', 'Zayping', '雑学の一文をタイプするMac向けゲーム。'),
  ('terra', 'TERRA', '世界の7人の選択をたどるMac向け物語。'),
  ('yomuemo', 'よむエモ', '名作文学を、感情で読む。'),
- ('doparika', 'ドパリカ！', '理科の2択クイズで地球・宇宙・深海を探索。App Storeへ申請済み。'),
  ('telopper', 'テロッパー', '会話を字幕と番組風の解説テロップに。'),
 ]
-DEV_STATUS = {'doparika': '申請済み', 'telopper': '開発中'}
+DEV_STATUS = {'telopper': '開発中'}
 ARTICLES = [
  ('/articles/ai-team-app-development.html', 'AIと分業してiPhoneアプリをつくる方法｜企画は人、実装はAI【実例つき】'),
  ('/articles/ai-book-illustration-rules.html', 'AIで本の挿絵をつくるときの5つのルール｜1プロンプト＝1枚で迷わない'),
@@ -572,7 +573,7 @@ document.write(rGreeting());
   ('素カフェ（無料）', N_SOZAI, '品', '/socafe/', ''), ('教材プリント', N_STUDY, '点', '/socafe/', ''), ('ボードゲーム', 9, '種', '/game/board/', ''), ('映画の候補', N_WATCH, '本', '/movie/#watched', '')])}</ul>
 <p class="r-small r-center">最終更新日：{UPDATED}</p>'''
     apps_icons = ''.join(icon(h or s, img, n, '★公開中', ext=not h) for h, img, n, d, s in RELEASED)
-    apps_icons += ''.join(icon(f'/apps/{k}/', f'/apps/{k}/images/icon.png' if k == 'doparika' else f'/apps/{k}/images/icon.jpg', n, DEV_STATUS.get(k, '準備中'), dev=True) for k, n, d in DEV)
+    apps_icons += ''.join(icon(f'/apps/{k}/', f'/apps/{k}/images/icon.jpg', n, DEV_STATUS.get(k, '準備中'), dev=True) for k, n, d in DEV)
     shelf = ''.join(book(*b) for k in BOOKS['cats'] for b in BOOKS['books'][k][:2])
     diary_top = ''.join(diary_entry(d) for d in DIARY[:3])
     arts = ''.join(f'<li><a href="{h}">{E(t)}</a></li>' for h, t in ARTICLES)
