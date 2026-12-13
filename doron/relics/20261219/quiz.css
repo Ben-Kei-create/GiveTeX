@@ -658,3 +658,19 @@ body[data-role=admin] .b-sheet{display:flex}
 .ph-an i{font-style:normal;font-size:.8em;color:#e0b25a}
 .ph-an:active{transform:scale(.95)}
 .ph-an:disabled{opacity:.4}
+
+/* 「すぐ反映」：確定の下。オンのあいだは、管理人の操作がそのままみんなの画面に出る */
+.st-live{display:none}
+body[data-role=admin] .st-live{display:grid;justify-items:center;align-content:center;gap:max(2px,.5cqh);position:absolute;z-index:40;
+  left:calc(env(safe-area-inset-left) + max(8px,1.6cqh));top:calc(env(safe-area-inset-top) + max(8px,1.6cqh) + max(44px,12cqh) + max(8px,1.6cqh));
+  width:max(44px,12cqh);padding:max(6px,1.4cqh) 0;border-radius:max(12px,3cqh);border:1.5px solid var(--line);background:#160d06e6;color:var(--sub);
+  box-shadow:0 6px 18px #0009;transition:transform .2s var(--ease),border-color .25s,color .25s,background .25s}
+body[data-role=admin] .st-live:active{transform:scale(.94)}
+body[data-role=admin] .st-live i{width:max(8px,2cqh);height:max(8px,2cqh);border-radius:50%;background:#6b5b45;transition:background .25s,box-shadow .25s}
+body[data-role=admin] .st-live b{font:700 clamp(8px,2.3cqh,12px)/1.1 var(--serif);letter-spacing:.02em;white-space:nowrap}
+body[data-role=admin] .st-live small{font:800 clamp(8px,2.1cqh,11px)/1 var(--mono);letter-spacing:.12em;opacity:.8}
+body[data-role=admin] .st-live[aria-checked=true]{border-color:#e0563b;color:#ffe7d6;background:linear-gradient(180deg,#5a1d12f0,#2c0d07f0)}
+body[data-role=admin] .st-live[aria-checked=true] i{background:#ff5a3c;box-shadow:0 0 0 0 #ff5a3c99;animation:liveon 1.6s ease-out infinite}
+@keyframes liveon{70%,100%{box-shadow:0 0 0 max(6px,1.6cqh) #ff5a3c00}}
+/* すぐ反映のあいだ、「確定」は送れなかったときだけ光る（ふだんは控えめに） */
+body.is-live[data-role=admin] .st-ok.on{animation:none}

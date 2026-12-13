@@ -46,7 +46,7 @@
   function rankOf(t) { return cl3(baseRank(t) + (S.radj[t] || 0)); }
   function shiftRank(t, d) { var a = rankOf(t), b = cl3(a + d); S.radj[t] = Math.max(-3, Math.min(3, S.radj[t] + b - a)); return b - a; }
   // 問題文が流れる速さ（1 とてもゆっくり 〜 5 とてもはやい）。管理人が問題画面で変え、「確定」でみんなの画面もそろう
-  var SPDS = ['かなり遅い', '遅め', 'ふつう', '速め', 'かなり速い'], SPF = [2.1, 1.45, 1, .7, .45];
+  var SPDS = ['かなり遅い', '遅め', 'ふつう', '速め', 'かなり速い'], SPF = [4.2, 2.9, 2, 1.4, .9];   // 2026-12-13 オーナー「速すぎるので今の1/2」で、全段階を半分の速さに
   S.spd = Math.max(1, Math.min(5, Math.round(Number(S.spd)) || 3));
   function used() { return S.scores.some(function (v) { return v !== 0; }) || Object.keys(S.opened || {}).length > 0 || S.radj.some(function (v) { return v !== 0; }); }
   function expired() { return used() && Number(S.since) > 0 && Date.now() - Number(S.since) > LIFE; }
@@ -75,7 +75,22 @@
   // 管理人の操作は、この端末だけに入れておき、「確定」を押したときにまとめてみんなの画面へ送る（オーナーの指示）
   var PKEY = 'relics-quiz-pending', okBtn = null;
   try { dirty = admin && localStorage.getItem(PKEY) === '1'; } catch (e) {}
-  function markPending() { dirty = true; try { localStorage.setItem(PKEY, '1'); } catch (e) {} paintOk(); }
+  // 「すぐ反映」をオンにすると、押したそばからみんなの画面へ送る（遠くのPCを、管理人がスマホで動かすとき用。オーナーの指示）
+  var LKEY = 'relics-quiz-live', live = false, liveBtn = null;
+  try { live = localStorage.getItem(LKEY) === '1'; } catch (e) {}
+  function markPending() { dirty = true; try { localStorage.setItem(PKEY, '1'); } catch (e) {} paintOk(); if (live && admin) { clearTimeout(pushT); pushT = setTimeout(push, 120); } }
+  function setLive(v) {
+    live = !!v; try { if (live) localStorage.setItem(LKEY, '1'); else localStorage.removeItem(LKEY); } catch (e) {}
+    paintLiveBtn(); paintOk();
+    if (live && dirty) { clearTimeout(pushT); push(); }
+  }
+  function paintLiveBtn() {
+    if (!liveBtn) return;
+    liveBtn.setAttribute('aria-checked', live ? 'true' : 'false');
+    liveBtn.querySelector('small').textContent = live ? 'ON' : 'OFF';
+    liveBtn.setAttribute('aria-label', live ? 'すぐ反映：オン（押したそばからみんなの画面に出ます）' : 'すぐ反映：オフ（「確定」を押すまでみんなの画面に出ません）');
+    document.body.classList.toggle('is-live', live);
+  }
   function clearPending() { dirty = false; try { localStorage.removeItem(PKEY); } catch (e) {} paintOk(); }
   function paintOk() {
     if (!okBtn) return;
@@ -101,9 +116,11 @@
         if (!dirty) { try { localStorage.removeItem(PKEY); } catch (e) {} }
         if (okBtn) { okBtn.classList.remove('busy'); if (!dirty) { void okBtn.offsetWidth; okBtn.classList.add('sent'); } }
         paintOk();
+        if (live && dirty) { clearTimeout(pushT); pushT = setTimeout(push, 60); }   // 送っている間に増えた変更も、すぐ送る
       })
       .catch(function () {   // 送れなかったら、未確定のまま残す（もう一度「確定」を押せばよい）
         pushing = false; dirty = true; if (okBtn) okBtn.classList.remove('busy'); paintOk();
+        if (live) { clearTimeout(pushT); pushT = setTimeout(push, 2500); }   // すぐ反映のときは、少しおいて送りなおす
       });
   }
   // サーバーの中身を、この画面に入れる（見る人の画面、または管理人が入ったとき）
@@ -601,7 +618,7 @@
   }
   var qMedia = $('.qd-media');
   function showMedia(m) {
-    stopPh(); qMedia.innerHTML = ''; qMedia.hidden = !m; $('.qd-in').classList.toggle('has-media', !!m); $('.qd-in').classList.remove('has-ph');
+    dropPh(); qMedia.innerHTML = ''; qMedia.hidden = !m; $('.qd-in').classList.toggle('has-media', !!m); $('.qd-in').classList.remove('has-ph');
     if (!m) return;
     var el = document.createElement(m.kind === 'video' ? 'video' : 'img');
     el.src = m.src;
@@ -612,8 +629,9 @@
   /* ---------- 写真の問題：何枚かの写真をスワイプ（またはタップ）で次へ。「アニメ」でゆっくり拡大して、写っている人の顔を順に映す ---------- */
   var phS = null;   // { i, n, box, track, slides, faces, run, t }
   function stopPh() { if (phS) { clearTimeout(phS.t); phS.run = false; } }
+  function dropPh() { if (phS) { stopPh(); if (phS.box._ro) phS.box._ro.disconnect(); phS = null; } }
   function showPhotos(P) {
-    stopPh(); qMedia.innerHTML = ''; qMedia.hidden = false;
+    dropPh(); qMedia.innerHTML = ''; qMedia.hidden = false;
     var qin = $('.qd-in'); qin.classList.add('has-media', 'has-ph');
     var box = document.createElement('div'); box.className = 'ph';
     var tr = document.createElement('div'); tr.className = 'ph-t'; box.appendChild(tr);
@@ -635,6 +653,9 @@
     an.addEventListener('click', function (e) { e.stopPropagation(); if (phS.run) { stopPh(); resetZ(phS.slides[phS.i], true); paintPh(); } else animPh(); });
     nav.appendChild(dots); nav.appendChild(an); box.appendChild(nav);
     qMedia.appendChild(box);
+    // 枠の大きさが決まってから・変わったときに、写真を枠に収め直す（ひらく演出中は大きさが0のことがある）
+    if (window.ResizeObserver) { var ro = new ResizeObserver(function () { slides.forEach(fitPh); }); ro.observe(tr); box._ro = ro; }
+    requestAnimationFrame(function () { slides.forEach(fitPh); });
     phS = { i: 0, n: slides.length, box: box, track: tr, slides: slides, faces: P.faces, run: false, t: 0, dots: dots, an: an };
     // スワイプで前後、タップで次（最後の次は1枚目）
     var x0 = null, y0 = 0;
@@ -699,7 +720,7 @@
   function closeQ(silent) {
     clearTimeout(opening); opening = 0; clearInterval(timer); clearTimeout(winT); winning = false; $('.qd-win').hidden = true;
     var v = qMedia.querySelector('video'); if (v) try { v.pause(); } catch (e) {}
-    stopPh();
+    dropPh();
     if (qd.hidden) { cur = 0; return; }
     qd.hidden = true; qd.classList.remove('open');
     var was = cur; cur = 0;
@@ -1119,6 +1140,8 @@
 
   /* ---------- 見る人の画面の左上：更新ボタン（押すと最新を読み、演出を必ず出す） ---------- */
   okBtn = $('.st-ok'); paintOk();
+  liveBtn = $('.st-live');
+  if (liveBtn) { paintLiveBtn(); liveBtn.addEventListener('click', function () { if (admin) setLive(!live); }); }
   okBtn.addEventListener('click', function () { confirmPush(); });
   var rBtn = $('.st-refresh'), rBusy = false;
   function replayFx() {
