@@ -683,7 +683,54 @@
     el.tabIndex = admin ? 0 : -1;
     if (fx && !reduce && el.offsetWidth) { el.classList.remove('slam', 'drop'); void el.offsetWidth; el.classList.add(fx === 'up' ? 'slam' : 'drop'); clearTimeout(el._st); el._st = setTimeout(function () { el.classList.remove('slam', 'drop'); }, 900); }
   }
-  function paintRanks() { for (var t = 0; t < 4; t++) paintRank(t); }
+  function paintRanks() { for (var t = 0; t < 4; t++) paintRank(t); paintCorners(); }
+  /* ---------- PC のメニュー：四隅に4チームの得点（得点板と同じ順位順・同じ印。点や順位が変われば一緒に動く） ---------- */
+  var corners = $('.m-corners'), cBtn = $('.m-scb'), cCards = [], cShown = [], cRank = [], CKEY = 'relics-20261219-corners';
+  if (corners) for (var ci0 = 0; ci0 < 4; ci0++) (function (t) {
+    var d = document.createElement('div'); d.className = 'mc'; d.style.setProperty('--tc', 'var(--t' + t + ')');
+    d.innerHTML = '<p class="mc-top"><b class="mc-pos"></b><span class="mc-name"></span></p><span class="mc-rk" aria-hidden="true"></span><b class="mc-num">0</b>';
+    corners.appendChild(d); cCards[t] = d; cShown[t] = S.scores[t]; cRank[t] = '';
+  })(ci0);
+  function paintCorners() {
+    if (!corners || !cCards.length) return;
+    var sc = S.scores, zero = sc.every(function (v) { return v === 0; }), ord = [0, 1, 2, 3];
+    if (!zero) ord.sort(function (a, b) { return sc[b] - sc[a] || a - b; });
+    var live = !corners.hidden && corners.offsetWidth > 0;
+    for (var t = 0; t < 4; t++) {
+      var d = cCards[t], pos = zero ? 0 : 1 + sc.filter(function (v) { return v > sc[t]; }).length, r = rankOf(t);
+      d.setAttribute('data-q', ord.indexOf(t));
+      d.querySelector('.mc-pos').textContent = zero ? 'ABCD'.charAt(t) : pos + '位';
+      d.querySelector('.mc-name').textContent = S.names[t];
+      d.setAttribute('aria-label', S.names[t] + ' ' + sc[t] + '点' + (zero ? '' : '・' + pos + '位') + '・格付け ' + RANKS[r]);
+      var rk = d.querySelector('.mc-rk');
+      if (cRank[t] !== String(r)) {
+        var up = cRank[t] !== '' && r > Number(cRank[t]);
+        rk.innerHTML = stampSvg(r, 'c' + t + '-' + (++rkN)); rk.style.setProperty('--rg', RK[r].glow); rk.setAttribute('data-r', r);
+        if (cRank[t] !== '' && live && !reduce) { rk.classList.remove('slam', 'drop'); void rk.offsetWidth; rk.classList.add(up ? 'slam' : 'drop'); }
+        cRank[t] = String(r);
+      }
+      var num = d.querySelector('.mc-num');
+      if (cShown[t] !== sc[t]) {
+        if (live && !reduce) {
+          d.classList.remove('gain', 'loss'); void d.offsetWidth; d.classList.add(sc[t] > cShown[t] ? 'gain' : 'loss');
+          count(num, cShown[t], sc[t], 900);
+        } else num.textContent = sc[t];
+        cShown[t] = sc[t];
+      } else if (!num._raf) num.textContent = sc[t];
+    }
+  }
+  function setCorners(on, keep) {
+    if (!corners || !cBtn) return;
+    corners.hidden = !on; cBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    document.body.classList.toggle('corners-on', on);
+    if (!keep) try { localStorage.setItem(CKEY, on ? '1' : '0'); } catch (e) {}
+    if (on) { corners.classList.remove('in'); void corners.offsetWidth; corners.classList.add('in'); paintCorners(); }
+  }
+  if (cBtn) {
+    cBtn.addEventListener('click', function () { setCorners(corners.hidden); });
+    var cOn = false; try { cOn = localStorage.getItem(CKEY) === '1'; } catch (e) {}
+    setCorners(cOn, true);
+  }
   // 管理人：スタンプを押すと、4つの格から選べる
   var rkPop = null;
   function closeRank() { if (rkPop) { rkPop.remove(); rkPop = null; } }
