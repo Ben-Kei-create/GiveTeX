@@ -988,3 +988,9 @@
   paintGame();
   if (h === 'kikaku') requestAnimationFrame(function () { snapGame(false); });
 })();
+
+// PC のメニュー背景：写真の入れ替わりを時計に合わせる（どの端末でも同じ時刻に同じ写真、開くたび最初からにならない）
+(function () {
+  var bg = document.querySelector('.m-bg');
+  if (bg) bg.style.setProperty('--off', (Date.now() / 1000 % 120).toFixed(1) + 's');
+})();

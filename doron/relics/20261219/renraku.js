@@ -104,7 +104,8 @@
     var q = fitQueue; fitQueue = [];
     q.forEach(function (t) {
       if (!t.isConnected || t.hidden) return;
-      for (var fs = 17; fs >= 14 && lastLineShort(t); fs -= .5) t.style.setProperty('--fs', (fs - .5) + 'px');
+      var base = parseFloat(getComputedStyle(t).fontSize) || 17;   // スマホ 17px、PC は CSS で大きめ
+      for (var fs = base; fs >= base * .82 && lastLineShort(t); fs -= .5) t.style.setProperty('--fs', (fs - .5) + 'px');
     });
   }
   function rects() { var m = {}; for (var k in nodes) m[k] = nodes[k].getBoundingClientRect().top; return m; }

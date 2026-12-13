@@ -487,3 +487,59 @@ body[data-role=admin] .qd-spd{display:inline-flex;align-items:center;gap:max(4px
 .qd-br{display:none}
 body[data-role=admin] .qd-br{display:block;flex-basis:100%;height:0}   /* 管理人は、読む・速さ の行と、チームの行に分ける */
 @media (prefers-reduced-motion:reduce){.sc-rank.slam,.sc-rank.drop,.sc-rank.slam::after,.sc-rank[data-r="3"] svg{animation:none}}
+
+/* ---------- PC だけ（マウスで見る広い画面）：メニューの背景写真と、大きめの連絡 ----------
+   スマホ・タブレットの指操作では効かない。写真は Unsplash License（商用可・クレジット不要）、一覧は MAINTENANCE.md */
+.m-bg{display:none}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){
+  body[data-mode=menu] .m-bg{display:block;position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--bg);pointer-events:none}
+  .m-bg i{position:absolute;inset:-3%;background:center/cover no-repeat;opacity:0;filter:grayscale(.35) sepia(.3) brightness(.62) contrast(1.08);
+    animation:mbg 120s linear infinite;animation-delay:calc(var(--i) * 20s - var(--off,0s));will-change:opacity,transform}
+  .m-bg i:nth-child(1){background-image:url(https://images.unsplash.com/photo-1637150784649-23b893a31dd7?auto=format&fit=crop&w=1920&q=60)}
+  .m-bg i:nth-child(2){background-image:url(https://images.unsplash.com/photo-1489846986031-7cea03ab8fd0?auto=format&fit=crop&w=1920&q=60)}
+  .m-bg i:nth-child(3){background-image:url(https://images.unsplash.com/photo-1644424127276-1bb248bf064c?auto=format&fit=crop&w=1920&q=60)}
+  .m-bg i:nth-child(4){background-image:url(https://images.unsplash.com/photo-1608234773137-a172858ca184?auto=format&fit=crop&w=1920&q=60)}
+  .m-bg i:nth-child(5){background-image:url(https://images.unsplash.com/photo-1773084738891-4ea849f6e205?auto=format&fit=crop&w=1920&q=60)}
+  .m-bg i:nth-child(6){background-image:url(https://images.unsplash.com/photo-1476900164809-ff19b8ae5968?auto=format&fit=crop&w=1920&q=60)}
+  /* 真ん中のメニューが読めるよう、まわりより中央を暗く沈める */
+  .m-bg::after{content:"";position:absolute;inset:0;background:
+    linear-gradient(90deg,transparent 0,#120b05b3 calc(50% - 360px),#120b05e6 calc(50% - 250px),#120b05e6 calc(50% + 250px),#120b05b3 calc(50% + 360px),transparent 100%),
+    radial-gradient(120% 100% at 50% 50%,transparent 45%,#000c 100%)}
+  body[data-mode=menu] .menu{position:relative;z-index:1}
+
+  /* 連絡：文字と部品をひとまわり大きく、紙も広く */
+  .ren-top{padding:8px 24px 14px}
+  .ren .b-menu{padding:10px 18px;font-size:16px}
+  .ren-title{font-size:36px}
+  .ren-meta{font-size:15px}
+  .ren-scroll{padding-left:max(24px,calc(50% - 400px));padding-right:max(24px,calc(50% - 400px))}
+  .ren-new{padding:20px;font-size:23px;margin-bottom:28px}
+  .ren-new span{width:36px;height:36px;font-size:26px}
+  .ren-list{gap:24px}
+  .rc-card{padding:22px 22px 14px}
+  .rc-t{font:700 var(--fs,25px)/1.6 var(--serif)}
+  .rc.locked .rc-t{padding-right:64px}
+  .rc-at{font-size:14px}
+  .rc-lock{width:44px;height:44px}
+  .rc-lock svg{width:22px;height:22px}
+  .rc-seal{width:56px;height:56px;font-size:32px}
+  .ren-empty{font-size:18px}
+  .ren-toast{font-size:17px;padding:12px 20px}
+  .ren-form{max-width:760px;gap:14px;padding:24px 22px 22px}
+  .ren-sheet-t{font-size:23px}
+  .ren-form textarea{font-size:23px;padding:14px 16px}
+  .ren-count{font-size:15px}
+  .ren-acts button{height:58px;font-size:21px}
+}
+@media (hover:hover) and (pointer:fine) and (min-width:900px) and (prefers-reduced-motion:reduce){
+  .m-bg i{animation-name:mbg-still}
+}
+/* 1枚 20 秒：4 秒かけて浮かび、ゆっくり寄りながら残り、次の写真と重なりながら 4 秒で溶ける（6 枚で 2 分ひとまわり） */
+@keyframes mbg{
+  0%{opacity:0;transform:scale(1) translate(0,0)}
+  3.4%{opacity:1}
+  20%{opacity:1}
+  23.4%{opacity:0;transform:scale(1.09) translate(-1.2%,-.8%)}
+  100%{opacity:0;transform:scale(1.09) translate(-1.2%,-.8%)}
+}
+@keyframes mbg-still{0%{opacity:0}3.4%{opacity:1}20%{opacity:1}23.4%,100%{opacity:0}}
