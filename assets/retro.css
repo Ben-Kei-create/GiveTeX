@@ -627,3 +627,30 @@ ul.r-stats a:hover, ul.r-stats a:focus-visible { background: #ffffcc; }
   .r-tools .r-tools-t { display: none; }
   .r-iruka { width: 84px; height: 74px; }
 }
+
+/* ---- 上のボタンの流れ（2026-12-14） ----
+   ボタンは全ブースぶん。PC はこれまでどおり並べるだけ。
+   スマホは2段のまま、上の段は右→左、下の段は左→右へゆっくり流れてまわる（同じ並びを2つつなげて、半分動いたら最初にもどる）。
+   さわっている間・キーボードで選んでいる間は止まる。動きを減らす設定の人は、流さずに指で横にすべらせる。名刺は動かさず、右に縦長で置く */
+.r-nav-row, .r-nav-track, .r-nav-set { display: inline; }
+.r-nav-clone { display: none; }
+@media (max-width: 600px) {
+  .r-nav { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 6px; align-items: stretch; padding: 0 8px; }
+  .r-nav-row { grid-column: 1; display: block; overflow: hidden; padding: 2px 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
+  .r-nav-track { display: flex; width: max-content; }
+  .r-nav-set { display: flex; flex: none; gap: 4px; padding-right: 4px; }
+  .r-nav-set a { flex: none; margin: 0; white-space: nowrap; }
+  .r-nav .r-meishi { grid-column: 2; grid-row: 1 / 3; margin: 2px 0; padding: 6px 7px; writing-mode: vertical-rl; letter-spacing: .25em; font-size: 13px; }
+}
+@media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
+  .r-nav-clone { display: flex; }
+  .r-nav-a .r-nav-track { animation: r-nav-l 46s linear infinite; }
+  .r-nav-b .r-nav-track { animation: r-nav-r 50s linear infinite; }
+  .r-nav-row:hover .r-nav-track, .r-nav-row:focus-within .r-nav-track, .r-nav-row:active .r-nav-track { animation-play-state: paused; }
+}
+@media (max-width: 600px) and (prefers-reduced-motion: reduce) {
+  .r-nav-row { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+}
+@keyframes r-nav-l { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes r-nav-r { from { transform: translateX(-50%); } to { transform: translateX(0); } }

@@ -23,8 +23,12 @@ HEAD = '''<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <script src="/assets/ga.js" defer></script>'''
-NAV = [('/', 'HOME'), ('/apps/', 'アプリ'), ('/books/', 'ドパ読！'), ('/doron/', 'どろん'), ('/note/', 'note'), ('/stamp/', 'スタンプ'), ('/#booths', 'ブース'),
-       ('/diary/', '開発日記'), ('/#articles', '記事'), ('/about.html', '管理人'), ('/contact/', 'お問い合わせ')]
+# 上のボタン（全ブース）。2段に分ける。スマホでは、上の段は右→左、下の段は左→右へ、ゆっくり流れてまわる（CSS は retro.css「上のボタンの流れ」）
+NAV_A = [('/', 'HOME'), ('/apps/', 'アプリ'), ('/books/', 'ドパ読！'), ('/doron/', 'どろん'), ('/note/', 'note'), ('/stamp/', 'スタンプ'),
+         ('/game/', 'ゲーム'), ('/museum/', '美術館'), ('/ramen/', '食')]
+NAV_B = [('/socafe/', '素カフェ'), ('/gakko/', 'Gakko'), ('/manga/', 'マンガ'), ('/movie/', '映画'), ('/#booths', 'ブース'),
+         ('/diary/', '開発日記'), ('/#articles', '記事'), ('/about.html', '管理人'), ('/contact/', 'お問い合わせ')]
+NAV = NAV_A + NAV_B
 NEWS = ('★☆★ ようこそ GiveTex のホームページへ！ ★☆★　'
         '<a href="/guestbook/">ゲストブック</a>に足あとを残してね！　◆　'
         'キリ番をふんだら名前をのこそう　◆　'
@@ -69,7 +73,11 @@ def gh_block():
 
 def header(cur):
     AC = ' aria-current="page"'
-    nav = ''.join(f'<a href="{h}"{AC if h == cur else ""}>{t}</a>' for h, t in NAV)
+    def row(items, cls):  # スマホでつなぎ目なくまわるよう、同じ並びをもう1つ（読み上げ・Tab では飛ばす）続ける。PC では2つ目は出さない
+        a = ''.join(f'<a href="{h}"{AC if h == cur else ""}>{t}</a>' for h, t in items)
+        b = ''.join(f'<a href="{h}" tabindex="-1">{t}</a>' for h, t in items)
+        return f'<div class="r-nav-row {cls}"><div class="r-nav-track"><span class="r-nav-set">{a}</span><span class="r-nav-set r-nav-clone" aria-hidden="true">{b}</span></div></div>'
+    nav = row(NAV_A, 'r-nav-a') + row(NAV_B, 'r-nav-b')
     return f'''<a name="top" id="top"></a>
 <div class="r-head" role="banner">
 {UFO if cur == '/' else ''}<a class="r-logo-link" href="/"><span class="r-logo">GiveTex</span></a>
