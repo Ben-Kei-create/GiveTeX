@@ -24,13 +24,13 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.givetex.org/mycon/">
 <meta property="og:site_name" content="GiveTex">
-<meta property="og:image" content="https://www.givetex.org/assets/og/home.jpg">
+<meta property="og:image" content="https://www.givetex.org/assets/og/p/mycon.jpg?v=f73c0316">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MyCon（マイコン）あなただけのアイコンを見つけよう | GiveTex">
 <meta name="twitter:description" content="行き先のないアイコンに、家を。個人開発のあと押しをします。アプリアイコンのギャラリーと棚。">
-<meta name="twitter:image" content="https://www.givetex.org/assets/og/home.jpg">
+<meta name="twitter:image" content="https://www.givetex.org/assets/og/p/mycon.jpg?v=f73c0316">
 <link rel="stylesheet" href="/assets/gt-fx.css">
 <script src="/assets/gt-fx.js" defer></script>
 <script src="/assets/gt-phrase.js" defer></script>
@@ -71,14 +71,99 @@
       </ul>
     </div>
 
-    <a class="scroll" href="#gallery" aria-label="下へ"><span>SCROLL</span><i></i></a>
+    <a class="scroll" href="#collection" aria-label="下へ"><span>SCROLL</span><i></i></a>
   </section>
 
-  <section class="proto" id="gallery">
-    <p class="label">GALLERY / SHELF / HOW IT WORKS / FAQ</p>
-    <p class="proto-t">ここから下（ギャラリー・棚・仕組み・FAQ）は、方向が決まったら仕上げます。</p>
+  <section class="sec col" id="collection" aria-labelledby="col-h">
+    <span class="anchor" id="gallery"></span><span class="anchor" id="shelf"></span>
+    <div class="sec-head">
+      <div>
+        <p class="label rv">COLLECTION</p>
+        <h2 id="col-h" class="rv"><span class="h2-en">Collection</span><span class="h2-jp">アイコンを眺める</span></h2>
+      </div>
+      <div class="ctrl rv">
+        <div class="seg glass" role="tablist" aria-label="表示するアイコン">
+          <span class="seg-pill" aria-hidden="true"></span>
+          <button type="button" role="tab" data-mode="all" aria-selected="true">すべて</button>
+          <button type="button" role="tab" data-mode="gallery" aria-selected="false">ギャラリー</button>
+          <button type="button" role="tab" data-mode="shelf" aria-selected="false">棚</button>
+        </div>
+        <div class="chips" role="group" aria-label="棚のアイコンをタグでしぼりこむ"></div>
+      </div>
+    </div>
+    <div class="grid" id="grid" aria-live="polite"></div>
   </section>
-  <span id="shelf"></span><span id="how"></span><span id="faq"></span>
+
+  <section class="sec how" id="how" aria-labelledby="how-h">
+    <div class="sec-head center">
+      <div>
+        <p class="label rv">HOW IT WORKS</p>
+        <h2 id="how-h" class="rv"><span class="h2-en">From shelf to gallery</span><span class="h2-jp">棚から、ギャラリーへ。</span></h2>
+      </div>
+    </div>
+    <ol class="steps" id="steps">
+      <li class="step rv">
+        <div class="st-vis"><div class="ic st-ic st-ic-shelf"><img src="/mycon/img/shelf-sample.webp" alt="" loading="lazy" width="88" height="88"></div><span class="st-no">No.001</span></div>
+        <span class="st-n">01</span><h3>棚で見つける</h3><p>棚には、まだ名前のないアイコンが並んでいます。ぴんと来る1点を探してください。</p>
+      </li>
+      <li class="step rv">
+        <div class="st-vis"><div class="ic st-ic"><img src="/mycon/img/shelf-sample.webp" alt="" loading="lazy" width="88" height="88"></div><span class="st-tag">¥300</span></div>
+        <span class="st-n">02</span><h3>採用する</h3><p>1点 300 円で、あなたのアプリやゲームのアイコンに。採用されたアイコンは棚からおろします。</p>
+      </li>
+      <li class="step rv">
+        <div class="st-vis"><div class="ic st-ic"><img src="/mycon/img/shelf-sample.webp" alt="" loading="lazy" width="88" height="88"></div><span class="st-app">あなたのアプリ<i>公開中</i></span></div>
+        <span class="st-n">03</span><h3>ギャラリーに並ぶ</h3><p>リリースしたら、アプリ名とリンクつきでギャラリーに展示。そのまま宣伝になります。</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="sec order" aria-labelledby="order-h">
+    <div class="order-in glass rv">
+      <div>
+        <p class="label">MADE TO ORDER</p>
+        <h2 id="order-h">棚に、ぴんと来るものがなければ。</h2>
+        <p>あなたのアプリのためだけに、アイコンを描きます。<span class="nb">1,000 円から。</span><span class="nb">リリースのお手伝いも。</span></p>
+      </div>
+      <a class="btn btn-ink is-soon" href="#order" aria-disabled="true" data-soon="オーダーの受付は準備中です">オーダーを相談する<span class="soon">準備中</span></a>
+    </div>
+  </section>
+
+  <section class="sec faq" id="faq" aria-labelledby="faq-h">
+    <div class="sec-head center">
+      <div>
+        <p class="label rv">FAQ</p>
+        <h2 id="faq-h" class="rv"><span class="h2-en">Questions</span><span class="h2-jp">よくある質問</span></h2>
+      </div>
+    </div>
+    <div class="qa">
+      <details class="rv"><summary>棚のアイコンは、どう使えますか？<i aria-hidden="true"></i></summary><div class="ans"><p>採用したアイコンは、あなたのアプリやゲームのアイコンとして使えます。無料のアプリでも、有料のアプリでもかまいません。ストアの掲載画像や、紹介ページに使うのも大丈夫です。</p></div></details>
+      <details class="rv"><summary>著作権はどうなりますか？<i aria-hidden="true"></i></summary><div class="ans"><p>著作権は作者（GiveTex）に残ります。そのうえで、採用した方には、アプリのアイコンとして使う権利をお渡しします。アイコンそのものを素材として売ったり配ったりすることはできません。</p></div></details>
+      <details class="rv"><summary>同じアイコンを、ほかの人も買えますか？<i aria-hidden="true"></i></summary><div class="ans"><p>買えません。棚のアイコンは1点ものです。採用されたら棚からおろすので、同じアイコンのアプリがほかに出ることはありません。</p></div></details>
+      <details class="rv"><summary>採用したら、ギャラリーに載りますか？<i aria-hidden="true"></i></summary><div class="ans"><p>はい。リリースしたら教えてください。アプリ名とリンクつきでギャラリーに展示します。載せたくない場合は、載せなくてもかまいません。</p></div></details>
+      <details class="rv"><summary>値段と、受け取れるものは？<i aria-hidden="true"></i></summary><div class="ans"><p>棚のアイコンは1点 300 円です。1024 × 1024 px の元画像をお渡しします。あなたのアプリだけのアイコンを作るオーダーメイドは 1,000 円からです。</p></div></details>
+    </div>
+    <p class="qa-note rv">※ 利用条件の文面は仮です。購入の受付が始まるときに、正式な文面に差しかえます。</p>
+  </section>
 </main>
+
+<footer class="foot">
+  <p class="foot-logo"><i>My</i>Con</p>
+  <p class="foot-t">あなただけのアイコンを見つけよう</p>
+  <p class="foot-links"><a href="/">GiveTex へ戻る</a><a href="/apps/">アプリブース</a><a href="/contact/">お問い合わせ</a></p>
+  <p class="foot-c">© GiveTex</p>
+</footer>
+
+<dialog class="dlg" id="dlg" aria-labelledby="dlg-h">
+  <div class="dlg-in glass">
+    <button type="button" class="dlg-x" data-close aria-label="閉じる" autofocus><span aria-hidden="true"></span></button>
+    <div class="dlg-body" id="dlg-body"></div>
+    <div class="dlg-nav">
+      <button type="button" class="dlg-pn" data-step="-1" aria-label="前のアイコン">←</button>
+      <span class="dlg-count" id="dlg-count"></span>
+      <button type="button" class="dlg-pn" data-step="1" aria-label="次のアイコン">→</button>
+    </div>
+  </div>
+</dialog>
+<div class="toast glass" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

@@ -21,6 +21,7 @@
 | `/game/`（ゲームブース） | ゲームセンター（ドット・コイン・実績・隠しコマンド） | `game/game.css`・`game.js` | データは `game/game-data.js`（games＝作ったゲーム、posts＝つぶやき） |
 | `/museum/`（美術館ブース） | 白い展示室・額縁 | `museum/museum.css`・`museum.js` | データは `museum/museum-data.js` |
 | `/ramen/`（食ブース。2026-12-14 にラーメンブースから改名。URL はそのまま） | スクロールで丼から麺がのびる | `ramen/ramen.css`・`ramen.js` | データは `ramen/ramen-data.js`（食券） |
+| `/mycon/`（MyCon・マイコン。アプリアイコンのブース。ホームのブース案内には出さず、上のボタン・メニュー・サイトマップから） | 白とガラスの別世界。アイコンが奥行きをもって漂う。ギャラリー／棚の切りかえはなめらかに並びかわる | `mycon/mycon.css`・`mycon.js` | データは `mycon/data.js`（1行足せば1つ増える） |
 | `/movie/`（映画ブース・C-Log Web） | C-Log のデザインを引き継ぐ | `movie/movie.css`・`movie.js` | 話題の映画・検索は C-Log のサーバーから `/api/clog` 経由。感想は匿名掲示板「みんなの C-Log」（`/api/board`）。ヒーローの下にオープンチャット「映画を見る会」への参加リンク、フッターで iPhone 版（開発中）を紹介 |
 | `/bookmarks/`（ブックマークブース） | サイトの裏側・ターミナル | `bookmarks/bookmarks.css`・`bookmarks-term.js` | `bookmarks/bookmarks.js`。個人のアカウント・管理画面などは除外済み（183件） |
 | `/stamp/`（スタンプブース） | グループトーク風（GiveTex オリジナル。LINE のロゴや配色はまねない） | `stamp/stamp.css`・`stamp.js` | 送ったスタンプは画面内だけ（送信しない） |
@@ -127,6 +128,7 @@ python3 -I tools/migrate_note.py /tmp/note-data .
 - ブラウザから書き出したブックマーク（HTML）をもらい、個人のアカウント・管理画面・決済・求人・成人向けなどを除いて `bookmarks/bookmarks.js` を作り直します。
 
 ### ラーメン・美術館（2026-11-16）
+- MyCon（アプリアイコン）：`mycon/data.js` の `window.MYCON`。status が `gallery`（もうアプリのアイコン。title・kind・appUrl）か `shelf`（まだ名前のないアイコン。price・tags。名前は入れない）。棚から採用されたら status を `gallery` にして title・appUrl・adoptedDate を入れる。棚の画像は `mycon/img/` に 512px・WebP（画質60くらい）で軽く。いまの棚は見本 1 点（`shelf-sample.webp`）のくり返し。購入・オーダーのボタンは「準備中」（決済にはつないでいない）。FAQ の利用条件は仮の文面。⚠ `apps/index.html` は手で管理しているページなので、`build_retro.py` の `build_apps()` は使わない
 - 食ブース（もとラーメン）：`ramen/ramen-data.js`（title・kind・shop・tag・text・img。kind は「ラーメン／定食／カレー／おやつ」などの大きな分け方で、上の段のしぼりこみになる。tag は味などの小さな分け方で、kind を選ぶと下の段に出る。score は、ラーメンは men・soup・gu、ほかは { "味": 5, "量": 4 } のように見出しを自由に）。写真は食券の幅の 2/3 で表示。写真は `ramen/img/` に、長い辺560px・WebP（画質50）で**小さく**。位置情報などの撮影データは消す。**人が写っている写真は載せない**。店名は分かるものだけ（分からなければ空のまま）。
 - 美術館の所蔵品：`museum/collection.js`（本の表紙・スタンプ・ゲームの絵の一覧）から毎日9点を表示。
 
