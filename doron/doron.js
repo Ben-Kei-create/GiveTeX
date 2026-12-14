@@ -3,11 +3,6 @@
   'use strict';
   var GROUPS = ['relics', 'reikai', 'c-circle'];
   var LABEL = { relics: 'RELIC', reikai: '受付', 'c-circle': '発表' };
-  var EMPTY = {
-    relics: ['i-relics', 'まだ遺物は収蔵されていません。', '最初の座談会の記録を準備中です。灯りがともるまで、もうしばらく。'],
-    reikai: ['i-reikai', 'ただいま受付準備中。', '最初の行き先は、まもなくご案内します。'],
-    'c-circle': ['i-c', '発表資料を準備中。', '最初の発表が終わったら、スライドと写真をここに。']
-  };
   var reports = Array.isArray(window.DORON_REPORTS) ? window.DORON_REPORTS : [];
 
   function el(tag, cls, text) {
@@ -15,15 +10,6 @@
     if (cls) e.className = cls;
     if (text != null) e.textContent = text;
     return e;
-  }
-  function icon(id) {
-    var ns = 'http://www.w3.org/2000/svg';
-    var s = document.createElementNS(ns, 'svg');
-    s.setAttribute('aria-hidden', 'true');
-    var u = document.createElementNS(ns, 'use');
-    u.setAttribute('href', '#' + id);
-    s.appendChild(u);
-    return s;
   }
   function fmtDate(d) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
@@ -110,10 +96,9 @@
     var list = reports.filter(function (r) { return r && r.group === g; })
       .sort(function (x, y) { return String(y.date).localeCompare(String(x.date)); });
     if (cnt) cnt.textContent = list.length ? list.length + ' 件' : '';
-    if (!list.length) {
-      var e = EMPTY[g], d = el('div', 'empty');
-      d.appendChild(icon(e[0])); d.appendChild(el('b', null, e[1])); d.appendChild(el('p', null, e[2]));
-      box.appendChild(d);
+    if (!list.length) {   // 記録がまだないタブは、見出しごと出さない（記録を足すと出る。オーナーの指示）
+      box.hidden = true;
+      var h = box.previousElementSibling; if (h && h.classList.contains('h3')) h.hidden = true;
       return;
     }
     list.forEach(function (r, i) { box.appendChild(card(r, list.length - i, g)); });

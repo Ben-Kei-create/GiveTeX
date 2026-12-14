@@ -588,30 +588,30 @@ html, body { overflow-x: clip; } /* 窓を画面の端まで動かしても、�
   .r-gh-g i, .r-gh-m u { width: 6px; } .r-gh-g i { height: 6px; } .r-gh-m u { font-size: 8px; }
 }
 @media (min-width: 601px) { .r-gh-br { display: none; } }
-
-/* ---- ホームの UI 調整（12/10） ---- */
-/* 数字の表：数はぜんぶリンク。スマホでは「見出し・数」を2列ずつ */
-table.r-stats td a { display: block; text-decoration: none; color: #000080; }
-table.r-stats td a b { text-decoration: underline; text-underline-offset: 2px; }
-table.r-stats td a:hover { background: #ffff99; }
-@media (max-width: 600px) {
-  table.r-stats { display: block; padding: 2px; }
-  table.r-stats tbody { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 100%; }
-  table.r-stats tr { display: contents; }
-  table.r-stats th, table.r-stats td { display: block; }
-  table.r-stats th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  table.r-stats td { padding: 6px 4px; font-size: 14px; }
-}
-/* 本棚：PC でも幅いっぱいに均等に並べる（右に大きな空きを作らない） */
-.r-shelf:not(.r-notes):not(.r-stamps) { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 0 8px; justify-items: center; }
-.r-shelf:not(.r-notes):not(.r-stamps) .r-book { margin: 0 0 12px; width: 100%; max-width: 124px; }
-/* note の記事：スマホで2列になるよう、枠の太さも幅にふくめる */
-.r-book.r-note { box-sizing: border-box; }
+/* 記事の一覧（/articles/） */
+ul.r-arts li.r-art { margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px dashed #c0c0c0; line-height: 1.7; overflow-wrap: anywhere; }
+ul.r-arts li.r-art:last-child { border-bottom: 0; }
+ul.r-arts li.r-art > a b { font-size: 15px; }
+.r-art-tag { display: inline-block; margin: 4px 6px 0 0; padding: 0 6px; font-size: 11px; background: #ffffcc; border: 1px solid #c9b200; color: #6b5a00; }
+/* ホームの「数字で見る GiveTex」：ラベルと数字を1枚のカードに（スマホ2列・PC4列） */
+ul.r-stats { list-style: none; margin: 10px auto 6px; padding: 4px; max-width: 640px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: #c0c0c0; border: 2px outset #ffffff; }
+ul.r-stats li { margin: 0; min-width: 0; }
+ul.r-stats a { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; text-decoration: none; color: #000; background: #ffffff; border: 2px inset #808080; }
+ul.r-stats a:hover, ul.r-stats a:focus-visible { background: #ffffcc; }
+.r-st-l { display: block; background: #000080; color: #ffffff; font: 12px/1.35 "DotGothic16", sans-serif; padding: 3px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r-st-n { display: block; padding: 4px 6px 5px; text-align: center; white-space: nowrap; font-size: 12px; color: #333; }
+.r-st-n b { font: normal 28px/1 "VT323", monospace; color: #000080; margin-right: 3px; }
+@media (max-width: 600px) { ul.r-stats { grid-template-columns: repeat(2, 1fr); } .r-st-l { font-size: 12.5px; } }
+/* トップの note 欄：スマホは横2記事ずつ（.r-note の枠とすき間ぶんで1列に落ちていたのを直す） */
 @media (max-width: 760px) {
-  .r-shelf:not(.r-notes):not(.r-stamps) { grid-template-columns: repeat(3, 1fr); gap: 0 6px; }
-  .r-shelf:not(.r-notes):not(.r-stamps) .r-book { width: 100%; }
-  .r-shelf.r-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left; }
-  .r-shelf.r-notes .r-book.r-note { width: auto; margin: 0; }
+  .r-shelf.r-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; text-align: left; }
+  .r-shelf.r-notes .r-book.r-note { width: auto; margin: 0; padding: 4px; box-sizing: border-box; font-size: 11.5px; }
+  .r-shelf.r-notes .r-book.r-note img { width: 100%; height: auto; aspect-ratio: 1.91 / 1; box-sizing: border-box; margin: 0 0 4px; }
+  .r-shelf.r-notes .r-book.r-note b { -webkit-line-clamp: 3; line-height: 1.4; }
+}
+/* ---- ホームの UI 調整（12/10） ---- */
+/* 本棚：PC でも幅いっぱいに均等に並べる（右に大きな空きを作らない） */
+@media (max-width: 760px) {
   /* ブース案内：ブース名が「スタン／プ」のように折れないように */
   table.r-tbl[summary="ブース一覧"] td:nth-child(2) { white-space: nowrap; }
   /* MENU：スマホでは2列にして短く */

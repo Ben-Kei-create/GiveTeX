@@ -1,4 +1,4 @@
-import sys, pathlib, html
+import re, sys, pathlib, html
 T = pathlib.Path(__file__).parent; R = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 and __name__ == '__main__' else pathlib.Path(__file__).resolve().parents[1]) / 'note'
 HEAD = (T/'note_head.html').read_text().rstrip()
 GEAR = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'
@@ -75,16 +75,22 @@ index = f'''<main id="main">
 </main>'''
 if __name__ == '__main__': (R/'index.html').write_text(page('note ブース | NingentteWinner', 'NingentteWinner の note ブース。note で書いてきた創作やエッセイを、読みやすい形でまとめています。', index, 'https://www.givetex.org/note/'))
 
+AFF = re.compile(r'amzn\.to/|amazon\.co\.jp/[^"\s]*[?&]tag=|moshimo\.com|a8\.net')
+
 def article(slug, title, date, tags, prose, desc, noindex=False, after='', canonical=None):
     tg = ''.join(f'<a href="/note/?tag={html.escape(t)}">{html.escape(t)}</a>' for t in tags)
     y, m, d = date.split('-')
+    # 本文にアフィリエイトリンクがあれば、見出しの下に「広告を含みます」を出す
+    pr = '\n      <p class="nb-pr">この記事には広告（アフィリエイトリンク）が含まれます。</p>' if AFF.search(prose + after) else ''
+    # 紹介文が空（画像だけの記事など）のときは、タイトルと日付で埋める
+    if not (desc or '').strip(): desc = f'{title}｜NingentteWinner の note（{y}年{int(m)}月{int(d)}日）'
     body = f'''<div class="nb-progress" aria-hidden="true"><span></span></div>
 <main id="main">
   <article class="nb-article" data-slug="{slug}">
     <header class="nb-head">
       <div class="nb-tags">{tg}</div>
       <h1>{html.escape(title)}</h1>
-      <p class="nb-meta"><time datetime="{date}">{y}.{m}.{d}</time><span data-readtime></span></p>
+      <p class="nb-meta"><time datetime="{date}">{y}.{m}.{d}</time><span data-readtime></span></p>{pr}
     </header>
     <div class="nb-prose">
 {prose}

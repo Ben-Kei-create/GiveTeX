@@ -152,6 +152,7 @@ def jdate(iso):
 
 # ---------------- データ ----------------
 RELEASED = [
+ ('/apps/doparika/', '/apps/doparika/images/icon.png?v=20261213', 'ドパリカ！', '地球・宇宙・深海をめぐりながら、2択クイズで中学理科を学ぼう。', 'https://apps.apple.com/us/app/%E3%83%89%E3%83%91%E3%83%AA%E3%82%AB/id6826456430'),
  ('/apps/ionstep/', '/apps/ionstep/images/icon.jpg', 'イオンステップ', '高校化学の電気分解と酸化・還元を、反応式を組み立てながら学ぶ。', 'https://apps.apple.com/jp/app/id6821881917'),
  ('/apps/heydrum/', '/apps/heydrum/images/icon.jpg', 'HeyDrum！', 'ドラムの合図のあとで文章を読み上げる。白い画面に大きな文字。', 'https://apps.apple.com/jp/app/id6824921157'),
  (None, '/assets/store/awstudy-clf.jpg', 'AWSTUDY(CLF)', 'AWSの基礎を2択クイズで。3ステージ・全60問、回答ごとにポイント解説。', 'https://apps.apple.com/jp/app/id6819971113'),
@@ -163,6 +164,7 @@ RELEASED = [
  ('/apps/paperstory/', '/apps/paperstory/images/icon.jpg', 'PaperStory', '紙を引き出して読む、物語のアプリ。', 'https://apps.apple.com/jp/app/id6829360362'),
 ]
 DEV = [
+ ('janmoney', 'ジャン・マネー', 'じゃんけんでお金を積み上げるクリッカー。'),
  ('aws-saa-dojo', 'SAA 設計道場', 'AWS設計判断トレーナー。10問ずつ何度でも。'),
  ('minigamer', 'MiniGamer', '本棚から選んですぐ遊べるミニゲーム集。'),
  ('kuragoyomi', '蔵ごよみ', '日本酒を1日ひとつ、約60日で学ぶ。'),
@@ -171,8 +173,9 @@ DEV = [
  ('zayping', 'Zayping', '雑学の一文をタイプするMac向けゲーム。'),
  ('terra', 'TERRA', '世界の7人の選択をたどるMac向け物語。'),
  ('yomuemo', 'よむエモ', '名作文学を、感情で読む。'),
- ('doparika', 'ドパリカ！', '理科の2択クイズで地球・宇宙・深海を探索。App Storeへ申請済み。'),
+ ('telopper', 'テロッパー', '会話を字幕と番組風の解説テロップに。'),
 ]
+DEV_STATUS = {'telopper': '開発中'}
 ARTICLES = [
  ('/articles/ai-team-app-development.html', 'AIと分業してiPhoneアプリをつくる方法｜企画は人、実装はAI【実例つき】'),
  ('/articles/ai-book-illustration-rules.html', 'AIで本の挿絵をつくるときの5つのルール｜1プロンプト＝1枚で迷わない'),
@@ -508,15 +511,6 @@ _SOZAI = _jsarr('socafe/free.js', 'SOCAFE_FREE')
 N_STUDY = sum(1 for x in _SOZAI if x.get('cat') == 'study'); N_SOZAI = len(_SOZAI) + len(_jsarr('bookmarks/downloads.js', 'DOWNLOADS'))  # 素カフェの「無料」の数（素材＋教材＋学習キット）
 N_WATCH = len(_jsarr('movie/watchlist.js', 'WATCHLIST'))
 
-def stats_html(items):
-    """数字の表。PC は4列の表、スマホは CSS（order）で「見出し・数」を2列ずつ並べかえる。数はぜんぶ、そのブースへのリンク。"""
-    out = []
-    for g in range(0, len(items), 4):
-        grp = items[g:g + 4]
-        th = ''.join(f'<th style="order:{g * 2 + (j // 2) * 4 + j % 2}">{t}</th>' for j, (t, n, u, h) in enumerate(grp))
-        td = ''.join(f'<td class="r-center" style="order:{g * 2 + (j // 2) * 4 + 2 + j % 2}"><a href="{h}"><b>{n}</b> {u}</a></td>' for j, (t, n, u, h) in enumerate(grp))
-        out.append(f'<tr>{th}</tr><tr>{td}</tr>')
-    return '<table class="r-tbl r-stats" summary="数字で見るGiveTex">' + ''.join(out) + '</table>'
 
 def build_index():
     whats = [
@@ -574,10 +568,13 @@ document.write(rGreeting());
 <p class="r-center"><b>GiveTex</b>（ギブテックス）のホームページへ ようこそ！<br>
 ここでは <font color="#d10056"><b>教育 × IT</b></font> をテーマに、自作のアプリ、Kindle電子書籍「ドパ読！」、<br class="pc">オカルトブース「どろん」、それから開発日記などを置いています。<br>
 ゆっくりしていってくださいね。</p>
-{stats_html([('App Store 公開中', len(RELEASED), '本', '/apps/'), ('開発中のアプリ', len(DEV), '本', '/apps/'), ('ドパ読！', TOTAL, '冊', '/books/'), ('note', N_NOTE, '本', '/note/'), ('TALES 連載', N_TALES, '話', '/note/'), ('LINE スタンプ', len(STAMP_SETS), 'セット', '/stamp/'), ('unityroom', N_GAMES, '本', '/game/'), ('開発日記', len(DIARY), '件', '/diary/'), ('素カフェ（無料）', N_SOZAI, '品', '/socafe/'), ('教材プリント', N_STUDY, '点', '/socafe/'), ('ボードゲーム', 9, '種', '/game/board/'), ('映画の候補', N_WATCH, '本', '/movie/#watched')])}
+<ul class="r-stats" aria-label="数字で見る GiveTex">{"".join(f'<li><a href="{h}"{x}><span class="r-st-l">{l}</span><span class="r-st-n"><b>{n}</b>{u}</span></a></li>' for l, n, u, h, x in [
+  ('App Store 公開中', len(RELEASED), '本', '/apps/', ''), ('開発中のアプリ', len(DEV), '本', '/apps/', ''), ('ドパ読！', TOTAL, '冊', '/books/', ''), ('note', N_NOTE, '本', '/note/', ''),
+  ('TALES 連載', N_TALES, '話', 'https://tales.note.com/benkein', ' target="_blank" rel="noopener"'), ('LINE スタンプ', len(STAMP_SETS), 'セット', '/stamp/', ''), ('unityroom', N_GAMES, '本', '/game/', ''), ('開発日記', len(DIARY), '件', '/diary/', ''),
+  ('素カフェ（無料）', N_SOZAI, '品', '/socafe/', ''), ('教材プリント', N_STUDY, '点', '/socafe/', ''), ('ボードゲーム', 9, '種', '/game/board/', ''), ('映画の候補', N_WATCH, '本', '/movie/#watched', '')])}</ul>
 <p class="r-small r-center">最終更新日：{UPDATED}</p>'''
     apps_icons = ''.join(icon(h or s, img, n, '★公開中', ext=not h) for h, img, n, d, s in RELEASED)
-    apps_icons += ''.join(icon(f'/apps/{k}/', f'/apps/{k}/images/icon.png' if k == 'doparika' else f'/apps/{k}/images/icon.jpg', n, '申請済み' if k == 'doparika' else '準備中', dev=True) for k, n, d in DEV)
+    apps_icons += ''.join(icon(f'/apps/{k}/', f'/apps/{k}/images/icon.jpg', n, DEV_STATUS.get(k, '準備中'), dev=True) for k, n, d in DEV)
     shelf = ''.join(book(*b) for k in BOOKS['cats'] for b in BOOKS['books'][k][:2])
     diary_top = ''.join(diary_entry(d) for d in DIARY[:3])
     arts = ''.join(f'<li><a href="{h}">{E(t)}</a></li>' for h, t in ARTICLES)
@@ -806,6 +803,27 @@ def build_links():
 </div>'''
     page('links/index.html', 'リンク集 | GiveTex', 'GiveTex のリンク集。サイトの中のブースと、管理人の note・TALES・LINE スタンプ・unityroom・GitHub へのバナー。相互リンク募集中。', body, '/links/')
 
+# ================= 記事の一覧（/articles/） =================
+def build_articles():
+    """記事（/articles/*.html）の一覧ページ。並びは ARTICLES の順（新しい順）。説明・日付・タグ・読む時間は各記事から読む"""
+    rows = []
+    for h, title in ARTICLES:
+        f = R / h.lstrip('/')
+        if not f.exists(): continue
+        a = f.read_text(encoding='utf-8')
+        desc = html.unescape((re.search(r'<meta name="description" content="([^"]*)"', a) or [0, ''])[1])
+        meta = re.search(r'<div class="article-meta">\s*<span>([\d.]+)</span>\s*<span>(?:約)?(\d+)(?: min read|分で読めます)</span>', a)
+        date, mins = (meta.group(1), meta.group(2)) if meta else ('', '')
+        tags = re.findall(r'<span class="tag">([^<]+)</span>', a)[:4]
+        pr = 'アフィリエイト広告（PR）' in a
+        tg = ''.join(f'<span class="r-art-tag">{E(x)}</span>' for x in tags)
+        info = ' ／ '.join(x for x in [date.replace('.', '/'), f'約{mins}分で読めます' if mins else '', 'PR を含みます' if pr else ''] if x)
+        rows.append(f'<li class="r-art"><a href="{h}"><b>{E(title)}</b></a><br><span class="r-small">{E(info)}</span><br>{E(desc)}<br>{tg}</li>')
+    body = f"""<div class="r-page" role="main">
+{win('記事 - AI・学びのお役立ち', f'<p>AI の使い方、プログラミングの学び方、ブログやアプリづくりのことを、<b>教育 × IT</b> の目線でまとめた記事です。新しい順に並んでいます。</p><hr class="r-hr"><ul class="r-list r-arts">{"".join(rows)}</ul><hr class="r-hr"><p class="r-small">※ 一部の記事には、アフィリエイト広告（PR）が含まれます。くわしくは<a href="/privacy.html">プライバシーポリシー</a>をごらんください。</p>', '📄', status=[f'{len(rows)} 本の記事'])}
+</div>"""
+    page('articles/index.html', '記事一覧 - AI・学びのお役立ち | GiveTex', 'GiveTex の記事一覧。AI の使い方、プログラミングの学び方、AI での画像生成、ブログの始め方など、教育 × IT のお役立ち記事をまとめています。', body, '/#articles')
+
 # ================= 手で書いたページのヘッダーも最新に =================
 def sync_static_headers():
     """記事・404・お問い合わせ・プライバシーの上部（ロゴ・テロップ・メニュー）を、ほかのページと同じ最新のものにそろえる"""
@@ -846,7 +864,7 @@ def build_sitemap_page():
             ('/doron/', 'どろん（オカルト）', [('/doron/#relics', 'relics'), ('/doron/#reikai', '霊界案内所'), ('/doron/#c-circle', 'Cサークル')]),
             ('/note/', 'note ブース', []), ('/stamp/', 'スタンプブース', []), ('/game/', 'ゲームブース', []), ('/museum/', '美術館ブース', []),
             ('/ramen/', 'ラーメンブース', []), ('/socafe/', '素カフェ（素材カフェ）', []), ('/gakko/', 'Gakko ブース（先生と生徒の道具箱）', [('/gakko/#sensei', '先生の道具'), ('/gakko/#seito', '生徒の道具')]), ('/manga/', 'マンガブース', []), ('/movie/', '映画ブース（C-Log Web）', []), ('/bookmarks/', 'ブックマーク（裏口）', []),
-            ('/#articles', 'お役立ち記事', [(h, t) for h, t in ARTICLES])]
+            ('/articles/', 'お役立ち記事', [(h, t) for h, t in ARTICLES])]
     def node(h, t, kids, last):
         k = ''.join(node(a, b, [], i == len(kids) - 1) for i, (a, b) in enumerate(kids))
         return f'<li><a href="{h}">{E(t)}</a>' + (f'<ul>{k}</ul>' if k else '') + '</li>'
@@ -905,7 +923,7 @@ def build_activities():
 </div>'''
     page('activities/index.html', '活動一覧 | GiveTex', 'GiveTexの管理人の活動一覧。アプリ開発、Kindle出版、マンガ・小説、YouTube、技術記事などの入口と、今日の活動の記録です。', body, '/activities/')
 
-build_index(); build_diary(); build_about(); build_guestbook(); build_links(); build_activities(); sync_static_headers(); build_app_diaries(); build_sitemap_page()  # books は pop デザインのまま（再生成しない）
+build_index(); build_diary(); build_about(); build_guestbook(); build_links(); build_activities(); build_articles(); sync_static_headers(); build_app_diaries(); build_sitemap_page()  # books は pop デザインのまま（再生成しない）
 
 def build_diary_feed():
     """開発日記の RSS（/diary/feed.xml）"""

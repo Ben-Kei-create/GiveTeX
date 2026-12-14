@@ -34,3 +34,4 @@ a:hover{text-decoration:underline}
 .ascii{color:var(--green);line-height:1.15;font-size:clamp(7px,1.9vw,13px);margin:0 0 6px}
 @media(max-width:600px){body{font-size:13.5px}.tm{padding:8px 8px 0}.tm-screen{padding:12px 10px 8px}.prompt label .host{display:none}}
 @media(prefers-reduced-motion:no-preference){.cur{display:inline-block;width:.6em;background:var(--green);animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}}
+.tm-vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* 画面には出さない見出し（読み上げ・検索むけ） */

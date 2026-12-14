@@ -1,6 +1,6 @@
 import re, sys, pathlib, html
 R = pathlib.Path(sys.argv[1])
-STORE = {'ionstep':'6821881917','heydrum':'6824921157','linatex':'6775100355','onitan':'6760243558','beerquiz':'6759665291'}
+STORE = {'doparika':'6826456430','ionstep':'6821881917','heydrum':'6824921157','linatex':'6775100355','onitan':'6760243558','beerquiz':'6759665291'}
 FONTS = '<link href="https://fonts.googleapis.com/css2?family=Fjalla+One&amp;family=WDXL+Lubrifont+JP+N&amp;display=swap" rel="stylesheet">'
 HEADEXTRA = '''<meta name="theme-color" content="#ffffff">
 <script>(function(){try{var t=localStorage.getItem('givetex-apps-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>

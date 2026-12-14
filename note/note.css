@@ -233,3 +233,16 @@ img{max-width:100%;height:auto}
 .nb-item.read h2{opacity:.62}
 .nb-item.read .nb-thumb{filter:saturate(.4);opacity:.75}
 .nb-badge.nb-done{background:#e9f5ee;color:#1f7a4a;border-color:#bfe3cd}
+/* スマホの記事一覧：横2記事ずつのコンパクトなカード（画像→日付→題名。紹介文とタグは記事ページで） */
+@media (max-width:600px){
+.nb-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;padding-top:12px}
+.nb-item{border-bottom:0}
+.nb-item a{display:flex;flex-direction:column;gap:6px;padding:0;height:100%}
+.nb-item .nb-thumb{order:-1;width:100%;aspect-ratio:1.5;border-radius:8px}
+.nb-item time{font-size:11.5px}
+.nb-item h2{font-size:14.5px;line-height:1.5;letter-spacing:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nb-item h2 .nb-badge{margin-left:4px;padding:0 6px;font-size:10px;vertical-align:1px}
+.nb-item p,.nb-item .nb-tags{display:none}
+.nb-item a:not(:has(.nb-thumb))::before{content:"note";order:-1;display:flex;align-items:center;justify-content:center;aspect-ratio:1.5;border-radius:8px;background:var(--bg2);color:var(--faint);font:700 13px/1 var(--serif);letter-spacing:.2em}
+.nb-year{margin-top:28px}
+}

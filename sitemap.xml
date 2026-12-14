@@ -4,6 +4,7 @@
   <url><loc>https://www.givetex.org/about.html</loc><priority>0.8</priority></url>
   <url><loc>https://www.givetex.org/activities/</loc><priority>0.8</priority></url>
   <url><loc>https://www.givetex.org/apps/</loc><priority>0.8</priority></url>
+  <url><loc>https://www.givetex.org/articles/</loc><priority>0.8</priority></url>
   <url><loc>https://www.givetex.org/articles/ai-book-illustration-rules.html</loc><priority>0.8</priority></url>
   <url><loc>https://www.givetex.org/articles/ai-image-generation-guide.html</loc><priority>0.8</priority></url>
   <url><loc>https://www.givetex.org/articles/ai-meeting-notes-tools.html</loc><priority>0.8</priority></url>
@@ -139,6 +140,9 @@
   <url><loc>https://www.givetex.org/apps/ionstep/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/ionstep/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/ionstep/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/janmoney/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/janmoney/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/janmoney/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/kuragoyomi/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/kuragoyomi/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/kuragoyomi/support/</loc><priority>0.5</priority></url>
@@ -154,6 +158,10 @@
   <url><loc>https://www.givetex.org/apps/paperstory/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/paperstory/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/paperstory/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/pokephysics/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/telopper/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/telopper/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/telopper/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/uzacal/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/uzacal/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/uzacal/support/</loc><priority>0.5</priority></url>
@@ -166,6 +174,7 @@
   <url><loc>https://www.givetex.org/apps/zayping/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/zayping/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/zayping/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/doron/relics/20261219/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/game/abyssal-riches/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/game/after-school-lab/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/game/bar-o-cult/</loc><priority>0.5</priority></url>
