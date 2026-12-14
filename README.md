@@ -18,7 +18,7 @@
 サイトを形づくる、次のものすべてです（第三者のものは、下の「ほかの人の権利があるもの」を見てください）。
 
 - **デザイン**：ページの構成・レイアウト、ブースごとの世界観と見た目
-  - 例：90年代風のホーム、映画ブースのシアター、ラーメンブースの食券、どろんブースの闇、美術館の額縁、マンガブースの原稿用紙、スタンプ帖、特設ステージ など
+  - 例：90年代風のホーム、映画ブースのシアター、食ブースの食券、どろんブースの闇、美術館の額縁、マンガブースの原稿用紙、スタンプ帖、特設ステージ など
 - **配色**：サイトとブースごとのカラーパレット、その組み合わせと使い方
 - **動き・さわり心地**：アニメーション、効果音つきのボタン、ページめくり、UI キット（`assets/gt-ui.js` ほか）など、操作したときの演出
 - **ロゴ・アイコン**：「GiveTex」のロゴ、金色の「G」のアイコン、ファビコン、バナー（88×31）
@@ -43,7 +43,7 @@
 次のものは GiveTex のものではなく、それぞれの持ち主の権利と、それぞれのライセンスにしたがいます。
 
 - **フォント**：Google Fonts のフォント（Noto Sans JP、Shippori Mincho、Zen Maru Gothic、DotGothic16、Bebas Neue、Bangers、Dela Gothic One、Titan One など）は、各フォントのライセンス（主に SIL Open Font License 1.1）にしたがいます。どろんブースの「おそろしげ明朝」（やっちゃん作）も SIL Open Font License 1.1 です（`doron/fonts/OFL.txt`）。
-- **ライブラリ**：Three.js（MIT License）、jsPDF（MIT License）は、cdnjs から読みこんで使っています。
+- **ライブラリ**：Three.js（MIT License）、jsPDF（MIT License）は、cdnjs から読みこんで使っています。BudouX（© Google LLC、Apache License 2.0）は、文節で折り返すために `assets/vendor/budoux-ja.js` に手を加えずに同梱しています。
 - **映画の情報とポスター**：映画ブースの作品情報・ポスター画像は TMDB（The Movie Database）から取得したもので、権利は各映画の権利者にあります。
 - **広告**：A8.net の広告と、その中の画像・文章は、各広告主のものです。
 - **外部サービスの名前**：LINE、note、unityroom、Amazon・Kindle、YouTube、App Store などは、それぞれの会社の商標です。

@@ -52,3 +52,14 @@ html.gtx-leave body { opacity: 0; transition: opacity .16s ease-in; }
 .gtx-rip { position: fixed; z-index: 2147481500; pointer-events: none; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--gtx-rip, #ffd23f); animation: gtx-rip .5s ease-out forwards; }
 @keyframes gtx-rip { to { transform: scale(7); opacity: 0; border-width: .5px; } }
 @media (prefers-reduced-motion: reduce) { .gtx-rip, .gtx-star { display: none; } }
+
+/* ---- 文節の折り返し（全ページ）：短いことばの途中で改行しない ----
+   Chrome / Edge は auto-phrase で文節ごとに。Safari / Firefox は gt-phrase.js が <wbr> を入れて .gt-ph-on（keep-all）にする。
+   はみ出しそうなときだけは、ことばの途中でも折り返す（overflow-wrap: break-word）。見出し・ボタンは行の長さをそろえる（balance） */
+:root:lang(ja) body { line-break: strict; overflow-wrap: break-word; }
+@supports (word-break: auto-phrase) {
+  :lang(ja) :is(h1, h2, h3, h4, h5, h6, p, li, dt, dd, th, td, figcaption, caption, label, button, a, small, blockquote, summary, .gt-ph):not(:is(pre, code, textarea, .no-ph, .no-ph *)) { word-break: auto-phrase; }
+}
+.gt-ph-on { word-break: keep-all; overflow-wrap: break-word; }
+:is(h1, h2, h3, h4, h5, h6, th, figcaption, caption, button, summary):not(.no-ph) { text-wrap: balance; }
+:is(p, li, dd, blockquote):not(.no-ph) { text-wrap: pretty; }

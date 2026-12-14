@@ -31,7 +31,7 @@
     dol.querySelector('.r-iruka-next').addEventListener('click', function () { say(); jumpReq = true; });
     /* 質問する：AI（さくらのAI Engine）がサイトを案内。使えないときは、サイトの中を言葉でさがして答える */
     var form = dol.querySelector('.r-iruka-ask'), inp = form.querySelector('input'), busy = false;
-    dol.querySelector('.r-iruka-q').addEventListener('click', function () { form.hidden = !form.hidden; if (!form.hidden) { bubble.querySelector('p').textContent = 'なにが知りたい？ 「ラーメンどこ？」「おすすめの本は？」みたいに聞いてね'; inp.focus(); } });
+    dol.querySelector('.r-iruka-q').addEventListener('click', function () { form.hidden = !form.hidden; if (!form.hidden) { bubble.querySelector('p').textContent = 'なにが知りたい？ 「食ブースどこ？」「おすすめの本は？」みたいに聞いてね'; inp.focus(); } });
     form.addEventListener('submit', function (e) {
       e.preventDefault(); var q = inp.value.trim(); if (!q || busy) return; busy = true;
       var p = bubble.querySelector('p'); p.textContent = 'うーん、ちょっと考えるね…'; p.classList.add('thinking'); jumpReq = true;

@@ -5,7 +5,7 @@
 使い方：
   SAKURA_AI_TOKEN=（発行したトークン） python3 tools/ai_describe.py ramen/img/r05.webp museum/img/x.jpg
   オプション：
-    --kind ramen|museum|any   … 書き方の種類（ラーメンの食券向け／美術館の額向け／ふつう）。ふつうは any
+    --kind ramen|museum|any   … 書き方の種類（食ブースの食券向け／美術館の額向け／ふつう）。ふつうは any
     --model モデル名          … 省略時は SAKURA_AI_MODEL か preview/GLM-5.3-Flash
 出力：画像ごとに「text（説明文）」と「alt（画像の説明）」の下書き。そのまま貼らずに、見なおしてから使う。
 
@@ -18,7 +18,7 @@ import base64, io, json, os, pathlib, sys, urllib.request
 BASE = os.environ.get('SAKURA_AI_BASE', 'https://api.ai.sakura.ad.jp').rstrip('/')
 TOKEN = os.environ.get('SAKURA_AI_TOKEN', '')
 PROMPT = {
-    'ramen': 'ラーメンの写真です。サイトの「食券」に載せる、見たまんまの説明を書いてください。味の感想や点数は書かない（食べた人が書くので）。',
+    'ramen': '食べもの（ラーメン・定食・おやつなど）の写真です。食ブースのサイトの「食券」に載せる、見たまんまの説明を書いてください。味の感想や点数は書かない（食べた人が書くので）。',
     'museum': '美術館で撮った写真です。額の横に貼る、落ちついた短い説明を書いてください。作品名や作者は、写真に文字ではっきり写っているときだけ書く。',
     'any': 'サイトに載せる写真です。見たまんまの短い説明を書いてください。',
 }

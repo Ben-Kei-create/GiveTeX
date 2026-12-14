@@ -81,7 +81,7 @@ SPEC = [
     dict(name='note', bg='#fbfaf7', main='よみもの', mcol='#26231f', sub='note booth', scol='#b23a22', spr='pen', sprcol='#b23a22', blink='spr', edge=('#ffffff', '#b9b2a6')),
     dict(name='stamp', bg='#06c755', main='スタンプ', mcol='#ffffff', sub='LINE STAMP', scol='#eaffef', spr='chat', sprcol='#ffffff', blink='spr', edge=('#8ef0b4', '#03702f')),
     dict(name='museum', bg='#f7f6f2', main='美術館', mcol='#2b2a27', sub='MUSEUM', scol='#8a6f3c', spr='frame', sprcol='#b89a5e', blink='sub', edge=('#d8c08a', '#8a6f3c')),
-    dict(name='ramen', bg='#d7261e', main='ラーメン', mcol='#ffffff', sub='zuru zuru...', scol='#ffe27a', spr='bowl', sprcol='#ffe27a', blink='spr', edge=('#ff8a80', '#7a0d10')),
+    dict(name='ramen', bg='#d7261e', main='食ブース', mcol='#ffffff', sub='zuru zuru...', scol='#ffe27a', spr='bowl', sprcol='#ffe27a', blink='spr', edge=('#ff8a80', '#7a0d10')),
     dict(name='socafe', bg='#3b2a20', main='素カフェ', mcol='#fff3d6', sub='SOZAI CAFE', scol='#e9c98f', blink='sub', edge=('#e9c98f', '#1d140e')),
     dict(name='gakko', bg='#2b4a3c', main='Gakko', mcol='#ffffff', sub='SCHOOL', scol='#fff6a8', spr='pen', sprcol='#ffd23f', blink='spr', edge=('#8a5a33', '#4a2e16')),
     dict(name='manga', bg='#ffffff', main='マンガ', mcol='#111111', sub='MANGA!', scol='#e2483d', spr='book', sprcol='#111111', blink='sub', edge=('#111111', '#111111')),

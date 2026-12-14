@@ -182,7 +182,7 @@
     var n = 0;
     secs.forEach(function (sec) {
       var h = sec.querySelector('.sec-hd h2'), label = document.createElement('p'); label.className = 'gu-shelf-name';
-      label.textContent = h ? h.childNodes[0].textContent.trim() : ''; box.appendChild(label);
+      label.textContent = h ? Array.prototype.filter.call(h.childNodes, function (c) { return c.nodeType === 3; }).map(function (c) { return c.data; }).join('').trim() : ''; // 文節の <wbr> で分かれていても、見出しの文をまるごと box.appendChild(label);
       var sh = document.createElement('div'); sh.className = 'shelf gu-shelf';
       $$(':scope > .shelf .kb', sec).forEach(function (orig, i) {
         var kb = orig.cloneNode(true); n++;

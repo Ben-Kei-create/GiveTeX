@@ -20,7 +20,7 @@
 | `/sousaku/`（創作ブース） | コミケ × SF | `sousaku/sousaku.css`・`sousaku.js` | 本番に公開済み。ただしリンクなし・noindex（URLを知っている人だけ） |
 | `/game/`（ゲームブース） | ゲームセンター（ドット・コイン・実績・隠しコマンド） | `game/game.css`・`game.js` | データは `game/game-data.js`（games＝作ったゲーム、posts＝つぶやき） |
 | `/museum/`（美術館ブース） | 白い展示室・額縁 | `museum/museum.css`・`museum.js` | データは `museum/museum-data.js` |
-| `/ramen/`（ラーメンブース） | スクロールで丼から麺がのびる | `ramen/ramen.css`・`ramen.js` | データは `ramen/ramen-data.js`（食券） |
+| `/ramen/`（食ブース。2026-12-14 にラーメンブースから改名。URL はそのまま） | スクロールで丼から麺がのびる | `ramen/ramen.css`・`ramen.js` | データは `ramen/ramen-data.js`（食券） |
 | `/movie/`（映画ブース・C-Log Web） | C-Log のデザインを引き継ぐ | `movie/movie.css`・`movie.js` | 話題の映画・検索は C-Log のサーバーから `/api/clog` 経由。感想は匿名掲示板「みんなの C-Log」（`/api/board`）。ヒーローの下にオープンチャット「映画を見る会」への参加リンク、フッターで iPhone 版（開発中）を紹介 |
 | `/bookmarks/`（ブックマークブース） | サイトの裏側・ターミナル | `bookmarks/bookmarks.css`・`bookmarks-term.js` | `bookmarks/bookmarks.js`。個人のアカウント・管理画面などは除外済み（183件） |
 | `/stamp/`（スタンプブース） | グループトーク風（GiveTex オリジナル。LINE のロゴや配色はまねない） | `stamp/stamp.css`・`stamp.js` | 送ったスタンプは画面内だけ（送信しない） |
@@ -127,7 +127,7 @@ python3 -I tools/migrate_note.py /tmp/note-data .
 - ブラウザから書き出したブックマーク（HTML）をもらい、個人のアカウント・管理画面・決済・求人・成人向けなどを除いて `bookmarks/bookmarks.js` を作り直します。
 
 ### ラーメン・美術館（2026-11-16）
-- ラーメン：`ramen/ramen-data.js`（title・shop・tag・text・img）。写真は `ramen/img/` に、長い辺560px・WebP（画質50）で**小さく**。位置情報などの撮影データは消す。**人が写っている写真は載せない**。店名は分かるものだけ（分からなければ空のまま）。
+- 食ブース（もとラーメン）：`ramen/ramen-data.js`（title・kind・shop・tag・text・img。kind は「ラーメン／定食／カレー／おやつ」などの大きな分け方で、上の段のしぼりこみになる。tag は味などの小さな分け方で、kind を選ぶと下の段に出る。score は、ラーメンは men・soup・gu、ほかは { "味": 5, "量": 4 } のように見出しを自由に）。写真は食券の幅の 2/3 で表示。写真は `ramen/img/` に、長い辺560px・WebP（画質50）で**小さく**。位置情報などの撮影データは消す。**人が写っている写真は載せない**。店名は分かるものだけ（分からなければ空のまま）。
 - 美術館の所蔵品：`museum/collection.js`（本の表紙・スタンプ・ゲームの絵の一覧）から毎日9点を表示。
 
 ### ボードゲーム（/game/board/）
@@ -510,3 +510,11 @@ favicon・apple-touch-icon・manifest の `<link>` は、tools/seo.py が全ペ�
 - relics クイズの問題文の速さ（2026-12-13、オーナー「速すぎるので今の1/2」）：quiz.js の SPF を全段階2倍（1文字の間が倍）。
 - relics クイズの問題の声（2026-12-13、しくみだけ。オーナー「声はいいや」で音声はまだ1つも入れていない）：questions.js の問題に `voice: "voice/q01.mp3"` のように書くと、問題を開いたとき（見る人の画面でも）その mp3 が流れ、「もう一度読む」でもう一度流れる。最初のタップで音を出せる状態にし、ブラウザに止められたら問題の右下に「声を流す」ボタンが出る。voice のない問題は今までどおり文字だけ。ElevenLabs の無料プランで作った音声は商用不可で、公開するときは表記（タイトルに elevenlabs.io か 11.ai）が要る。
 - relics クイズの50マス（2026-12-14、オーナーの指示。いまの形）：横10×縦5の1面だけ（シート2・3は消した、`S.sheet` は常に1）。中身は開いた順（`S.ord`）で quiz.js の `seq()` が `S.seed` から決める。1枚目は必ず問題。35番のマスは写真の問題に固定（`photoCell: 35`、`photo.pt` 30点、管理人の画面だけ📷）。それ以外の49枚は、10枚ごとのカードの枚数 `cardPlan.per`（3・4・5・5・6）だけカード、残りが問題。問題は questions.js の `questions`（新しい70問、`q` と `pt` だけ。63番は50点）からランダムに重ならず。カードは `cards`（13種、`n` 番号・`kind` chance/jama・`cnt` 枚数・`rank` 格付けの上げ下げ・`gift` 他3チームから集める点・`pt`・`rest` 休む問題数）。3番（都落ち）と4番は2枚ずつで全15枚。`cardPlan.early`（9・11・3）を最初、`mid`（1・3・7・13）を次、残りを後ろ（6は必ず後半）。15枚を出しきったら13種からランダム。同じカードが続けて出ないよう並べ直す。正解すると「正解！」と点数を大きく表示。カード10番は引いたチームに+150、ほかの3チームから50ずつ。11・12は引いたあとの問題1つ（12は2つ）が終わるまで「お休み」をチームのカードと下の帯に出すだけ（点は動かない、`resting()`）。格付けの名前は 使用人・ノーマル・ゴールド・一流オカリスト。格に合わせてチームのカードがうっすらその色になる（`--rk`）。前の問題と前のカードは `archive` に残し、管理人だけの📦ボタンで1つランダムに出る（番号は1000＋、点は入らず、マスも開かない、過去資料）。カードの文の LINE 絵文字の名前は絵文字に置きかえた（都落ち😞・突然死😇・スーパー大黒くん🙇・スーパーえびすくん😆・仮病🤧）。サーバーの記録には `fmt: 3` を入れ、それより古い形の記録は読みこまない（本番は管理人が最初に確定するまで空から始まる）。答えは書かない（公開リポジトリ）。写真の問題の問題文はまだ仮。
+
+## 文節の折り返し（2026-12-14）
+- オーナーの指示「短い単語の途中でなるべく改行しない。PC 版・スマホ版で」。全ページに `assets/gt-phrase.js`（tools/seo.py が入れる）と、`assets/gt-fx.css` の「文節の折り返し」。
+- Chrome / Edge：CSS の `word-break: auto-phrase` だけで、文節（ことばのまとまり）で折り返す。見出し・ボタン・表の見出しは `text-wrap: balance`、文は `text-wrap: pretty`。
+- Safari（iPhone）/ Firefox：auto-phrase が使えないので、gt-phrase.js が `assets/vendor/budoux-ja.js`（Google の BudouX 0.10.5・Apache-2.0。手を入れずに同梱）を読みこみ、文節の切れ目に `<wbr>` を入れて `.gt-ph-on`（keep-all）にする。あとから JS で出る文も MutationObserver で同じように。
+- さわらないもの：pre・code・入力欄・canvas・svg・`.no-ph` の中、600字より長い文のかたまり。ある要素だけ止めたいときは `class="no-ph"`。
+- はみ出しそうなときだけは、ことばの途中でも折り返す（`overflow-wrap: break-word`）。
+- JS で文字を書きかえるときは `textContent` を使う（`firstChild.nodeValue` で書きかえると、<wbr> で分かれた残りの文字が残ってしまう）。
