@@ -24,7 +24,7 @@ HEAD = '''<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <link rel="manifest" href="/site.webmanifest">
 <script src="/assets/ga.js" defer></script>'''
 # 上のボタン（全ブース）。2段に分ける。スマホでは、上の段は右→左、下の段は左→右へ、ゆっくり流れてまわる（CSS は retro.css「上のボタンの流れ」）
-NAV_A = [('/', 'HOME'), ('/apps/', 'アプリ'), ('/books/', 'ドパ読！'), ('/doron/', 'どろん'), ('/note/', 'note'), ('/stamp/', 'スタンプ'),
+NAV_A = [('/', 'HOME'), ('/apps/', 'アプリ'), ('/mycon/', 'MyCon'), ('/books/', 'ドパ読！'), ('/doron/', 'どろん'), ('/note/', 'note'), ('/stamp/', 'スタンプ'),
          ('/game/', 'ゲーム'), ('/museum/', '美術館'), ('/ramen/', '食')]
 NAV_B = [('/socafe/', '素カフェ'), ('/gakko/', 'Gakko'), ('/manga/', 'マンガ'), ('/movie/', '映画'), ('/#booths', 'ブース'),
          ('/diary/', '開発日記'), ('/#articles', '記事'), ('/about.html', '管理人'), ('/contact/', 'お問い合わせ')]
@@ -874,7 +874,7 @@ def build_sitemap_page():
             ('/books/', 'ドパ読！（Kindle）', [('/books/#' + k, re.sub(r'^\S+\s', '', v)) for k, v in BOOKS['cats'].items()]),
             ('/doron/', 'どろん（オカルト）', [('/doron/#relics', 'relics'), ('/doron/#reikai', '霊界案内所'), ('/doron/#c-circle', 'Cサークル')]),
             ('/note/', 'note ブース', []), ('/stamp/', 'スタンプブース', []), ('/game/', 'ゲームブース', []), ('/museum/', '美術館ブース', []),
-            ('/ramen/', '食ブース', []), ('/socafe/', '素カフェ（素材カフェ）', []), ('/gakko/', 'Gakko ブース（先生と生徒の道具箱）', [('/gakko/#sensei', '先生の道具'), ('/gakko/#seito', '生徒の道具')]), ('/manga/', 'マンガブース', []), ('/movie/', '映画ブース（C-Log Web）', []), ('/bookmarks/', 'ブックマーク（裏口）', []),
+            ('/ramen/', '食ブース', []), ('/mycon/', 'MyCon（マイコン・アプリアイコン）', []), ('/socafe/', '素カフェ（素材カフェ）', []), ('/gakko/', 'Gakko ブース（先生と生徒の道具箱）', [('/gakko/#sensei', '先生の道具'), ('/gakko/#seito', '生徒の道具')]), ('/manga/', 'マンガブース', []), ('/movie/', '映画ブース（C-Log Web）', []), ('/bookmarks/', 'ブックマーク（裏口）', []),
             ('/articles/', 'お役立ち記事', [(h, t) for h, t in ARTICLES])]
     def node(h, t, kids, last):
         k = ''.join(node(a, b, [], i == len(kids) - 1) for i, (a, b) in enumerate(kids))

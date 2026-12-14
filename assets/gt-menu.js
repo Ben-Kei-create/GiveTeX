@@ -7,10 +7,10 @@
   // [表示名, リンク先, フォント]：それぞれのブースの雰囲気に合わせて、全部ちがうフォント
   var LINKS = [['GiveTex ホーム', '/', '"DotGothic16"'], ['アプリ', '/apps/', '"WDXL Lubrifont JP N"'], ['ドパ読！', '/books/', '"Dela Gothic One"'],
     ['どろん', '/doron/', '"GT Osorosige"'], ['note', '/note/', '"Noto Serif JP"'], ['スタンプ', '/stamp/', '"M PLUS Rounded 1c"'],
-    ['ゲーム', '/game/', '"RocknRoll One"'], ['美術館', '/museum/', '"Shippori Mincho"'], ['食', '/ramen/', '"Mochiy Pop One"'], ['素カフェ', '/socafe/', '"Yusei Magic"'], ['Gakko（先生・生徒）', '/gakko/', '"Kiwi Maru"'], ['マンガ', '/manga/', '"Dela Gothic One"'],
+    ['ゲーム', '/game/', '"RocknRoll One"'], ['美術館', '/museum/', '"Shippori Mincho"'], ['食', '/ramen/', '"Mochiy Pop One"'], ['MyCon（アプリアイコン）', '/mycon/', '"Inter Tight"'], ['素カフェ', '/socafe/', '"Yusei Magic"'], ['Gakko（先生・生徒）', '/gakko/', '"Kiwi Maru"'], ['マンガ', '/manga/', '"Dela Gothic One"'],
     ['映画（C-Log）', '/movie/', '"Zen Antique"'], ['開発日記', '/diary/', '"Klee One"'], ['お問い合わせ', '/contact/', '"Kiwi Maru"']];
   var FAMILIES = 'family=DotGothic16&family=WDXL+Lubrifont+JP+N&family=Dela+Gothic+One&family=Noto+Serif+JP:wght@700&family=M+PLUS+Rounded+1c:wght@800' +
-    '&family=RocknRoll+One&family=Shippori+Mincho:wght@700&family=Mochiy+Pop+One&family=Zen+Antique&family=Klee+One:wght@600&family=Kiwi+Maru:wght@500&family=Yusei+Magic';
+    '&family=RocknRoll+One&family=Shippori+Mincho:wght@700&family=Mochiy+Pop+One&family=Zen+Antique&family=Klee+One:wght@600&family=Kiwi+Maru:wght@500&family=Yusei+Magic&family=Inter+Tight:wght@600';
   var fontsLoaded = false;
   function loadFonts() {
     if (fontsLoaded) return; fontsLoaded = true;
