@@ -70,8 +70,8 @@
   function setRole() { document.body.setAttribute('data-role', admin ? 'admin' : 'viewer'); }
   setRole();
   var lastV = -1, pushing = false, pushT = 0, dirty = false, srv = { at: 0, off: 0, here: 0 };
-  var qs = 0, rq = 0, rqs = -1;   // qs：問題を開く・もう一度読むたびに増やす（みんなの画面で同じ演出を出す合図）
-  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, radj: S.radj, rup: S.rup, spd: S.spd, ord: S.ord, fmt: FMT }; }
+  var qs = 0, rq = 0, rqs = -1, an = 0;   // an：答えを出している問題の番号（0＝出していない。管理人が「答えを出す」で決め、みんなの画面にも出る）   // qs：問題を開く・もう一度読むたびに増やす（みんなの画面で同じ演出を出す合図）
+  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, radj: S.radj, rup: S.rup, spd: S.spd, ord: S.ord, an: an && an === cur ? an : 0, fmt: FMT }; }
   // 管理人の操作は、この端末だけに入れておき、「確定」を押したときにまとめてみんなの画面へ送る（オーナーの指示）
   var PKEY = 'relics-quiz-pending', okBtn = null;
   try { dirty = admin && localStorage.getItem(PKEY) === '1'; } catch (e) {}
@@ -162,8 +162,11 @@
         else openQ(q2, onBoard() ? cellOf(q2) : null);
       } else if (!q2 && rq && cur === rq) closeQ(true);   // 自分で開いた出題ずみの問題は、管理人がとじても閉じない
     } else if (first && q2 && document.body.getAttribute('data-mode') !== 'menu') openQ(q2, null);
-    rq = q2; rqs = qs2;
+    var an2 = stale ? 0 : Number(m.an) || 0;
+    paintAns(!!cur && an2 === cur, !first && an2 !== ran);
+    rq = q2; rqs = qs2; ran = an2;
   }
+  var ran = 0;
   function onBoard() { return document.body.getAttribute('data-mode') === 'board'; }
   var polling = false, lastChange = 0, tickN = 0;
   // ふだんは2秒ごと。問題を開いている間と、変わってから30秒は1秒ごと（Redis の回数を増やしすぎない）
@@ -208,7 +211,7 @@
     var rk = Math.round(Number(x.rank)) || 0; rk = Math.max(-2, Math.min(2, rk));
     return { text: x.q != null ? String(x.q) : '', pt: card ? (gift ? gift * 3 : Number(x.pt) || 0) : Number(x.pt) > 0 ? Number(x.pt) : 10, media: media, ph: ph, card: card, dbl: !!x.double, rk: rk,
       gift: gift, rest: card ? Math.max(0, Math.round(Number(x.rest)) || 0) : 0, no: Number(x.no) || 0, arc: !!arc,
-      pic: x.pic ? String(x.pic) : '', voice: x.voice ? String(x.voice) : '', art: ARTS.indexOf(x.art) >= 0 ? x.art : '', sp: '', gh: k % GN, k: k };
+      ans: !arc && !card && x.a != null ? String(x.a) : '', pic: x.pic ? String(x.pic) : '', voice: x.voice ? String(x.voice) : '', art: ARTS.indexOf(x.art) >= 0 ? x.art : '', sp: '', gh: k % GN, k: k };
   }
   // 写真のマス（35番）は数えないので、それより後に開いたマスは1つ前の中身になる
   function slotOf(n) { var o = Number(S.ord && S.ord[n]) || 0, p = Number(S.ord && S.ord[PH]) || 0; return !o ? 0 : p && p < o ? o - 1 : o; }
@@ -621,6 +624,8 @@
     if (c && !reduce) { c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); sparks(c); }
     if (admin) { qs++; if (!Number(S.seed)) S.seed = 1 + Math.floor(Math.random() * 2147483646); if (n < ARC && S.opened[n] === undefined) { S.opened[n] = -1; S.ord[n] = nextOrd(); } save(); if (n < ARC) paintTeams(); }
     var d = q(n);
+    if (admin) an = 0;
+    paintAns(false);
     $('.qd-no b').textContent = n >= ARC ? '📦' : n;
     $('.qd-pt b').textContent = d.pt;
     var pic = $('.qd-art img'), svg = $('.qd-art svg');
@@ -756,6 +761,8 @@
     clearTimeout(opening); opening = 0; clearInterval(timer); clearTimeout(winT); winning = false; $('.qd-win').hidden = true;
     var v = qMedia.querySelector('video'); if (v) try { v.pause(); } catch (e) {}
     dropPh(); stopVoice();
+    if (admin) an = 0;
+    paintAns(false);
     if (qd.hidden) { cur = 0; return; }
     qd.hidden = true; qd.classList.remove('open');
     var was = cur; cur = 0;
@@ -808,6 +815,25 @@
     rolling = ch; paintTeams(ch); rolling = -1; paintCell(n); paintRanks();
   });
   $('.qd-x').addEventListener('click', function () { closeQ(); });
+  /* ---------- 答えを出す（2026-12-16 オーナーの指示。questions.js の a。📦 は出さない）。管理人が押すと、確定（すぐ反映）でみんなの画面にも出る ---------- */
+  var ansEl = $('.qd-ans'), ansBtn = $('.qd-ansb');
+  function paintAns(on, fx) {
+    var d = cur ? q(cur) : null, has = !!(d && d.ans);
+    if (ansBtn) { ansBtn.hidden = !(admin && has); ansBtn.textContent = on && has ? '答えをかくす' : '答えを出す'; ansBtn.setAttribute('aria-pressed', on && has ? 'true' : 'false'); }
+    if (!ansEl) return;
+    if (!(on && has)) { ansEl.hidden = true; ansEl.classList.remove('in'); return; }
+    var b = ansEl.querySelector('b'); b.textContent = d.ans;
+    var was = !ansEl.hidden; ansEl.hidden = false;
+    if (!was || fx) { ansEl.classList.remove('in'); void ansEl.offsetWidth; ansEl.classList.add('in'); if (fx !== false) SND.up(); }
+    b.style.fontSize = '';
+    var size = parseFloat(getComputedStyle(b).fontSize), g = 0;
+    while ((b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1) && size > 11 && g++ < 40) { size *= 0.93; b.style.fontSize = size + 'px'; }
+  }
+  if (ansBtn) ansBtn.addEventListener('click', function () {
+    if (!admin || !cur) return;
+    an = an === cur ? 0 : cur; paintAns(an === cur, true); markPending();
+  });
+  window.addEventListener('resize', function () { if (cur && ansEl && !ansEl.hidden) paintAns(true, false); });
   $('.qd-again').addEventListener('click', function () { karaoke(q(cur).text); playVoice(q(cur).voice); if (admin) { qs++; markPending(); } });
   voBtn = $('.qd-voice');
   if (voBtn) voBtn.addEventListener('click', function (e) { e.stopPropagation(); if (cur) { voBtn.hidden = true; playVoice(q(cur).voice); } });

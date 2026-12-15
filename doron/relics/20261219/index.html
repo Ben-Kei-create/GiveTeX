@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preload" as="font" type="font/woff2" href="/doron/fonts/osorosige-core.woff2" crossorigin>
 <link rel="stylesheet" href="/doron/fonts/osorosige.css">
-<link rel="stylesheet" href="quiz.css?v=47">
+<link rel="stylesheet" href="quiz.css?v=48">
 <script src="/assets/ga.js" defer></script>
 <script src="/assets/img-fallback.js"></script>
 <!-- seo -->
@@ -239,10 +239,12 @@
         <p class="qd-kind" hidden></p>
         <div class="qd-media" hidden></div>
         <p class="qd-text" aria-live="polite" title="押すと全文を出す"></p>
+        <p class="qd-ans" aria-live="polite" hidden><i>答え</i><b></b></p>
         <button type="button" class="qd-voice" hidden aria-label="問題の声を流す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.3 5.8a9 9 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>声を流す</button>
       </div>
       <div class="qd-foot">
         <button type="button" class="qd-again">↻ もう一度読む</button>
+        <button type="button" class="qd-ansb" aria-pressed="false" hidden>答えを出す</button>
         <span class="qd-spd" role="group" aria-label="問題文の速さ"><button type="button" class="qd-spd-m" aria-label="ゆっくりにする">−</button><i>速さ</i><b>ふつう</b><button type="button" class="qd-spd-p" aria-label="はやくする">＋</button></span><i class="qd-br" aria-hidden="true"></i>
         <span class="qd-who">正解したチーム</span>
         <span class="qd-teams"></span>
@@ -290,8 +292,8 @@
 </section>
 
 <noscript><p class="m-noscript">このクイズは JavaScript を使います。設定で JavaScript をオンにしてください。</p></noscript>
-<script src="questions.js?v=11"></script>
-<script src="quiz.js?v=41"></script>
+<script src="questions.js?v=12"></script>
+<script src="quiz.js?v=42"></script>
 <script src="renraku.js?v=11"></script>
 </body>
 </html>
