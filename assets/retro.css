@@ -654,3 +654,7 @@ ul.r-stats a:hover, ul.r-stats a:focus-visible { background: #ffffcc; }
 }
 @keyframes r-nav-l { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes r-nav-r { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+/* 指で動かせるように（retro-extras.js が流れを引きつぐ。2026-12-15） */
+html.r-nav-js .r-nav-track { animation: none !important; will-change: transform; }
+html.r-nav-js .r-nav-row { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+html.r-nav-js .r-nav-row a { -webkit-user-drag: none; -webkit-touch-callout: none; }

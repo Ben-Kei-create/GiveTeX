@@ -110,7 +110,7 @@
       if (jumpT >= 0) { var u = jumpT / 1.25; jy = -Math.sin(u * Math.PI) * BH * .3 * dpr; spin = u * Math.PI * 2; }
       var head = Math.PI + .5 + Math.sin(t * .45) * .45 + look * .8 + spin; // 向き（左むきの、ななめ手前）
       var cx = cv.width / 2, base = T0 + BH * dpr * .7 + bob + jy;
-      var fi = [0, 1, 2, 1][Math.floor(t * 5) % 4], blink = blinkT < 0 && blinkT > -.14;
+      var fi = [0, 1, 2, 1][((Math.floor(t * 5) % 4) + 4) % 4] /* 開いた直後は t が少しだけマイナスになることがある */, blink = blinkT < 0 && blinkT > -.14;
       var set = blink ? FB[fi] : FR[fi];
       for (var z = 0; z < H; z++) {
         var sl = set[z]; if (!sl) continue;

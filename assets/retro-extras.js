@@ -228,3 +228,97 @@
     return w;
   }
 })();
+
+/* ---- 上のボタンの流れを、指で動かせるように（スマホ・2026-12-15） ----
+   CSS の流れ（retro.css「上のボタンの流れ」）を JS が引きつぐ。
+   - 指で横にすべらせると、そのまま動く。離した向きに流れる向きが変わる
+   - 勢いよくはじくと速く流れて、だんだんいつものゆっくりにもどる
+   - 縦のスクロールはそのまま。少しでも横に動かしたら、ボタンは押されない
+   - キーボードで選んでいる間は止まる。動きを減らす設定の人は、これまでどおり指でスクロールするだけ */
+(function () {
+  'use strict';
+  var mq = window.matchMedia && matchMedia('(max-width: 600px) and (prefers-reduced-motion: no-preference)');
+  if (!mq) return;
+  var rows = [], raf = 0, last = 0, on = false;
+  function Row(el, dir, secs) {
+    this.el = el; this.track = el.querySelector('.r-nav-track'); this.dir = dir; this.secs = secs;
+    this.x = 0; this.v = 0; this.w = 0; this.drag = null; this.moved = false;
+    var self = this;
+    el.addEventListener('pointerdown', function (e) { self.down(e); });
+    el.addEventListener('pointermove', function (e) { self.move(e); });
+    el.addEventListener('pointerup', function (e) { self.up(e, true); });
+    el.addEventListener('pointercancel', function (e) { self.up(e, false); });
+    el.addEventListener('click', function (e) { if (self.moved) { e.preventDefault(); e.stopPropagation(); self.moved = false; } }, true);
+    el.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  }
+  Row.prototype.measure = function () {
+    var set = this.track && this.track.querySelector('.r-nav-set');
+    this.w = set ? set.getBoundingClientRect().width : 0;
+    this.base = this.w / this.secs;
+    if (!this.v) this.v = this.dir * this.base;
+    if (this.dir > 0 && !this.x) this.x = -this.w; // 下の段は左→右なので、半分ずらしたところから
+    this.wrap(); this.paint();
+  };
+  Row.prototype.wrap = function () { if (!this.w) return; while (this.x > 0) this.x -= this.w; while (this.x <= -this.w) this.x += this.w; };
+  Row.prototype.paint = function () { this.track.style.transform = 'translate3d(' + this.x.toFixed(2) + 'px,0,0)'; };
+  Row.prototype.down = function (e) {
+    if (!on || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    this.drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x0: this.x, cap: false, pts: [[e.clientX, performance.now()]] };
+    this.moved = false; this.v = 0;
+  };
+  Row.prototype.move = function (e) {
+    var d = this.drag; if (!d || e.pointerId !== d.id) return;
+    var dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+    if (!d.cap) {
+      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy)) return;
+      d.cap = true; this.moved = true;
+      try { this.el.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    this.x = d.x0 + dx; this.wrap(); this.paint();
+    var now = performance.now(); d.pts.push([e.clientX, now]);
+    while (d.pts.length > 2 && now - d.pts[0][1] > 90) d.pts.shift();
+  };
+  Row.prototype.up = function (e, fling) {
+    var d = this.drag; if (!d || e.pointerId !== d.id) return;
+    this.drag = null;
+    if (!d.cap) { this.v = this.dir * this.base; return; }
+    var p = d.pts, a = p[0], b = p[p.length - 1], dt = (b[1] - a[1]) / 1000;
+    var vr = fling && dt > 0.005 && performance.now() - b[1] < 120 ? (b[0] - a[0]) / dt : 0;
+    if (Math.abs(vr) > 40) this.dir = vr > 0 ? 1 : -1; // 離した向きに、流れる向きを変える
+    this.v = Math.max(-2600, Math.min(2600, vr || this.dir * this.base * .3));
+  };
+  Row.prototype.step = function (dt) {
+    if (this.drag || !this.w) return;
+    if (this.el.querySelector(':focus-visible')) return; // キーボードで選んでいる間だけ止める
+    var target = this.dir * this.base;
+    this.v += (target - this.v) * (1 - Math.exp(-dt * 1.4)); // だんだんいつもの速さへ
+    this.x += this.v * dt; this.wrap(); this.paint();
+  };
+  function tick(t) {
+    var dt = last ? Math.min(.1, (t - last) / 1000) : 0; last = t;
+    rows.forEach(function (r) { r.step(dt); });
+    raf = requestAnimationFrame(tick);
+  }
+  function start() {
+    if (on) return; on = true;
+    document.documentElement.classList.add('r-nav-js');
+    rows.forEach(function (r) { r.measure(); });
+    last = 0; raf = requestAnimationFrame(tick);
+  }
+  function stop() {
+    if (!on) return; on = false; cancelAnimationFrame(raf);
+    document.documentElement.classList.remove('r-nav-js');
+    rows.forEach(function (r) { r.track.style.transform = ''; r.drag = null; });
+  }
+  function init() {
+    var a = document.querySelector('.r-nav-a'), b = document.querySelector('.r-nav-b');
+    if (!a || !b) return;
+    rows = [new Row(a, -1, 46), new Row(b, 1, 50)];
+    var sync = function () { if (mq.matches) start(); else stop(); };
+    if (mq.addEventListener) mq.addEventListener('change', sync); else if (mq.addListener) mq.addListener(sync);
+    addEventListener('resize', function () { if (on) rows.forEach(function (r) { r.measure(); }); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (on) rows.forEach(function (r) { r.measure(); }); });
+    sync();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
