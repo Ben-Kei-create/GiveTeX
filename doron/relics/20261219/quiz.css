@@ -695,3 +695,4 @@ body.is-live[data-role=admin] .st-ok.on{animation:none}
 .qd-ans.in{animation:ansIn .55s var(--ease-out)}
 @keyframes ansIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.qd-ans.in{animation:none}}
+.qd-ans[hidden]{display:none}
