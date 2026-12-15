@@ -17,6 +17,7 @@
 
 サイトを形づくる、次のものすべてです（第三者のものは、下の「ほかの人の権利があるもの」を見てください）。
 
+- **サイトの構造**：ブースをならべるサイトの組み立て、ブースの構成、ナビゲーション、ページの中の情報の並べ方
 - **デザイン**：ページの構成・レイアウト、ブースごとの世界観と見た目
   - 例：90年代風のホーム、映画ブースのシアター、食ブースの食券、MyCon（アプリアイコン）のガラスの展示室、どろんブースの闇、美術館の額縁、マンガブースの原稿用紙、スタンプ帖、特設ステージ など
 - **配色**：サイトとブースごとのカラーパレット、その組み合わせと使い方
@@ -28,7 +29,18 @@
 - **プログラム**：HTML・CSS・JavaScript・Python・サーバーの処理（`api/`）など、このリポジトリのソースコード一式
 - **サイトの名前**：「GiveTex」「ドパ読！」「どろん」「素カフェ」「Gakko」などの名前
 
-デザインや配色の**全体、またはその特徴的な組み合わせをまねて**、GiveTex と見まちがえるようなサイトやアプリをつくることも、ご遠慮ください。
+### サイトの構造・デザインをまねないでください
+
+GiveTex（https://www.givetex.org/ ）の**サイトの構造とデザインをまねること**は、お断りします。ソースコードをコピーしていなくても、次のようなものはご遠慮ください。
+
+- **サイトの構造**をまねること：「ブース」をならべるサイトの組み立て、ブースの構成と並び、ナビゲーション（上のボタン・メニュー・サイトマップ）の組み立て、ページの中の情報の並べ方
+- **デザイン**をまねること：ページのレイアウト、ブースごとの世界観と見た目、配色、フォントの組み合わせ、動き・演出
+- 上の**全体、またはその特徴的な組み合わせ**をまねて、GiveTex と見まちがえるようなサイトやアプリをつくること
+- このリポジトリを、AI に読みこませて似たサイトをつくらせること（学習用のデータとして使うことをふくむ）
+
+参考にしたい・一部を使いたいなど、ご相談は [お問い合わせ](https://www.givetex.org/contact/) からどうぞ。
+
+> **English:** This repository is public for viewing only. It is **not** open source and no license is granted. Please do not copy or imitate the **site structure** (the booth-based layout, navigation, and page organization) or the **design** (layouts, booth themes, color palettes, typography, and motion) of GiveTex, in whole or in distinctive part, even without copying the source code. Do not use this repository to train or prompt AI to produce look-alike sites. For any other use, please contact us via https://www.givetex.org/contact/ .
 
 ### 使ってよいもの
 
