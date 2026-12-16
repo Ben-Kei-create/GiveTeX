@@ -31,28 +31,16 @@
   applyCols();
   // 得点と開いたマスは、最初に点が入る（マスを開く）と始まり、12時間たつと自動で消える
   var LIFE = 12 * 60 * 60 * 1000;
-  // 格付け：0 使用人・1 ノーマル・2 ゴールド・3 一流オカリスト（2026-12-14 オーナーの指示で、上と下の名前を変えた）。
-  // 基本は得点の順位で自動に決まる（1位 一流オカリスト・2位ゴールド・3位ノーマル・4位 使用人、同点は同じ格。4チームすべてに点が入るまでは全チームノーマル）。
-  // そこに S.radj（チームごとの上げ下げ）を足す。下克上チャンスで +1、スーパー下克上で +2、都落ちで −1、管理人がスタンプを押して選ぶとその格になる差を入れる
-  var RANKS = ['使用人', 'ノーマル', 'ゴールド', '一流オカリスト'];
-  function okAdj(a) { return Array.isArray(a) && a.length === 4 && a.every(function (v) { return v === Math.round(v) && v >= -3 && v <= 3; }); }
-  if (!okAdj(S.radj)) S.radj = [0, 0, 0, 0];
-  delete S.rank;
-  if (!S.rup || typeof S.rup !== 'object') S.rup = {};
-  function cl3(v) { return Math.max(0, Math.min(3, v)); }
-  function baseRank(t) {
-    if (!S.scores.every(function (v) { return v !== 0; })) return 1;
-    var pos = 0; for (var u = 0; u < 4; u++) if (S.scores[u] > S.scores[t]) pos++;
-    return 3 - Math.min(pos, 3);
-  }
-  function rankOf(t) { return cl3(baseRank(t) + (S.radj[t] || 0)); }
-  function shiftRank(t, d) { var a = rankOf(t), b = cl3(a + d); S.radj[t] = Math.max(-3, Math.min(3, S.radj[t] + b - a)); return b - a; }
+  // チームのマーク（トランプのように意味はない、ただの印。2026-12-16 オーナーの指示で格付けはやめた）。チームの並び（A〜D）で固定、順位で一緒に動くだけ
+  var MARKS = ['spade', 'club', 'diamond', 'heart'], MARK_JA = ['スペード', 'クラブ', 'ダイヤ', 'ハート'];
+  function markImg(t) { return '<img src="marks/' + MARKS[t] + '.png" alt="" width="256" height="256" decoding="async" draggable="false">'; }
+  delete S.rank; delete S.radj; delete S.rup;
   // 問題文が流れる速さ（1 とてもゆっくり 〜 5 とてもはやい）。管理人が問題画面で変え、「確定」でみんなの画面もそろう
   var SPDS = ['かなり遅い', '遅め', 'ふつう', '速め', 'かなり速い'], SPF = [4.2, 2.9, 2, 1.4, .9];   // 2026-12-13 オーナー「速すぎるので今の1/2」で、全段階を半分の速さに
   S.spd = Math.max(1, Math.min(5, Math.round(Number(S.spd)) || 3));
-  function used() { return S.scores.some(function (v) { return v !== 0; }) || Object.keys(S.opened || {}).length > 0 || S.radj.some(function (v) { return v !== 0; }); }
+  function used() { return S.scores.some(function (v) { return v !== 0; }) || Object.keys(S.opened || {}).length > 0; }
   function expired() { return used() && Number(S.since) > 0 && Date.now() - Number(S.since) > LIFE; }
-  function clearGame() { S.scores = [0, 0, 0, 0]; S.opened = {}; S.gave = {}; S.since = 0; S.seed = 0; S.radj = [0, 0, 0, 0]; S.rup = {}; S.ord = {}; }
+  function clearGame() { S.scores = [0, 0, 0, 0]; S.opened = {}; S.gave = {}; S.since = 0; S.seed = 0; S.ord = {}; }
   // マスの番号は 1〜50。S.ord はマスごとの「何枚目に開いたか」。前の形（30マス×シート3つ）の記録は消す
   if (S.v !== FMT) { clearGame(); S.v = FMT; }
   if (!S.ord || typeof S.ord !== 'object') S.ord = {};
@@ -71,7 +59,7 @@
   setRole();
   var lastV = -1, pushing = false, pushT = 0, dirty = false, srv = { at: 0, off: 0, here: 0 };
   var qs = 0, rq = 0, rqs = -1, an = 0;   // an：答えを出している問題の番号（0＝出していない。管理人が「答えを出す」で決め、みんなの画面にも出る）   // qs：問題を開く・もう一度読むたびに増やす（みんなの画面で同じ演出を出す合図）
-  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, radj: S.radj, rup: S.rup, spd: S.spd, ord: S.ord, an: an && an === cur ? an : 0, fmt: FMT }; }
+  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, ord: S.ord, an: an && an === cur ? an : 0, fmt: FMT }; }
   // 管理人の操作は、この端末だけに入れておき、「確定」を押したときにまとめてみんなの画面へ送る（オーナーの指示）
   var PKEY = 'relics-quiz-pending', okBtn = null;
   try { dirty = admin && localStorage.getItem(PKEY) === '1'; } catch (e) {}
@@ -132,16 +120,16 @@
     if (typeof m.custom === 'string') S.custom = m.custom;
     if (m.spd >= 1 && m.spd <= 5) setSpd(m.spd, true);
     if (g && g.fmt !== FMT) g = null;   // 前の形（30マス×シート3つ）の記録は使わない
-    if (g && Array.isArray(g.scores)) { S.scores = g.scores.map(Number); S.opened = g.opened || {}; S.gave = g.gave || {}; S.since = Number(g.since) || 0; S.seed = Number(g.seed) || 0; S.radj = okAdj(g.radj) ? g.radj.slice() : [0, 0, 0, 0]; S.rup = g.rup || {}; S.ord = g.ord && typeof g.ord === 'object' ? g.ord : {}; }
+    if (g && Array.isArray(g.scores)) { S.scores = g.scores.map(Number); S.opened = g.opened || {}; S.gave = g.gave || {}; S.since = Number(g.since) || 0; S.seed = Number(g.seed) || 0; S.ord = g.ord && typeof g.ord === 'object' ? g.ord : {}; }
     else clearGame();
-    if (!g || !g.ord) { S.opened = {}; S.gave = {}; S.rup = {}; }   // 前の70マスの記録は使わない
+    if (!g || !g.ord) { S.opened = {}; S.gave = {}; }   // 前の70マスの記録は使わない
     save(true);
     var ci = track.querySelector('.kk-custom'); if (ci && document.activeElement !== ci) ci.value = S.custom || '';
     var changed = [];
     for (var t = 0; t < 4; t++) if (before[t] !== S.scores[t]) { changed.push(t); roll(t, before[t], S.scores[t]); }
     rolling = changed.length ? changed : -1; paintTeams(changed); rolling = -1;
     paintCells(); paintGame();
-    paintRanks();
+    paintCorners();
     if (document.body.getAttribute('data-mode') === 'kikaku') snapGame(!reduce);
     if (!admin) remoteFx(m, beforeOpen, changed.length > 0);
   }
@@ -785,13 +773,11 @@
         var n = cur, prev = S.opened[n], p = q(n).pt;
         if (prev === t) return;
         var bt = [t];
-        if (prev >= 0) { undoAward(n); bt.push(prev); }                               // 押しまちがいの付けかえ（前のチームの点と格付けを戻す）
+        if (prev >= 0) { undoAward(n); bt.push(prev); }                               // 押しまちがいの付けかえ（前のチームの点を戻す）
         if (q(n).dbl) p = Math.max(0, S.scores[t]);                                   // 持ち点が倍になる問題
         S.scores[t] += p; S.gave[n] = p; S.opened[n] = t;
         var gf = q(n).gift;                                                           // 電撃結婚：ほかの3チームから gift 点ずつ
         if (gf) for (var u = 0; u < 4; u++) if (u !== t) { S.scores[u] -= gf; if (bt.indexOf(u) < 0) bt.push(u); }
-        var rd = q(n).sp ? 1 : q(n).rk;                                               // 下克上は格が上、都落ちは一つ下
-        if (rd) { var got = shiftRank(t, rd); if (got) S.rup[n] = got; }
         save(); SND.win();
         paintTeams(bt);
         showWin(n, t, function () { closeQ(); burst(n, t); });
@@ -799,20 +785,19 @@
       box.appendChild(b);
     })(t);
   }
-  // 正解をなかったことにする（点と格付けを戻し、マスは黒にもどす）。付けかえのときも、まずこれで前のチームの分を戻す
+  // 正解をなかったことにする（点を戻し、マスは黒にもどす）。付けかえのときも、まずこれで前のチームの分を戻す
   function undoAward(n) {
     var o = S.opened[n]; if (!(o >= 0)) return;
     S.scores[o] -= S.gave[n] != null ? Number(S.gave[n]) || 0 : q(n).pt;
     var gf = q(n).gift; if (gf) for (var u = 0; u < 4; u++) if (u !== o) S.scores[u] += gf;   // 電撃結婚で払った分を戻す
-    if (S.rup[n]) S.radj[o] = Math.max(-3, Math.min(3, S.radj[o] - S.rup[n]));
-    delete S.gave[n]; delete S.rup[n]; S.opened[n] = -1;
+    delete S.gave[n]; S.opened[n] = -1;
   }
   $('.qd-undo').addEventListener('click', function () {
     if (!cur || !admin || winning || !(S.opened[cur] >= 0)) return;
     var n = cur, o = S.opened[n], was = S.scores.slice(), ch = [];
     undoAward(n); save(); SND.down();
     for (var u = 0; u < 4; u++) if (was[u] !== S.scores[u]) { ch.push(u); roll(u, was[u], S.scores[u]); }
-    rolling = ch; paintTeams(ch); rolling = -1; paintCell(n); paintRanks();
+    rolling = ch; paintTeams(ch); rolling = -1; paintCell(n); paintCorners();
   });
   $('.qd-x').addEventListener('click', function () { closeQ(); });
   /* ---------- 答えを出す（2026-12-16 オーナーの指示。questions.js の a。📦 は出さない）。管理人が押すと、確定（すぐ反映）でみんなの画面にも出る ---------- */
@@ -845,9 +830,8 @@
     $('.qd-win-t').textContent = S.names[t];
     var d = q(n), sp = d.sp || d.card, g = S.gave[n] != null ? Number(S.gave[n]) || 0 : d.pt;
     $('.qd-win-o').textContent = d.card === 'jama' ? 'ざんねん…' : sp ? 'ゲット！' : '正解！';
-    // 正解は「○点」を大きく。カードは何が起きたか（点・格付け・お休み）
-    var ru = Number(S.rup[n]) || 0, rkT = d.rk ? (ru > 0 ? '格付け ' + (ru > 1 ? '↑↑' : '↑') : ru < 0 ? '格付け ↓' : '格付けはそのまま') : '';
-    $('.qd-win-p').textContent = d.dbl ? '×2' : !d.card ? g + '点' : d.gift ? '+' + g + '点' : rkT || (d.rest ? d.rest + '問お休み' : g > 0 ? '+' + g + '点' : g < 0 ? g + '点' : '');
+    // 正解は「○点」を大きく。カードは何が起きたか（点・お休み）
+    $('.qd-win-p').textContent = d.dbl ? '×2' : !d.card ? g + '点' : d.gift ? '+' + g + '点' : (d.rest ? d.rest + '問お休み' : g > 0 ? '+' + g + '点' : g < 0 ? g + '点' : '');
     Array.prototype.forEach.call($('.qd-teams').children, function (b, i) { b.setAttribute('aria-pressed', i === t ? 'true' : 'false'); });
     w.hidden = false; w.classList.remove('go'); void w.offsetWidth; w.classList.add('go');
     clearTimeout(winT);
@@ -859,7 +843,7 @@
   });
 
   /* ---------- 得点板 ---------- */
-  var panels = $('.sc-panels'), sel = 0, nums = [], stamps = [], rolling = -1, step = 10;
+  var panels = $('.sc-panels'), sel = 0, nums = [], rolling = -1, step = 10;
   for (var p = 0; p < 4; p++) (function (t) {
     var d = document.createElement('div'); d.className = 'sc-p'; d.setAttribute('role', 'radio'); d.tabIndex = t === 0 ? 0 : -1;
     d.style.setProperty('--tc', 'var(--t' + t + ')');
@@ -868,9 +852,8 @@
     var num = document.createElement('div'); num.className = 'sc-num'; num.textContent = S.scores[t];
     var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'sc-col'; cb.setAttribute('aria-label', 'チームの色を変える');
     cb.addEventListener('click', function (e) { e.stopPropagation(); if (admin) openCol(t, cb); });
-    var rk = document.createElement('button'); rk.type = 'button'; rk.className = 'sc-rank';
-    rk.addEventListener('click', function (e) { if (!admin) return; e.stopPropagation(); openRank(t, rk); });
-    d.appendChild(name); d.appendChild(rk); d.appendChild(num); d.appendChild(cb); nums[t] = num; stamps[t] = rk;
+    var rk = document.createElement('span'); rk.className = 'sc-rank'; rk.setAttribute('aria-hidden', 'true'); rk.innerHTML = markImg(t);
+    d.appendChild(name); d.appendChild(rk); d.appendChild(num); d.appendChild(cb); nums[t] = num;
     d.addEventListener('click', function (e) { if (admin) { pick(t); return; } if (!e.target.closest('.sc-col')) puyo(d); });
     d.addEventListener('keydown', function (e) {
       if (e.target !== d) return;
@@ -882,51 +865,12 @@
     panels.appendChild(d);
   })(p);
   function pick(t) { if (!admin) return; sel = t; paintScore(); }
-  /* ---------- 格付けのスタンプ（オカルト風の印。得点の順位とは別） ---------- */
-  // 印の形：外の二重の輪と文字、まわりのギザギザ、まんなかの絵。格ごとに色と絵が変わる
-  var RK = [
-    { en: 'SERVANT', ink: '#6fb6ff', deep: '#163a6e', hi: '#d6ecff', glow: '#3d8bff' },
-    { en: 'NORMAL', ink: '#d9c7a3', deep: '#4a3a24', hi: '#fff3d6', glow: '#c9a46a' },
-    { en: 'GOLD', ink: '#ffcc4d', deep: '#6b4300', hi: '#fff4c2', glow: '#ffb000' },
-    { en: 'OCCULTIST', ink: '#dcd6ff', deep: '#5a4f8f', hi: '#ffffff', glow: '#cdb8ff' }
-  ];
-  function stampSvg(r, uid) {
-    var c = RK[r], id = 'rk' + uid, o = '<svg viewBox="0 0 120 120" aria-hidden="true">';
-    o += '<defs><radialGradient id="' + id + 'g" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="' + c.hi + '"/><stop offset=".55" stop-color="' + c.ink + '"/><stop offset="1" stop-color="' + c.deep + '"/></radialGradient>';
-    o += '<path id="' + id + 'p" d="M60 60m-40 0a40 40 0 1 1 80 0a40 40 0 1 1-80 0"/>';
-    o += '<filter id="' + id + 'f" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="' + (r * 7 + 3) + '"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 2.6"/><feComposite in="SourceGraphic" operator="in"/></filter></defs>';
-    o += '<g filter="url(#' + id + 'f)" fill="url(#' + id + 'g)" stroke="url(#' + id + 'g)">';
-    // まわりのギザギザ（封蝋のふち）
-    var z = '';
-    for (var k = 0; k < 36; k++) { var a = k / 36 * Math.PI * 2, rr = k % 2 ? 54 : 58; z += (k ? 'L' : 'M') + (60 + Math.cos(a) * rr).toFixed(1) + ' ' + (60 + Math.sin(a) * rr).toFixed(1); }
-    o += '<path d="' + z + 'Z" fill-opacity=".16" stroke-width="2"/>';
-    o += '<circle cx="60" cy="60" r="50" fill="none" stroke-width="3.4"/><circle cx="60" cy="60" r="31" fill="none" stroke-width="2"/>';
-    o += '<text font-family="Georgia,serif" font-size="11.5" font-weight="700" stroke="none"><textPath href="#' + id + 'p" xlink:href="#' + id + 'p" startOffset="0" textLength="246" lengthAdjust="spacing">✦ ' + c.en + ' ✦ ' + c.en + '</textPath></text>';
-    // まんなかの絵
-    if (r === 3) o += '<path d="M60 36L83 76H37Z" fill="none" stroke-width="3" stroke-linejoin="round"/><path d="M47 63q13-12 26 0q-13 12-26 0z" stroke="none"/><circle cx="60" cy="63" r="4" fill="' + c.deep + '" stroke="none"/><path d="M60 30v-6M74 34l3-5M46 34l-3-5M86 50l5-2M34 50l-5-2" stroke-width="2.4" stroke-linecap="round"/>';
-    else if (r === 2) o += '<path d="M66 40a21 21 0 1 0 0 40a16 16 0 1 1 0-40z" stroke="none"/><path d="M75 49l2.6 5.4 6 .9-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6-4.3-4.2 6-.9z" stroke="none"/>';
-    else if (r === 1) o += '<path d="M54 82V58h12v24z" stroke="none" fill-opacity=".85"/><path d="M60 38c7 7 6 12 0 17c-6-5-7-10 0-17z" stroke="none"/><path d="M48 82h24" stroke-width="3" stroke-linecap="round"/><path d="M58 58c0-3 4-3 4 0" fill="none" stroke-width="1.6"/>';
-    else o += '<path d="M60 36c11 8 15 18 13 27c-2 9-9 14-13 22c-4-8-11-13-13-22c-2-9 2-19 13-27z" stroke="none" fill-opacity=".9"/><circle cx="55" cy="60" r="3" fill="' + c.deep + '" stroke="none"/><circle cx="65" cy="60" r="3" fill="' + c.deep + '" stroke="none"/><path d="M56 69q4-3 8 0" fill="none" stroke="' + c.deep + '" stroke-width="2" stroke-linecap="round"/><path d="M42 50c-4 2-5 6-3 9M78 50c4 2 5 6 3 9" fill="none" stroke-width="2" stroke-linecap="round"/>';
-    return o + '</g></svg>';
-  }
-  var rkN = 0;
-  function paintRank(t, fx) {
-    var el = stamps[t]; if (!el) return;
-    var r = rankOf(t), was = el.getAttribute('data-r');
-    if (fx === undefined && was !== null && was !== String(r)) fx = r > Number(was) ? 'up' : 'down';   // 点の順位が変わったときも、上がれば押しつけ・下がれば落ちる
-    if (was !== String(r)) { el.innerHTML = stampSvg(r, ++rkN) + '<span class="sc-rank-l">' + RANKS[r] + '</span>'; el.setAttribute('data-r', r); }
-    el.style.setProperty('--rg', RK[r].glow);
-    el.setAttribute('aria-label', S.names[t] + 'の格付け：' + RANKS[r] + (admin ? '（押すと変えられます）' : ''));
-    el.tabIndex = admin ? 0 : -1;
-    if (fx && !reduce && el.offsetWidth) { el.classList.remove('slam', 'drop'); void el.offsetWidth; el.classList.add(fx === 'up' ? 'slam' : 'drop'); clearTimeout(el._st); el._st = setTimeout(function () { el.classList.remove('slam', 'drop'); }, 900); }
-  }
-  function paintRanks() { for (var t = 0; t < 4; t++) paintRank(t); paintCorners(); }
-  /* ---------- PC のメニュー：四隅に4チームの得点（得点板と同じ順位順・同じ印。点や順位が変われば一緒に動く） ---------- */
-  var corners = $('.m-corners'), cBtn = $('.m-scb'), cCards = [], cShown = [], cRank = [], CKEY = 'relics-20261219-corners';
+  /* ---------- PC のメニュー：四隅に4チームの得点（得点板と同じ順位順・同じマーク。点や順位が変われば一緒に動く） ---------- */
+  var corners = $('.m-corners'), cBtn = $('.m-scb'), cCards = [], cShown = [], CKEY = 'relics-20261219-corners';
   if (corners) for (var ci0 = 0; ci0 < 4; ci0++) (function (t) {
     var d = document.createElement('div'); d.className = 'mc'; d.style.setProperty('--tc', 'var(--t' + t + ')');
-    d.innerHTML = '<p class="mc-top"><b class="mc-pos"></b><span class="mc-name"></span></p><span class="mc-rk" aria-hidden="true"></span><b class="mc-num">0</b>';
-    corners.appendChild(d); cCards[t] = d; cShown[t] = S.scores[t]; cRank[t] = '';
+    d.innerHTML = '<p class="mc-top"><b class="mc-pos"></b><span class="mc-name"></span></p><span class="mc-rk" aria-hidden="true">' + markImg(t) + '</span><b class="mc-num">0</b>';
+    corners.appendChild(d); cCards[t] = d; cShown[t] = S.scores[t];
   })(ci0);
   function paintCorners() {
     if (!corners || !cCards.length) return;
@@ -934,18 +878,11 @@
     if (!zero) ord.sort(function (a, b) { return sc[b] - sc[a] || a - b; });
     var live = !corners.hidden && corners.offsetWidth > 0;
     for (var t = 0; t < 4; t++) {
-      var d = cCards[t], pos = zero ? 0 : 1 + sc.filter(function (v) { return v > sc[t]; }).length, r = rankOf(t);
-      d.setAttribute('data-q', ord.indexOf(t)); d.style.setProperty('--rk', RK[r].glow); d.classList.toggle('rest', resting(t));
+      var d = cCards[t], pos = zero ? 0 : 1 + sc.filter(function (v) { return v > sc[t]; }).length;
+      d.setAttribute('data-q', ord.indexOf(t)); d.classList.toggle('rest', resting(t));
       d.querySelector('.mc-pos').textContent = zero ? 'ABCD'.charAt(t) : pos + '位';
       d.querySelector('.mc-name').textContent = S.names[t];
-      d.setAttribute('aria-label', S.names[t] + ' ' + sc[t] + '点' + (zero ? '' : '・' + pos + '位') + '・格付け ' + RANKS[r]);
-      var rk = d.querySelector('.mc-rk');
-      if (cRank[t] !== String(r)) {
-        var up = cRank[t] !== '' && r > Number(cRank[t]);
-        rk.innerHTML = stampSvg(r, 'c' + t + '-' + (++rkN)); rk.style.setProperty('--rg', RK[r].glow); rk.setAttribute('data-r', r);
-        if (cRank[t] !== '' && live && !reduce) { rk.classList.remove('slam', 'drop'); void rk.offsetWidth; rk.classList.add(up ? 'slam' : 'drop'); }
-        cRank[t] = String(r);
-      }
+      d.setAttribute('aria-label', S.names[t] + ' ' + sc[t] + '点' + (zero ? '' : '・' + pos + '位'));
       var num = d.querySelector('.mc-num');
       if (cShown[t] !== sc[t]) {
         if (live && !reduce) {
@@ -969,29 +906,6 @@
     var cOn = false; try { cOn = localStorage.getItem(CKEY) === '1'; } catch (e) {}
     setCorners(cOn, true);
   }
-  // 管理人：スタンプを押すと、4つの格から選べる
-  var rkPop = null;
-  function closeRank() { if (rkPop) { rkPop.remove(); rkPop = null; } }
-  function openRank(t) {
-    closeCol(); closeRank();
-    var box = document.createElement('div'); box.className = 'colpop rkpop'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', S.names[t] + 'の格付け');
-    box.style.setProperty('--tc', S.cols[t]);
-    var h = document.createElement('p'); h.className = 'colpop-t'; h.textContent = S.names[t] + 'の格付け'; box.appendChild(h);
-    var g = document.createElement('div'); g.className = 'rkpop-g';
-    [3, 2, 1, 0].forEach(function (r) {
-      var b = document.createElement('button'); b.type = 'button'; b.innerHTML = stampSvg(r, 'p' + r) + '<span>' + RANKS[r] + '</span>';
-      if (rankOf(t) === r) b.setAttribute('aria-pressed', 'true');
-      b.addEventListener('click', function () {
-        var was = rankOf(t); closeRank(); if (was === r) return;
-        S.radj[t] = Math.max(-3, Math.min(3, r - baseRank(t))); save(); paintRank(t);
-      });
-      g.appendChild(b);
-    });
-    box.appendChild(g);
-    $('#stage').appendChild(box); rkPop = box;
-    setTimeout(function () { document.addEventListener('pointerdown', outRank, true); }, 0);
-  }
-  function outRank(e) { if (rkPop && !rkPop.contains(e.target)) { e.preventDefault(); e.stopPropagation(); document.removeEventListener('pointerdown', outRank, true); closeRank(); } else if (!rkPop) document.removeEventListener('pointerdown', outRank, true); }
   // 見る人が得点板を押すと、ぷよんと弾む
   function puyo(d) {
     try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
@@ -1003,7 +917,7 @@
   var colPop = null;
   function closeCol() { if (colPop) { colPop.remove(); colPop = null; } }
   function openCol(t, from) {
-    closeCol(); closeRank();
+    closeCol();
     var box = document.createElement('div'); box.className = 'colpop'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', S.names[t] + 'の色');
     box.style.setProperty('--tc', S.cols[t]);
     var h = document.createElement('p'); h.className = 'colpop-t'; h.textContent = S.names[t] + 'の色'; box.appendChild(h);
@@ -1032,11 +946,10 @@
       var inp = d.querySelector('input'); if (document.activeElement !== inp) inp.value = S.names[t];
       inp.readOnly = !admin; inp.tabIndex = admin ? 0 : -1;   // 見る人は名前を書きかえられない（押すとぷよんだけ）
       if (t !== rolling && !(Array.isArray(rolling) && rolling.indexOf(t) >= 0) && !nums[t]._raf) nums[t].textContent = S.scores[t];
-      d.style.setProperty('--rk', RK[rankOf(t)].glow);   // 格付けの色をうっすら
       d.classList.toggle('rest', resting(t));             // カードでお休み中
     });
     $('.sc-sel').textContent = S.names[sel] + 'をえらんでいます'; // 読み上げ用（画面には出さない）
-    paintRanks();
+    paintCorners();
     rankPanels();
   }
   // 得点板は順位順（1位 左上、2位 右上、3位 左下、4位 右下）。同点は元の A→D の順。全チーム0点のときは元の並び
@@ -1145,7 +1058,7 @@
   // 同じ端末で別のタブ・窓に開いていても、得点をそろえる
   window.addEventListener('storage', function (e) {
     if (e.key !== KEY || !e.newValue) return;
-    try { var v = JSON.parse(e.newValue); ['scores', 'names', 'opened', 'gave', 'game', 'custom', 'since', 'seed', 'cols', 'radj', 'rup', 'spd', 'ord'].forEach(function (k) { if (v[k] !== undefined) S[k] = v[k]; }); if (!okCols(S.cols)) S.cols = DEF_COLS.slice(); if (!okAdj(S.radj)) S.radj = [0, 0, 0, 0]; applyCols(); paintRanks(); paintSpd(); } catch (x) { return; }
+    try { var v = JSON.parse(e.newValue); ['scores', 'names', 'opened', 'gave', 'game', 'custom', 'since', 'seed', 'cols', 'spd', 'ord'].forEach(function (k) { if (v[k] !== undefined) S[k] = v[k]; }); if (!okCols(S.cols)) S.cols = DEF_COLS.slice(); applyCols(); paintCorners(); paintSpd(); } catch (x) { return; }
     var ci = track.querySelector('.kk-custom'); if (ci && document.activeElement !== ci) ci.value = S.custom || '';
     paintCells(); paintTeams();
     if (document.body.getAttribute('data-mode') === 'kikaku') snapGame(false);
@@ -1157,7 +1070,7 @@
     if (!admin) return;
     if (!armed) { rb.classList.add('armed'); rb.textContent = 'もう一度押すと消えます'; armed = setTimeout(function () { armed = 0; rb.classList.remove('armed'); rb.textContent = '記録をリセット'; }, 3000); return; }
     clearTimeout(armed); armed = 0; rb.classList.remove('armed'); rb.textContent = '消しました';
-    clearGame(); save(); paintCells(); paintTeams(); paintMenu(); paintRanks();
+    clearGame(); save(); paintCells(); paintTeams(); paintMenu(); paintCorners();
     nums.forEach(function (n) { n.textContent = '0'; });
     setTimeout(function () { rb.textContent = '記録をリセット'; }, 1600);
   });
@@ -1165,7 +1078,7 @@
   // 開いたままでも、12時間たったら消す
   function checkLife() {
     if (!expired()) return;
-    closeQ(true); clearGame(); save(!admin); paintCells(); paintTeams(); paintMenu(); paintRanks();
+    closeQ(true); clearGame(); save(!admin); paintCells(); paintTeams(); paintMenu(); paintCorners();
     nums.forEach(function (n) { n.textContent = '0'; });
   }
   setInterval(checkLife, 60 * 1000);
@@ -1188,7 +1101,7 @@
     aBtn.textContent = admin ? '管理人モード中（押すと解除）' : '管理人';
     aBtn.setAttribute('aria-expanded', !admin && !aForm.hidden ? 'true' : 'false');
     Array.prototype.forEach.call(document.querySelectorAll('.tname, .kk-custom'), function (x) { x.readOnly = !admin; x.tabIndex = admin ? 0 : -1; });
-    paintCells(); paintScore(); paintRanks(); paintSpd(); paintQTeams();
+    paintCells(); paintScore(); paintCorners(); paintSpd(); paintQTeams();
   }
   function logout() { admin = false; pin = ''; try { localStorage.removeItem(AKEY); } catch (e) {} lastV = -1; clearPending(); paintAdmin(); poll(); }
   aBtn.addEventListener('click', function () {
@@ -1223,7 +1136,6 @@
       else { var cd = nums[t].parentNode; cd.classList.remove('gain'); void cd.offsetWidth; cd.classList.add('gain'); setTimeout(function (cd) { cd.classList.remove('gain'); }.bind(null, cd), 900); }
     }
     barShown = [0, 0, 0, 0]; paintTeams([0, 1, 2, 3]);
-    for (var r = 0; r < 4; r++) paintRank(r, 'up');
     if (onBoard()) {
       var k = 0;
       for (var n = 1; n <= N; n++) if (S.opened[n] >= 0) (function (n, t, d) { setTimeout(function () { burst(n, t); }, d); })(n, S.opened[n], Math.min(k++, 30) * 45);
