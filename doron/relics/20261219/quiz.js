@@ -212,7 +212,7 @@
     }
     var r = {}; for (var a in x) r[a] = x[a];
     if (pv) {
-      r.pt = pv.pt; r.gift = pv.gift; r.rest = pv.rest;
+      r.pt = pv.pt; r.gift = pv.gift; r.rest = pv.rest; r.card = pv.card;
       r.q = String(x.q || '') + '\n→ 前のカード「' + String(pv.q || '').split('\n')[0] + '」と同じ効果';
     } else r.q = String(x.q || '') + '\n→ 前に引いたカードがないので、効果なし';
     return r;
