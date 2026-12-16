@@ -605,6 +605,13 @@ body[data-role=admin] .qd-br{display:block;flex-basis:100%;height:0}   /* 管理
 /* 📦 アーカイブ（管理人だけ） */
 .b-arc{display:none;flex:none;align-items:center;justify-content:center;min-width:max(34px,7cqh);height:max(34px,7cqh);padding:0;border:1.5px solid var(--line);border-radius:999px;background:#ffffff08;font-size:clamp(15px,4cqh,22px);line-height:1;transition:transform .15s,background .2s}
 body[data-role=admin] .b-arc{display:flex}
+.b-zap{display:none;flex:none;align-items:center;justify-content:center;width:max(34px,7cqh);height:max(34px,7cqh);padding:0;border:1.5px solid var(--line);border-radius:50%;background:#ffffff08;font-size:clamp(15px,4cqh,22px);line-height:1;filter:grayscale(.85) brightness(.85);transition:transform .15s,background .2s,filter .2s,border-color .2s}
+body[data-role=admin] .b-zap{display:flex}
+.b-zap:active{transform:scale(.9)}
+.b-zap:hover{background:#ffffff14}
+.b-zap[aria-pressed=true]{filter:none;border-color:#ffd84a;background:radial-gradient(circle,#ffe06655,#ff9d3c22 70%);box-shadow:0 0 0 2px #ffd84a33,0 0 18px #ffcf3c88;animation:zapglow 1.1s ease-in-out infinite}
+@keyframes zapglow{0%,100%{box-shadow:0 0 0 2px #ffd84a33,0 0 12px #ffcf3c66}50%{box-shadow:0 0 0 3px #ffd84a66,0 0 24px #ffcf3caa}}
+@media (prefers-reduced-motion:reduce){.b-zap[aria-pressed=true]{animation:none}}
 .b-arc:active{transform:scale(.9)}
 .b-arc:hover{background:#ffffff14}
 /* カードでお休み中 */

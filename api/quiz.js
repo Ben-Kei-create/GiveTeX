@@ -54,6 +54,8 @@ function tidy(s) {
   if (s.rup && typeof s.rup === 'object') for (const k in s.rup) { const n = int(k, 1, 100), u = int(s.rup[k], -2, 2); if (n !== null && u) rup[n] = u; }
   const ord = {};
   if (s.ord && typeof s.ord === 'object') for (const k in s.ord) { const n = int(k, 1, 100), o = int(s.ord[k], 1, 50); if (n !== null && o !== null && opened[n] !== undefined) ord[n] = o; }
+  // ⚡ボタンで青天の霹靂にしたマス（開いたマスだけ、重ならないように）
+  const fz = Array.isArray(s.fz) ? [...new Set(s.fz.map(v => int(v, 1, 100)).filter(n => n !== null && opened[n] !== undefined))].slice(0, 50) : [];
   const sheet = int(s.sheet, 1, 3) || 1;
   const an = int(s.an, 0, 1999) || 0;   // 答えを出している問題（0＝出していない）
   const spd = int(s.spd, 1, 5) || 3;   // 問題文が流れる速さ（管理人が決める）   // おばけと特別なマス（指定ジャンプ・ジャンプカード）の置き場所を決める数。ゲームごとに管理人の画面で決める
@@ -63,7 +65,7 @@ function tidy(s) {
   let since = int(s.since, 0, Date.now() + 60e3) || 0;
   const used = scores.some(v => v !== 0) || Object.keys(opened).length > 0 || radj.some(v => v !== 0);
   if (!used) since = 0; else if (!since || Date.now() - since > LIFE) since = Date.now();
-  return { meta: { names, game, custom, q, qs, an, spd, sheet, at: Date.now(), ...(cols ? { cols } : {}) }, game: used ? { scores, opened, gave, since, seed, radj, rup, ord, fmt: int(s.fmt, 0, 9) || 0 } : null };
+  return { meta: { names, game, custom, q, qs, an, spd, sheet, at: Date.now(), ...(cols ? { cols } : {}) }, game: used ? { scores, opened, gave, since, seed, radj, rup, ord, fz, fmt: int(s.fmt, 0, 9) || 0 } : null };
 }
 
 module.exports = async function handler(req, res) {

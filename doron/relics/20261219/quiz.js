@@ -40,10 +40,13 @@
   S.spd = Math.max(1, Math.min(5, Math.round(Number(S.spd)) || 3));
   function used() { return S.scores.some(function (v) { return v !== 0; }) || Object.keys(S.opened || {}).length > 0; }
   function expired() { return used() && Number(S.since) > 0 && Date.now() - Number(S.since) > LIFE; }
-  function clearGame() { S.scores = [0, 0, 0, 0]; S.opened = {}; S.gave = {}; S.since = 0; S.seed = 0; S.ord = {}; }
+  function clearGame() { S.scores = [0, 0, 0, 0]; S.opened = {}; S.gave = {}; S.since = 0; S.seed = 0; S.ord = {}; S.fz = []; }
   // マスの番号は 1〜50。S.ord はマスごとの「何枚目に開いたか」。前の形（30マス×シート3つ）の記録は消す
   if (S.v !== FMT) { clearGame(); S.v = FMT; }
   if (!S.ord || typeof S.ord !== 'object') S.ord = {};
+  // S.fz：管理人の⚡ボタンで「青天の霹靂」にしたマスの番号（2026-12-16 オーナーの指示。このカードはランダムには出さず、ボタンを押したときだけ次に開くマスに出る）
+  function okFz(a) { return Array.isArray(a) ? a.map(Number).filter(function (v, i, A) { return v >= 1 && v <= 100 && v === Math.round(v) && A.indexOf(v) === i; }) : []; }
+  S.fz = okFz(S.fz);
   S.sheet = 1;   // シートは1つだけ（2026-12-14 オーナーの指示でシート2・3は削除）
   function save(fromServer) {
     if (!used()) S.since = 0; else if (!Number(S.since)) S.since = Date.now();
@@ -59,7 +62,7 @@
   setRole();
   var lastV = -1, pushing = false, pushT = 0, dirty = false, srv = { at: 0, off: 0, here: 0 };
   var qs = 0, rq = 0, rqs = -1, an = 0;   // an：答えを出している問題の番号（0＝出していない。管理人が「答えを出す」で決め、みんなの画面にも出る）   // qs：問題を開く・もう一度読むたびに増やす（みんなの画面で同じ演出を出す合図）
-  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, ord: S.ord, an: an && an === cur ? an : 0, fmt: FMT }; }
+  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, ord: S.ord, fz: S.fz, an: an && an === cur ? an : 0, fmt: FMT }; }
   // 管理人の操作は、この端末だけに入れておき、「確定」を押したときにまとめてみんなの画面へ送る（オーナーの指示）
   var PKEY = 'relics-quiz-pending', okBtn = null;
   try { dirty = admin && localStorage.getItem(PKEY) === '1'; } catch (e) {}
@@ -120,9 +123,9 @@
     if (typeof m.custom === 'string') S.custom = m.custom;
     if (m.spd >= 1 && m.spd <= 5) setSpd(m.spd, true);
     if (g && g.fmt !== FMT) g = null;   // 前の形（30マス×シート3つ）の記録は使わない
-    if (g && Array.isArray(g.scores)) { S.scores = g.scores.map(Number); S.opened = g.opened || {}; S.gave = g.gave || {}; S.since = Number(g.since) || 0; S.seed = Number(g.seed) || 0; S.ord = g.ord && typeof g.ord === 'object' ? g.ord : {}; }
+    if (g && Array.isArray(g.scores)) { S.scores = g.scores.map(Number); S.opened = g.opened || {}; S.gave = g.gave || {}; S.since = Number(g.since) || 0; S.seed = Number(g.seed) || 0; S.ord = g.ord && typeof g.ord === 'object' ? g.ord : {}; S.fz = okFz(g.fz); }
     else clearGame();
-    if (!g || !g.ord) { S.opened = {}; S.gave = {}; }   // 前の70マスの記録は使わない
+    if (!g || !g.ord) { S.opened = {}; S.gave = {}; S.fz = []; }   // 前の70マスの記録は使わない
     save(true);
     var ci = track.querySelector('.kk-custom'); if (ci && document.activeElement !== ci) ci.value = S.custom || '';
     var changed = [];
@@ -189,8 +192,30 @@
   function q(n) {
     if (n >= ARC) return mk((D.archive || [])[n - ARC] || {}, 0, true);
     if (n === PH) return mk(D.photo || {}, 0);
-    var k = slotOf(n), it = k ? seq()[k - 1] : null;
-    return mk(it ? it.x : {}, k);
+    if (MAN && S.fz.indexOf(n) >= 0) return mk(MAN, 0);
+    var k = slotOf(n), it = k ? seq()[k - 1] : null, x = it ? it.x : {};
+    if (x.copy) return mk(copyX(n, x), k);
+    return mk(x, k);
+  }
+  // ⚡ボタンでだけ出すカード（questions.js で manual: true。いまは青天の霹靂）。ランダムの中には入れない
+  var MAN = (D.cards || []).filter(function (c) { return c && c.manual; })[0] || null;
+  function rawX(n) { if (n === PH || n >= ARC) return null; if (MAN && S.fz.indexOf(n) >= 0) return MAN; var k = slotOf(n), it = k ? seq()[k - 1] : null; return it ? it.x : null; }
+  // 「1つ前に引いたカードと同じ効果」のカード（questions.js で copy: true）。⚡のカードと、同じ copy のカードは飛ばして、その前のカードの効果を使う
+  function copyX(n, x) {
+    var o = Number(S.ord[n]) || 0, best = 0, pv = null;
+    for (var key in S.ord) {
+      var m = Number(key), om = Number(S.ord[key]) || 0;
+      if (om >= o || om <= best || S.opened[m] === undefined) continue;
+      var y = rawX(m);
+      if (!y || !y.card || y.manual || y.copy) continue;
+      best = om; pv = y;
+    }
+    var r = {}; for (var a in x) r[a] = x[a];
+    if (pv) {
+      r.pt = pv.pt; r.gift = pv.gift; r.rest = pv.rest;
+      r.q = String(x.q || '') + '\n→ 前のカード「' + String(pv.q || '').split('\n')[0] + '」と同じ効果';
+    } else r.q = String(x.q || '') + '\n→ 前に引いたカードがないので、効果なし';
+    return r;
   }
   function mk(x, k, arc) {
     var media = x.video ? { kind: 'video', src: String(x.video) } : x.img ? { kind: 'img', src: String(x.img) } : null;
@@ -202,7 +227,13 @@
       ans: !arc && !card && x.a != null ? String(x.a) : '', pic: x.pic ? String(x.pic) : '', voice: x.voice ? String(x.voice) : '', art: ARTS.indexOf(x.art) >= 0 ? x.art : '', sp: '', gh: k % GN, k: k };
   }
   // 写真のマス（35番）は数えないので、それより後に開いたマスは1つ前の中身になる
-  function slotOf(n) { var o = Number(S.ord && S.ord[n]) || 0, p = Number(S.ord && S.ord[PH]) || 0; return !o ? 0 : p && p < o ? o - 1 : o; }
+  // ⚡で青天の霹靂にしたマスも数えない（差しこみなので、ほかのマスの中身はずれない）
+  function slotOf(n) {
+    var o = Number(S.ord && S.ord[n]) || 0; if (!o) return 0;
+    var p = Number(S.ord[PH]) || 0, k = p && p < o ? o - 1 : o;
+    for (var j = 0; j < S.fz.length; j++) { var f = Number(S.ord[S.fz[j]]) || 0; if (f && f < o) k--; }
+    return Math.max(1, k);
+  }
   /* ---------- 開いた順番で中身を決める（ゲームごとの数 S.seed で決まるので、管理人と見る人で同じになる） ---------- */
   function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function mix(a, r) { a = a.slice(); for (var j = a.length - 1; j > 0; j--) { var k = Math.floor(r() * (j + 1)), x = a[j]; a[j] = a[k]; a[k] = x; } return a; }
@@ -226,7 +257,7 @@
       best.forEach(function (p) { ty[p] = 'c'; });
     }
     // 2) カードの順番：序盤 → 中盤 → 残りのカード（6番はここ）→ 出しきったら13種からランダム。同じカードは続けない（都落ちが続かないように）
-    var C = (D.cards || []).filter(function (c) { return c && c.no; }), byNo = {}, left = [], order = [];
+    var C = (D.cards || []).filter(function (c) { return c && c.no && !c.manual; }), byNo = {}, left = [], order = [];
     C.forEach(function (c) { byNo[c.no] = c; for (var m = 0; m < Math.max(1, Number(c.n) || 1); m++) left.push(c.no); });
     function take(no) { var j = left.indexOf(no); if (j >= 0) left.splice(j, 1); return j >= 0; }
     function add(list) {
@@ -504,6 +535,18 @@
     var k; do { k = Math.floor(Math.random() * A.length); } while (A.length > 1 && k === arcLast);
     arcLast = k; openQ(ARC + k, arcBtn);
   });
+  // ⚡：押すと、次に開く新しいマス（写真の35番はのぞく）が青天の霹靂になる。もう一度押すと取りやめ（管理人だけ・この端末だけ）
+  var ZKEY = 'relics-quiz-zap', zap = false, zapBtn = $('.b-zap');
+  try { zap = localStorage.getItem(ZKEY) === '1'; } catch (e) {}
+  function setZap(v) {
+    zap = !!v && !!MAN; try { if (zap) localStorage.setItem(ZKEY, '1'); else localStorage.removeItem(ZKEY); } catch (e) {}
+    if (!zapBtn) return;
+    zapBtn.setAttribute('aria-pressed', zap ? 'true' : 'false');
+    zapBtn.setAttribute('aria-label', zap ? '次に開くマスは青天の霹靂（押すと取りやめ）' : '次に開くマスを青天の霹靂にする');
+    zapBtn.title = zap ? '次は青天の霹靂（押すと取りやめ）' : '次に開くマスを青天の霹靂にする';
+  }
+  if (zapBtn) { if (!MAN) zapBtn.remove(); else zapBtn.addEventListener('click', function () { if (admin) setZap(!zap); }); }
+  setZap(zap);
 
   function sparks(c, tc) {
     if (reduce || !c.offsetWidth) return;
@@ -610,7 +653,7 @@
     cur = n; lastFocus = c;
     SND.open();
     if (c && !reduce) { c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); sparks(c); }
-    if (admin) { qs++; if (!Number(S.seed)) S.seed = 1 + Math.floor(Math.random() * 2147483646); if (n < ARC && S.opened[n] === undefined) { S.opened[n] = -1; S.ord[n] = nextOrd(); } save(); if (n < ARC) paintTeams(); }
+    if (admin) { qs++; if (!Number(S.seed)) S.seed = 1 + Math.floor(Math.random() * 2147483646); if (n < ARC && S.opened[n] === undefined) { S.opened[n] = -1; S.ord[n] = nextOrd(); if (zap && MAN && n !== PH) { S.fz.push(n); setZap(false); } } save(); if (n < ARC) paintTeams(); }
     var d = q(n);
     if (admin) an = 0;
     paintAns(false);
@@ -1058,7 +1101,7 @@
   // 同じ端末で別のタブ・窓に開いていても、得点をそろえる
   window.addEventListener('storage', function (e) {
     if (e.key !== KEY || !e.newValue) return;
-    try { var v = JSON.parse(e.newValue); ['scores', 'names', 'opened', 'gave', 'game', 'custom', 'since', 'seed', 'cols', 'spd', 'ord'].forEach(function (k) { if (v[k] !== undefined) S[k] = v[k]; }); if (!okCols(S.cols)) S.cols = DEF_COLS.slice(); applyCols(); paintCorners(); paintSpd(); } catch (x) { return; }
+    try { var v = JSON.parse(e.newValue); ['scores', 'names', 'opened', 'gave', 'game', 'custom', 'since', 'seed', 'cols', 'spd', 'ord', 'fz'].forEach(function (k) { if (v[k] !== undefined) S[k] = v[k]; }); S.fz = okFz(S.fz); if (!okCols(S.cols)) S.cols = DEF_COLS.slice(); applyCols(); paintCorners(); paintSpd(); } catch (x) { return; }
     var ci = track.querySelector('.kk-custom'); if (ci && document.activeElement !== ci) ci.value = S.custom || '';
     paintCells(); paintTeams();
     if (document.body.getAttribute('data-mode') === 'kikaku') snapGame(false);
