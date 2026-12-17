@@ -243,36 +243,24 @@
     if (sq.seed === sd && sq.s) return sq.s;
     var r = rng(sd * 31 + 7919), L = N - 1, ty = [], k, i;
     for (k = 0; k < L; k++) ty.push('q');
-    // 1) カードの場所：10枚ごとに決まった回数（1枚目は問題）。カードがなるべく続かないよう、何通りか試して続きの少ないものにする
-    var plan = D.cardPlan || {}, counts = Array.isArray(plan.counts) ? plan.counts : [3, 4, 5, 5, 6];
-    for (var b = 0; b * 10 < L; b++) {
-      var lo = b * 10, hi = Math.min(L, lo + 10), cand = [];
+    // 1) カードの場所と順番：cardPlan.blocks の区切りごとに、決まったカードを1枚ずつ（区切りの中の場所も順番もゲームごとにばらばら）。
+    //    1枚目は問題。カードは1種類1枚だけで、出しきったらあとは問題だけ（循環しない）。⚡のカード（manual）はここに入れない
+    var plan = D.cardPlan || {}, blocks = Array.isArray(plan.blocks) ? plan.blocks : [];
+    var C = (D.cards || []).filter(function (c) { return c && c.no && !c.manual; }), byNo = {}, order = [], used = {}, from = 0;
+    C.forEach(function (c) { byNo[c.no] = c; });
+    blocks.forEach(function (bk) {
+      var lo = from, hi = Math.min(L, Number(bk.to) || 0); from = Math.max(from, hi);
+      var nos = (bk.cards || []).filter(function (no) { return byNo[no] && !used[no]; }), cand = [];
       for (i = lo; i < hi; i++) if (i > 0) cand.push(i);
-      var cnt = Math.max(0, Math.min(cand.length, Number(counts[Math.min(b, counts.length - 1)]) || 0)), best = [], bs = 1e9;
-      for (var tr = 0; tr < 80 && bs > 0; tr++) {
+      var cnt = Math.min(cand.length, nos.length), best = [], bs = 1e9;
+      for (var tr = 0; tr < 80 && bs > 0; tr++) {   // カードがなるべく続かない置きかたを選ぶ
         var pk = mix(cand, r).slice(0, cnt).sort(function (x, y) { return x - y; }), sc = 0;
         pk.forEach(function (p, j) { if (j ? pk[j - 1] === p - 1 : p > 0 && ty[p - 1] === 'c') sc++; });
         if (sc < bs) { bs = sc; best = pk; }
       }
       best.forEach(function (p) { ty[p] = 'c'; });
-    }
-    // 2) カードの順番：序盤 → 中盤 → 残りのカード（6番はここ）→ 出しきったら13種からランダム。同じカードは続けない（都落ちが続かないように）
-    var C = (D.cards || []).filter(function (c) { return c && c.no && !c.manual; }), byNo = {}, left = [], order = [];
-    C.forEach(function (c) { byNo[c.no] = c; for (var m = 0; m < Math.max(1, Number(c.n) || 1); m++) left.push(c.no); });
-    function take(no) { var j = left.indexOf(no); if (j >= 0) left.splice(j, 1); return j >= 0; }
-    function add(list) {
-      list = list.filter(function (no) { return byNo[no]; });
-      function ok(a) { for (var j = 0; j < a.length; j++) if (a[j] === (j ? a[j - 1] : order[order.length - 1])) return false; return true; }
-      for (var tr = 0; tr < 60 && !ok(list); tr++) list = mix(list, r);   // 同じカードが続かない並びになるまで混ぜなおす
-      list.forEach(function (no) { take(no); order.push(no); });
-    }
-    (Array.isArray(plan.phases) ? plan.phases : []).forEach(function (ph) { add(mix(ph, r)); });
-    add(mix(left.slice(), r));
-    var need = ty.filter(function (t) { return t === 'c'; }).length, nos = Object.keys(byNo).map(Number);
-    while (order.length < need && nos.length) {
-      var last = order[order.length - 1], pool = nos.length > 1 ? nos.filter(function (no) { return no !== last; }) : nos;
-      order.push(pool[Math.floor(r() * pool.length)]);
-    }
+      mix(nos, r).slice(0, cnt).forEach(function (no) { used[no] = 1; order.push(no); });
+    });
     // 3) 問題：70問をばらばらの順で
     var qq = mix(D.questions || [], r), qi = 0, ci = 0, res = [];
     for (k = 0; k < L; k++) res.push(ty[k] === 'c' ? { x: byNo[order[ci++]] || {}, t: 'c' } : { x: qq[qi++] || {}, t: 'q' });
