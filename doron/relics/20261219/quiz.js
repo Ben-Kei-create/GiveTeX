@@ -502,7 +502,8 @@
   function paintCell(n) {   // n はマスの番号（1〜50）
     var c = cellOf(n); if (!c) return;
     var o = S.opened[n], used = o !== undefined, cn = n;
-    c.classList.toggle('ph35', admin && n === PH);   // 写真問題のマス（管理人だけに印）
+    // 2026-12-17 オーナーの指示「35はユーザーと管理者モードどちらもカメラアイコンはなくす」：写真問題のマスにも印は付けない
+    // c.classList.toggle('ph35', admin && n === PH);
     c.classList.toggle('done', o === -1);
     c.classList.toggle('won', o >= 0);
     c.disabled = false;                      // 管理人：どのマスももう一度開ける（押しまちがいの付けかえ）。見る人：出題ずみのマスは問題を見られる
