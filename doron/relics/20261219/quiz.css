@@ -678,3 +678,30 @@ body.is-live[data-role=admin] .st-ok.on{animation:none}
 @keyframes ansIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.qd-ans.in{animation:none}}
 .qd-ans[hidden]{display:none}
+/* 20秒のカウントダウン（2026-12-17 オーナーの指示）：問題の左下に大きく。管理人は押すと止める／動かす */
+.qd-in{--cd:clamp(64px,min(26cqh,15cqw),170px)}
+.qd-cd{position:absolute;left:0;bottom:0;z-index:2;width:var(--cd);height:var(--cd);padding:0;border:0;border-radius:50%;background:radial-gradient(circle,#1d1209 55%,#0a0603 100%);box-shadow:0 0 0 1.5px #e0b25a55,0 10px 30px #000a;display:grid;place-items:center;color:var(--ink);cursor:default;-webkit-tap-highlight-color:transparent}
+.qd-cd[hidden],.qd-ans:not([hidden])~.qd-cd{display:none}
+body[data-role=admin] .qd-cd{cursor:pointer}
+body[data-role=admin] .qd-cd:active{transform:scale(.96)}
+.qd-cd svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.qd-cd circle{fill:none;stroke-width:7}
+.qd-cd-bg{stroke:#e0b25a26}
+.qd-cd-r{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:100 100;filter:drop-shadow(0 0 6px #ff9d3c99)}
+.qd-cd b{position:relative;font:700 calc(var(--cd)*.44)/1 var(--mono);letter-spacing:-.04em;color:#fff2cf;text-shadow:0 0 16px #ffcf6b88;margin-top:-.08em}
+.qd-cd small{position:absolute;left:0;right:0;bottom:21%;font:800 max(9px,calc(var(--cd)*.1))/1 var(--serif);color:var(--sub);white-space:nowrap;text-align:center}
+.qd-cd[data-st=hurry] .qd-cd-r{stroke:#ff5a3c;filter:drop-shadow(0 0 8px #ff5a3ccc)}
+.qd-cd[data-st=hurry] b{color:#ffd0c4;text-shadow:0 0 18px #ff5a3c;animation:cdBeat 1s ease-out infinite}
+.qd-cd[data-st=stop] b{color:var(--sub);text-shadow:none}
+.qd-cd[data-st=stop] .qd-cd-r{stroke:#c9b48c;filter:none}
+.qd-cd[data-st=stop] small{color:#ffe3a3}
+.qd-cd[data-st=end] b{color:#ff8a7a;text-shadow:0 0 18px #ff5a3c}
+.qd-cd[data-st=end] small{color:#ffb3a6}
+.qd-cd.in{animation:cdIn .45s var(--ease-out)}
+@keyframes cdIn{from{transform:scale(.4);opacity:0}}
+@keyframes cdBeat{0%{transform:scale(1.14)}60%{transform:none}}
+@media (prefers-reduced-motion:reduce){.qd-cd.in,.qd-cd[data-st=hurry] b{animation:none}}
+/* 文字がカウントダウンの下にもぐらないよう、ふつうの問題は左右に、写真の問題は下にすきまをあける */
+.qd-in.plain.cd .qd-text{padding-left:calc(var(--cd) + max(8px,1.4cqw));padding-right:calc(var(--cd) + max(8px,1.4cqw))}
+.qd-in.has-ph .qd-cd{left:calc((100% - max(8px,1.6cqw)) * 1.9 / 2.9 + max(8px,1.6cqw))}
+.qd-in.has-ph.cd .qd-text{padding-bottom:calc(var(--cd) + max(4px,1cqh))}
