@@ -244,13 +244,13 @@
     var r = rng(sd * 31 + 7919), L = N - 1, ty = [], k, i;
     for (k = 0; k < L; k++) ty.push('q');
     // 1) カードの場所と順番：cardPlan.blocks の区切りごとに、決まったカードを1枚ずつ（区切りの中の場所も順番もゲームごとにばらばら）。
-    //    1枚目は問題。カードは1種類1枚だけで、出しきったらあとは問題だけ（循環しない）。⚡のカード（manual）はここに入れない
+    //    1枚目は問題。書いた枚数だけ出して、出しきったらあとは問題だけ（循環しない）。⚡のカード（manual）はここに入れない
     var plan = D.cardPlan || {}, blocks = Array.isArray(plan.blocks) ? plan.blocks : [];
-    var C = (D.cards || []).filter(function (c) { return c && c.no && !c.manual; }), byNo = {}, order = [], used = {}, from = 0;
+    var C = (D.cards || []).filter(function (c) { return c && c.no && !c.manual; }), byNo = {}, order = [], from = 0;
     C.forEach(function (c) { byNo[c.no] = c; });
     blocks.forEach(function (bk) {
       var lo = from, hi = Math.min(L, Number(bk.to) || 0); from = Math.max(from, hi);
-      var nos = (bk.cards || []).filter(function (no) { return byNo[no] && !used[no]; }), cand = [];
+      var nos = (bk.cards || []).filter(function (no) { return byNo[no]; }), cand = [];
       for (i = lo; i < hi; i++) if (i > 0) cand.push(i);
       var cnt = Math.min(cand.length, nos.length), best = [], bs = 1e9;
       for (var tr = 0; tr < 80 && bs > 0; tr++) {   // カードがなるべく続かない置きかたを選ぶ
@@ -259,7 +259,7 @@
         if (sc < bs) { bs = sc; best = pk; }
       }
       best.forEach(function (p) { ty[p] = 'c'; });
-      mix(nos, r).slice(0, cnt).forEach(function (no) { used[no] = 1; order.push(no); });
+      mix(nos, r).slice(0, cnt).forEach(function (no) { order.push(no); });
     });
     // 3) 問題：70問をばらばらの順で
     var qq = mix(D.questions || [], r), qi = 0, ci = 0, res = [];
