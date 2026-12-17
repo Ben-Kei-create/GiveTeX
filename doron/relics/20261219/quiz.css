@@ -704,6 +704,6 @@ body[data-role=admin] .qd-cd:active{transform:scale(.96)}
 @keyframes cdBeat{0%{transform:scale(1.14)}60%{transform:none}}
 @media (prefers-reduced-motion:reduce){.qd-cd.in,.qd-cd[data-st=hurry] b{animation:none}}
 /* 文字がカウントダウンの下にもぐらないよう、ふつうの問題は左右に、写真の問題は下にすきまをあける */
-.qd-in.plain.cd .qd-text{padding-left:calc(var(--cd) + max(8px,1.4cqw));padding-right:calc(var(--cd) + max(8px,1.4cqw))}
+.qd-in.plain.cd:not(.has-ph) .qd-text{padding-left:calc(var(--cd) + max(8px,1.4cqw));padding-right:calc(var(--cd) + max(8px,1.4cqw))}
 .qd-in.has-ph .qd-cd{left:calc((100% - max(8px,1.6cqw)) * 1.9 / 2.9 + max(8px,1.6cqw))}
 .qd-in.has-ph.cd .qd-text{padding-bottom:calc(var(--cd) + max(4px,1cqh))}
