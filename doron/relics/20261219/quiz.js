@@ -930,7 +930,7 @@
     panels.appendChild(d);
   })(p);
   function pick(t) { if (!admin) return; sel = t; paintScore(); }
-  /* ---------- PC のメニュー：四隅に4チームの得点（得点板と同じ順位順・同じマーク。点や順位が変われば一緒に動く） ---------- */
+  /* ---------- PC のメニュー：四隅に4チームの得点（得点板と同じ並び・同じマーク。2026-12-17 から A→D で固定、点が変わると数字だけ動く） ---------- */
   var corners = $('.m-corners'), cBtn = $('.m-scb'), cCards = [], cShown = [], CKEY = 'relics-20261219-corners';
   if (corners) for (var ci0 = 0; ci0 < 4; ci0++) (function (t) {
     var d = document.createElement('div'); d.className = 'mc'; d.style.setProperty('--tc', 'var(--t' + t + ')');
@@ -940,12 +940,13 @@
   function paintCorners() {
     if (!corners || !cCards.length) return;
     var sc = S.scores, zero = sc.every(function (v) { return v === 0; }), ord = [0, 1, 2, 3];
-    if (!zero) ord.sort(function (a, b) { return sc[b] - sc[a] || a - b; });
+    // 2026-12-17 オーナーの指示「点数によって順位が変わる機能をなくす」：並びはA〜Dで固定。戻すときは次の行のコメントを外す
+    // if (!zero) ord.sort(function (a, b) { return sc[b] - sc[a] || a - b; });
     var live = !corners.hidden && corners.offsetWidth > 0;
     for (var t = 0; t < 4; t++) {
       var d = cCards[t], pos = zero ? 0 : 1 + sc.filter(function (v) { return v > sc[t]; }).length;
       d.setAttribute('data-q', ord.indexOf(t)); d.classList.toggle('rest', resting(t));
-      d.querySelector('.mc-pos').textContent = zero ? 'ABCD'.charAt(t) : pos + '位';
+      d.querySelector('.mc-pos').textContent = 'ABCD'.charAt(t);   // 並びが固定なので「◯位」は出さない（戻すとき：zero ? 'ABCD'.charAt(t) : pos + '位'）
       d.querySelector('.mc-name').textContent = S.names[t];
       d.setAttribute('aria-label', S.names[t] + ' ' + sc[t] + '点' + (zero ? '' : '・' + pos + '位'));
       var num = d.querySelector('.mc-num');
@@ -1017,12 +1018,13 @@
     paintCorners();
     rankPanels();
   }
-  // 得点板は順位順（1位 左上、2位 右上、3位 左下、4位 右下）。同点は元の A→D の順。全チーム0点のときは元の並び
+  // 得点板の並び：2026-12-17 から A→D で固定（左上A・右上B・左下C・右下D）。もとは順位順（1位 左上…、同点は A→D、全チーム0点は元の並び）
   var curOrd = [0, 1, 2, 3], lastOrd = '';
   function rankPanels() {
     var sc = S.scores, zero = sc.every(function (v) { return v === 0; });
     var ord = [0, 1, 2, 3];
-    if (!zero) ord.sort(function (a, b) { return sc[b] - sc[a] || a - b; });
+    // 2026-12-17 オーナーの指示「点数によって順位が変わる機能をなくす」：並びはA〜Dで固定。戻すときは次の行のコメントを外す
+    // if (!zero) ord.sort(function (a, b) { return sc[b] - sc[a] || a - b; });
     var key = ord.join(), kids = Array.prototype.slice.call(panels.children);
     var flip = lastOrd && key !== lastOrd && !reduce && panels.offsetWidth > 0 && kids[0].animate;
     var first = flip ? kids.map(function (d) { return d.getBoundingClientRect(); }) : null;
