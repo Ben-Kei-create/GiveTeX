@@ -62,12 +62,15 @@
   setRole();
   var lastV = -1, pushing = false, pushT = 0, dirty = false, srv = { at: 0, off: 0, here: 0 };
   var qs = 0, rq = 0, rqs = -1, an = 0;   // an：答えを出している問題の番号（0＝出していない。管理人が「答えを出す」で決め、みんなの画面にも出る）   // qs：問題を開く・もう一度読むたびに増やす（みんなの画面で同じ演出を出す合図）
-  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, ord: S.ord, fz: S.fz, an: an && an === cur ? an : 0, cdl: cdOn ? Math.min(CD, Math.round(cdNow())) : 0, cdr: cdOn && cdRun ? 1 : 0, fmt: FMT }; }
+  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, ord: S.ord, fz: S.fz, an: an && an === cur ? an : 0, cdl: cdOn ? Math.min(CD, Math.round(cdNow())) : 0, cdr: cdOn && cdRun ? 1 : 0, vw: vw, vs: vs, cn: corners && !corners.hidden ? 1 : 0, fmt: FMT }; }
+  // PCの画面をスマホの管理人に合わせる（2026-12-18 オーナーの指示「基本はすべてスマホから操作。見せる画面はPC画面」）。
+  // 管理人がメニュー・50マス・得点板・その他企画を切りかえると、確定（すぐ反映）で見る人の画面も同じ画面に移る。連絡は移さない（書いている人のじゃまをしない）
+  var VIEWS = { menu: 1, board: 1, score: 1, kikaku: 1 }, vw = 'menu', vs = 0, rvs = null, rcn = null;
   // 管理人の操作は、この端末だけに入れておき、「確定」を押したときにまとめてみんなの画面へ送る（オーナーの指示）
   var PKEY = 'relics-quiz-pending', okBtn = null;
   try { dirty = admin && localStorage.getItem(PKEY) === '1'; } catch (e) {}
   // 「すぐ反映」をオンにすると、押したそばからみんなの画面へ送る（遠くのPCを、管理人がスマホで動かすとき用。オーナーの指示）
-  var LKEY = 'relics-quiz-live', live = false, liveBtn = null;
+  var LKEY = 'relics-quiz-live', live = false, liveBtn = null, mOk = null, mLive = null;   // mOk・mLive：メニューにも置いた「確定」「すぐ反映」（管理人だけ）
   try { live = localStorage.getItem(LKEY) === '1'; } catch (e) {}
   function markPending() { dirty = true; try { localStorage.setItem(PKEY, '1'); } catch (e) {} paintOk(); if (live && admin) { clearTimeout(pushT); pushT = setTimeout(push, 120); } }
   function setLive(v) {
@@ -76,6 +79,7 @@
     if (live && dirty) { clearTimeout(pushT); push(); }
   }
   function paintLiveBtn() {
+    if (mLive) { mLive.setAttribute('aria-checked', live ? 'true' : 'false'); mLive.querySelector('small').textContent = live ? 'ON' : 'OFF'; }
     if (!liveBtn) return;
     liveBtn.setAttribute('aria-checked', live ? 'true' : 'false');
     liveBtn.querySelector('small').textContent = live ? 'ON' : 'OFF';
@@ -84,6 +88,7 @@
   }
   function clearPending() { dirty = false; try { localStorage.removeItem(PKEY); } catch (e) {} paintOk(); }
   function paintOk() {
+    if (mOk) { mOk.classList.toggle('on', admin && dirty); mOk.disabled = !(admin && dirty) && !pushing; mOk.setAttribute('aria-label', dirty ? 'みんなの画面に反映する（まだ反映していない変更があります）' : 'みんなの画面に反映済み'); }
     if (!okBtn) return;
     okBtn.classList.toggle('on', admin && dirty);
     okBtn.disabled = !(admin && dirty) && !pushing;
@@ -91,6 +96,7 @@
   }
   function confirmPush() {
     if (!admin || !dirty) return;
+    if (mOk) { mOk.classList.remove('sent'); void mOk.offsetWidth; mOk.classList.add('sent'); }
     okBtn.classList.remove('sent'); void okBtn.offsetWidth; okBtn.classList.add('busy');
     clearTimeout(pushT); push();
   }
@@ -140,6 +146,11 @@
   function remoteFx(m, beforeOpen, scored) {
     var stale = !m.at || Date.now() + srv.off - m.at > 30 * 60e3;
     var q2 = stale ? 0 : Number(m.q) || 0, qs2 = Number(m.qs) || 0, first = rqs < 0;
+    // 管理人が画面を切りかえたら、同じ画面に移る（連絡を見ている人は動かさない）。四隅の得点も管理人に合わせる（PCだけに出る）
+    var vw2 = String(m.vw || ''), vs2 = Number(m.vs) || 0, md = document.body.getAttribute('data-mode');
+    if (!stale && VIEWS[vw2] && (first || vs2 !== rvs) && md !== vw2 && md !== 'ren') { go(vw2, true); rq = -1; }
+    if (m.vs != null) rvs = vs2;
+    if (m.cn != null) { var cn2 = m.cn ? 1 : 0; if (!stale && (first || cn2 !== rcn) && corners && corners.hidden === !!cn2) setCorners(!!cn2, true); rcn = cn2; }
     var wins = [];
     for (var k in S.opened) { var t = S.opened[k]; if (t >= 0 && beforeOpen[k] !== t) wins.push([Number(k), t]); }
     if (!first) { if (wins.length) SND.win(); else if (scored) SND.up(); }
@@ -402,8 +413,9 @@
     if (fsByUs && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
     fsByUs = false;
   }
-  function go(mode) {
+  function go(mode, remote) {
     if (mode !== 'board' && mode !== 'score' && mode !== 'kikaku' && mode !== 'ren') mode = 'menu';
+    if (admin && !remote && VIEWS[mode] && mode !== vw) { vw = mode; vs = Date.now(); setTimeout(markPending, 0); }   // 管理人が切りかえた画面を、見る人の画面にも送る
     closeQ(true);
     document.body.setAttribute('data-mode', mode);
     if (mode === 'menu') { unlock(); paintMenu(); window.scrollTo(0, 0); requestAnimationFrame(fitTitle); }
@@ -969,7 +981,7 @@
     if (on) { paintCorners(); corners.classList.remove('in'); void corners.offsetWidth; corners.classList.add('in'); requestAnimationFrame(function () { requestAnimationFrame(function () { corners.classList.add('ready'); }); }); }
   }
   if (cBtn) {
-    cBtn.addEventListener('click', function () { setCorners(corners.hidden); });
+    cBtn.addEventListener('click', function () { setCorners(corners.hidden); if (admin) markPending(); });   // 管理人が押すと、PCの見る人の画面にも出す（スマホの管理人画面にもこのボタンを出す）
     var cOn = false; try { cOn = localStorage.getItem(CKEY) === '1'; } catch (e) {}
     setCorners(cOn, true);
   }
@@ -1192,6 +1204,9 @@
   });
 
   /* ---------- 見る人の画面の左上：更新ボタン（押すと最新を読み、演出を必ず出す） ---------- */
+  mOk = $('.m-sok'); mLive = $('.m-slive');
+  if (mOk) mOk.addEventListener('click', function () { confirmPush(); });
+  if (mLive) mLive.addEventListener('click', function () { if (admin) setLive(!live); });
   okBtn = $('.st-ok'); paintOk();
   liveBtn = $('.st-live');
   if (liveBtn) { paintLiveBtn(); liveBtn.addEventListener('click', function () { if (admin) setLive(!live); }); }
@@ -1254,6 +1269,7 @@
   ping(); poll();
   var h = location.hash.slice(1);
   if (h === 'board' || h === 'score' || h === 'kikaku' || h === 'ren') document.body.setAttribute('data-mode', h);
+  if (VIEWS[h]) vw = h;
   paintGame();
   if (h === 'kikaku') requestAnimationFrame(function () { snapGame(false); });
 })();

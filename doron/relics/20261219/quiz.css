@@ -566,6 +566,25 @@ body[data-role=admin] .qd-br{display:block;flex-basis:100%;height:0}   /* 管理
 
 /* ===== PC だけ：メニューの四隅に4チームの得点（QR コードの右のボタンで出す・しまう） ===== */
 .m-scb,.m-corners{display:none}
+/* 2026-12-18 オーナーの指示「基本はすべてスマホから操作。見せる画面はPC画面」：スマホの管理人画面にもこのボタンを出す（押すとPCの見る人の画面に四隅の得点が出る。スマホ自身には出ない） */
+.m-scb-pc{display:none}
+body[data-role=admin] .m-qr-w{gap:8px;flex-wrap:wrap}
+body[data-role=admin] .m-scb{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:#1a10087a;border-radius:999px;padding:7px 15px 7px 12px;font-size:13px;letter-spacing:.06em;color:var(--sub);transition:border-color .2s,color .2s,background .2s,transform .2s var(--ease)}
+body[data-role=admin] .m-scb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+body[data-role=admin] .m-scb:active{transform:scale(.96)}
+body[data-role=admin] .m-scb[aria-pressed=true]{border-color:var(--acc);color:#1a0f06;background:var(--acc)}
+body[data-role=admin] .m-scb-pc{display:inline}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){body[data-role=admin] .m-scb-pc{display:none}}
+/* メニューにも「確定」「すぐ反映」（管理人だけ）。メニューや画面の切りかえ・四隅の得点も、これでPCの画面に出る */
+.m-sok,.m-slive{display:none}
+body[data-role=admin] .m-tools{flex-wrap:wrap}
+body[data-role=admin] .m-sok,body[data-role=admin] .m-slive{display:inline-flex;align-items:center;gap:6px}
+.m-sok:disabled{opacity:.45}
+.m-sok.on{border-color:var(--acc)!important;color:#1a1007!important;background:radial-gradient(circle at 50% 35%,#ffd98a,#e0a83e)!important;font-weight:700;animation:okwait 1.8s ease-out infinite}
+.m-sok.sent{animation:oksent .7s var(--ease-out)}
+.m-slive small{font:800 11px/1 var(--mono);letter-spacing:.12em;opacity:.8}
+.m-slive[aria-checked=true]{border-color:#e0563b!important;color:#ffe7d6!important;background:linear-gradient(180deg,#5a1d12f0,#2c0d07f0)!important}
+body.is-live .m-sok.on{animation:none}
 @media (hover:hover) and (pointer:fine) and (min-width:900px){
   .m-qr-w{gap:10px}
   .m-scb{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:#1a10087a;border-radius:999px;padding:9px 18px 9px 14px;font-size:15px;letter-spacing:.06em;color:var(--sub);transition:border-color .2s,color .2s,background .2s,transform .2s var(--ease)}
