@@ -65,10 +65,11 @@
   setRole();
   var lastV = -1, pushing = false, pushT = 0, dirty = false, srv = { at: 0, off: 0, here: 0 };
   var qs = 0, rq = 0, rqs = -1, an = 0;   // an：答えを出している問題の番号（0＝出していない。管理人が「答えを出す」で決め、みんなの画面にも出る）   // qs：問題を開く・もう一度読むたびに増やす（みんなの画面で同じ演出を出す合図）
-  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, cds: S.cds, ord: S.ord, fz: S.fz, an: an && an === cur ? an : 0, cdl: cdOn ? Math.min(CD, Math.round(cdNow())) : 0, cdr: cdOn && cdRun ? 1 : 0, vw: vw, vs: vs, cn: corners && !corners.hidden ? 1 : 0, fmt: FMT }; }
+  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, cds: S.cds, ord: S.ord, fz: S.fz, an: an && an === cur ? an : 0, cdl: cdOn ? Math.min(CD, Math.round(cdNow())) : 0, cdr: cdOn && cdRun ? 1 : 0, vw: vw, vs: vs, cn: corners && !corners.hidden ? 1 : 0, pf: cur === PH && phS && phS.full ? 1 : 0, pk: phS ? phS.k : 0, pp: phS && phS.play ? 1 : 0, phv: phV, fmt: FMT }; }
   // PCの画面をスマホの管理人に合わせる（2026-12-18 オーナーの指示「基本はすべてスマホから操作。見せる画面はPC画面」）。
   // 管理人がメニュー・50マス・得点板・その他企画を切りかえると、確定（すぐ反映）で見る人の画面も同じ画面に移る。連絡は移さない（書いている人のじゃまをしない）
   var VIEWS = { menu: 1, board: 1, score: 1, kikaku: 1 }, vw = 'menu', vs = 0, rvs = null, rcn = null;
+  var phV = 0, rphv = -1;   // 35番の写真の全画面：管理人が操作するたびに phV を増やし、見る人の画面はそれが変わったときだけ合わせる
   // 管理人の操作は、この端末だけに入れておき、「確定」を押したときにまとめてみんなの画面へ送る（オーナーの指示）
   var PKEY = 'relics-quiz-pending', okBtn = null;
   try { dirty = admin && localStorage.getItem(PKEY) === '1'; } catch (e) {}
@@ -175,6 +176,14 @@
     } else cdHide();
     var an2 = stale ? 0 : Number(m.an) || 0;
     paintAns(!!cur && an2 === cur, !first && an2 !== ran);
+    // 35番の写真の全画面：管理人のスマホの操作（全画面のオンオフ・再生/一時停止・早送り・巻き戻し）にPCを合わせる
+    if (!stale && q2 === PH && cur === PH && phS) {
+      var pf2 = m.pf ? 1 : 0, phv2 = Number(m.phv) || 0, entered = false;
+      if (pf2 && !phS.full) { enterFs(); entered = true; }
+      else if (!pf2 && phS.full) exitFs();
+      if (pf2 && (entered || phv2 !== rphv)) fsSet(Math.max(0, Math.min(phS.steps.length - 1, Number(m.pk) || 0)), !!m.pp);
+      rphv = phv2;
+    }
     rq = q2; rqs = qs2; ran = an2;
   }
   var ran = 0;
@@ -711,7 +720,7 @@
   /* ---------- 写真の問題：何枚かの写真をスワイプ（またはタップ）で次へ。「アニメ」でゆっくり拡大して、写っている人の顔を順に映す ---------- */
   var phS = null;   // { i, n, box, track, slides, faces, run, t }
   function stopPh() { if (phS) { clearTimeout(phS.t); phS.run = false; } }
-  function dropPh() { if (phS) { stopPh(); if (phS.box._ro) phS.box._ro.disconnect(); phS = null; } }
+  function dropPh() { if (phS) { stopPh(); clearTimeout(phS.ft); if (phS.box._ro) phS.box._ro.disconnect(); if (phS.box.parentNode && phS.box.parentNode !== qMedia) phS.box.parentNode.removeChild(phS.box); phS = null; } }
   function showPhotos(P) {
     dropPh(); qMedia.innerHTML = ''; qMedia.hidden = false;
     var qin = $('.qd-in'); qin.classList.add('has-media', 'has-ph');
@@ -733,18 +742,37 @@
     P.src.forEach(function (x, i) { var d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', '写真 ' + (i + 1)); d.addEventListener('click', function (e) { e.stopPropagation(); goPh(i); }); dots.appendChild(d); });
     var an = document.createElement('button'); an.type = 'button'; an.className = 'ph-an';
     an.addEventListener('click', function (e) { e.stopPropagation(); if (phS.run) { stopPh(); resetZ(phS.slides[phS.i], true); paintPh(); } else animPh(); });
-    nav.appendChild(dots); nav.appendChild(an); box.appendChild(nav);
+    var fsb = document.createElement('button'); fsb.type = 'button'; fsb.className = 'ph-an ph-fsb'; fsb.innerHTML = '<i aria-hidden="true">▣</i>全画面';
+    fsb.addEventListener('click', function (e) { e.stopPropagation(); if (!admin) return; SND.tap(); enterFs(); fsSet(phS.k, true); fsPush(); });
+    var nr = document.createElement('span'); nr.className = 'ph-nr'; nr.appendChild(an); nr.appendChild(fsb);
+    nav.appendChild(dots); nav.appendChild(nr); box.appendChild(nav);
+    // 全画面のときの操作（管理人だけ）：巻き戻し・再生/一時停止・早送り・とじる
+    var fc = document.createElement('div'); fc.className = 'ph-fc';
+    function fbtn(cls, label, html, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ph-fb ' + cls; b.setAttribute('aria-label', label); b.innerHTML = html; b.addEventListener('click', function (e) { e.stopPropagation(); if (!admin || !phS) return; SND.tap(); fn(); fsPush(); }); fc.appendChild(b); return b; }
+    fbtn('ph-rw', '巻き戻し', '<i aria-hidden="true">◀◀</i>', function () { fsSet(Math.max(0, phS.k - 1), phS.play); });
+    var fpb = fbtn('ph-pl', '再生', '', function () { var L = phS.steps.length - 1; if (!phS.play && phS.k >= L) fsSet(0, true); else fsSet(phS.k, !phS.play); });
+    fbtn('ph-ff', '早送り', '<i aria-hidden="true">▶▶</i>', function () { fsSet(Math.min(phS.steps.length - 1, phS.k + 1), phS.play); });
+    var fst = document.createElement('span'); fst.className = 'ph-st'; fc.appendChild(fst);
+    fbtn('ph-x', '全画面をとじる', '<i aria-hidden="true">✕</i>とじる', function () { exitFs(); });
+    box.appendChild(fc);
     qMedia.appendChild(box);
     // 枠の大きさが決まってから・変わったときに、写真を枠に収め直す（ひらく演出中は大きさが0のことがある）
     if (window.ResizeObserver) { var ro = new ResizeObserver(function () { slides.forEach(fitPh); }); ro.observe(tr); box._ro = ro; }
     requestAnimationFrame(function () { slides.forEach(fitPh); });
-    phS = { i: 0, n: slides.length, box: box, track: tr, slides: slides, faces: P.faces, run: false, t: 0, dots: dots, an: an };
+    phS = { i: 0, n: slides.length, box: box, track: tr, slides: slides, faces: P.faces, run: false, t: 0, dots: dots, an: an,
+      full: false, play: false, k: 0, ft: 0, steps: phSteps(P), fpb: fpb, fst: fst };
     // スワイプで前後、タップで次（最後の次は1枚目）
     var x0 = null, y0 = 0;
     tr.addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; });
     tr.addEventListener('pointerup', function (e) {
       if (x0 === null) return;
       var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+      if (phS.full) {   // 全画面：見る人は触れない。管理人はスワイプで前後の写真、タップで再生/一時停止
+        if (!admin) return;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { fsSet(ovOf(Math.max(0, Math.min(phS.n - 1, phS.steps[phS.k].p + (dx < 0 ? 1 : -1)))), phS.play); fsPush(); }
+        else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) { var L = phS.steps.length - 1; if (!phS.play && phS.k >= L) fsSet(0, true); else fsSet(phS.k, !phS.play); fsPush(); }
+        return;
+      }
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) goPh(phS.i + (dx < 0 ? 1 : -1));
       else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) goPh((phS.i + 1) % phS.n);
     });
@@ -798,6 +826,79 @@
       i++;
       phS.t = setTimeout(step, (first ? 3.6 : 2.4) * 1000 + 1500);
     })();
+  }
+  /* ---------- 35番の写真の全画面（2026-12-18 オーナーの指示「写真が全画面（アニメーション、一時停止、早送り、巻き戻し含めて）モードも欲しい」）----------
+     流れ：写真1の全体 → 顔を順に → 写真2の全体 → … → 最後に全体。早送り・巻き戻しはこの1こまずつ。
+     管理人のスマホの操作は確定（すぐ反映）でPCにも届く（pf 全画面か・pk いまのこま・pp 再生中か・phv 操作の合図） */
+  function phSteps(P) {
+    var st = [];
+    P.src.forEach(function (x, p) { st.push({ p: p, f: -1 }); (P.faces[p] || []).forEach(function (f, j) { st.push({ p: p, f: j }); }); });
+    st.push({ p: P.src.length - 1, f: -1 });
+    return st;
+  }
+  function ovOf(p) { for (var k = 0; k < phS.steps.length; k++) if (phS.steps[k].p === p && phS.steps[k].f < 0) return k; return 0; }
+  function phZoom(p) { return (phS.faces[p] || []).length > 3 ? 3.2 : 2.4; }
+  // k こま目へ。anim なら動かしながら（写真がかわるときは横にすべる）
+  function goStep(k, anim) {
+    var s = phS.steps[k], prev = phS.steps[phS.k] || s;
+    phS.k = k;
+    if (s.p !== phS.i) { resetZ(phS.slides[phS.i], false); phS.i = s.p; phS.track.style.transition = anim ? '' : 'none'; paintPh(); if (!anim) { void phS.track.offsetWidth; phS.track.style.transition = ''; } }
+    var sl = phS.slides[s.p];
+    if (s.f < 0) resetZ(sl, anim && !reduce);
+    else focusZ(sl, phS.faces[s.p][s.f], phZoom(s.p), anim ? (s.f === 0 ? 3.6 : 2.4) : 0);
+    paintFs();
+  }
+  // そのこまにいる時間（動き＋止まって見せる時間）
+  function dwell(k) {
+    var s = phS.steps[k], prev = phS.steps[k - 1];
+    if (s.f >= 0) return (s.f === 0 ? 3.6 : 2.4) + 1.5;
+    if (!prev) return 2.5;
+    return prev.p === s.p ? 2.2 + 2 : 0.5 + 2.5;
+  }
+  function fsTick() {
+    clearTimeout(phS.ft);
+    if (!phS.play) return;
+    phS.ft = setTimeout(function () {
+      if (!phS || !phS.play) return;
+      if (phS.k >= phS.steps.length - 1) { phS.play = false; paintFs(); return; }   // 最後まで行ったら止まる
+      goStep(phS.k + 1, true); fsTick();
+    }, dwell(phS.k) * 1000);
+  }
+  // 動いている途中で止める：いまの見え方のまま固める
+  function freezeZ() {
+    var z = phS.slides[phS.i].querySelector('.ph-z'), tf = getComputedStyle(z).transform;
+    z.style.transition = 'none'; z.style.transform = tf === 'none' ? '' : tf;
+  }
+  function fsSet(k, play) {
+    if (!phS || !phS.full) return;
+    var same = k === phS.k;
+    if (same && play && phS.play) return;
+    clearTimeout(phS.ft); phS.play = play;
+    if (!same || play) goStep(k, true); else freezeZ();
+    paintFs(); if (play) fsTick();
+  }
+  function fsPush() { phV++; markPending(); }
+  function enterFs() {
+    if (!phS || phS.full) return;
+    stopPh(); phS.full = true; phS.play = false;
+    var k = ovOf(phS.i);
+    phS.box.classList.add('full'); qd.appendChild(phS.box);
+    phS.slides.forEach(function (sl) { resetZ(sl, false); fitPh(sl); });
+    phS.k = k; paintPh(); paintFs();
+  }
+  function exitFs() {
+    if (!phS || !phS.full) return;
+    clearTimeout(phS.ft); phS.full = false; phS.play = false;
+    phS.box.classList.remove('full'); qMedia.appendChild(phS.box);
+    phS.slides.forEach(function (sl) { resetZ(sl, false); fitPh(sl); });
+    paintPh();
+  }
+  function paintFs() {
+    if (!phS) return;
+    phS.fpb.innerHTML = phS.play ? '<i aria-hidden="true">❚❚</i>' : '<i aria-hidden="true">▶</i>';
+    phS.fpb.setAttribute('aria-label', phS.play ? '一時停止' : '再生');
+    var s = phS.steps[phS.k];
+    phS.fst.textContent = '写真' + (s.p + 1) + '　' + (phS.k + 1) + '/' + phS.steps.length;
   }
   function closeQ(silent) {
     clearTimeout(opening); opening = 0; clearInterval(timer); clearTimeout(winT); winning = false; $('.qd-win').hidden = true;
@@ -927,6 +1028,7 @@
   // 正解の発表：チームの色で「正解！」が大きく出てから、問題がとじる
   var winT = 0, winning = false;
   function showWin(n, t, done) {
+    if (phS && phS.full) exitFs();
     var w = $('.qd-win'); winning = true;
     w.style.setProperty('--tc', 'var(--t' + t + ')');
     $('.qd-win-t').textContent = S.names[t];
@@ -941,7 +1043,7 @@
   }
   qText.addEventListener('click', showAll);
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !qd.hidden) { e.preventDefault(); closeQ(); }
+    if (e.key === 'Escape' && !qd.hidden) { e.preventDefault(); if (phS && phS.full) { exitFs(); if (admin) fsPush(); } else closeQ(); }
   });
 
   /* ---------- 得点板 ---------- */

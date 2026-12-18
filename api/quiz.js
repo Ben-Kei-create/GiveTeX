@@ -63,6 +63,8 @@ function tidy(s) {
   const cds = int(s.cds, 5, 60) || 15, cdl = int(s.cdl, 0, 60000) || 0, cdr = s.cdr ? 1 : 0;
   // PCの画面をスマホの管理人に合わせる（2026-12-18 オーナーの指示「基本はすべてスマホから操作。見せる画面はPC画面」）。vw＝管理人がいる画面、vs＝切りかえた時刻（変わったときだけ見る人の画面が移る）、cn＝PCのメニューの四隅に得点を出すか
   const vw = ['menu', 'board', 'score', 'kikaku'].includes(s.vw) ? s.vw : 'menu', vs = int(s.vs, 0, 9e15) || 0, cn = s.cn ? 1 : 0;
+  // 35番の写真の全画面（2026-12-18 オーナーの指示）。pf＝全画面か、pk＝いまのこま、pp＝再生中か、phv＝管理人が操作するたびに増える合図
+  const pf = s.pf ? 1 : 0, pk = int(s.pk, 0, 99) || 0, pp = s.pp ? 1 : 0, phv = int(s.phv, 0, 1e9) || 0;
   const spd = int(s.spd, 1, 5) || 3;   // 問題文が流れる速さ（管理人が決める）   // おばけと特別なマス（指定ジャンプ・ジャンプカード）の置き場所を決める数。ゲームごとに管理人の画面で決める
   // チームの色（管理人が変えられる）。#rrggbb を4つ、同じ色は2チームに使えない。形が違えば送らない（画面は元の色のまま）
   let cols = Array.isArray(s.cols) && s.cols.length === 4 && s.cols.every(c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) ? s.cols.map(c => c.toLowerCase()) : null;
@@ -70,7 +72,7 @@ function tidy(s) {
   let since = int(s.since, 0, Date.now() + 60e3) || 0;
   const used = scores.some(v => v !== 0) || Object.keys(opened).length > 0 || radj.some(v => v !== 0);
   if (!used) since = 0; else if (!since || Date.now() - since > LIFE) since = Date.now();
-  return { meta: { names, game, custom, q, qs, an, cdl, cdr, cds, vw, vs, cn, spd, sheet, at: Date.now(), ...(cols ? { cols } : {}) }, game: used ? { scores, opened, gave, since, seed, radj, rup, ord, fz, fmt: int(s.fmt, 0, 9) || 0 } : null };
+  return { meta: { names, game, custom, q, qs, an, cdl, cdr, cds, vw, vs, cn, pf, pk, pp, phv, spd, sheet, at: Date.now(), ...(cols ? { cols } : {}) }, game: used ? { scores, opened, gave, since, seed, radj, rup, ord, fz, fmt: int(s.fmt, 0, 9) || 0 } : null };
 }
 
 module.exports = async function handler(req, res) {

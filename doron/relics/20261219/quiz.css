@@ -664,6 +664,20 @@ body:not([data-role=viewer]) .sc-p.rest::after{right:calc(max(8px,1.6cqw) + clam
 .ph-an i{font-style:normal;font-size:.8em;color:#e0b25a}
 .ph-an:active{transform:scale(.95)}
 .ph-an:disabled{opacity:.4}
+.ph-nr{display:flex;gap:max(6px,1cqw);align-items:center}
+body[data-role=viewer] .ph-fsb{display:none}
+/* 35番の写真の全画面：問題の画面いっぱいに写真だけ。操作の帯は管理人だけ（PCの見る画面には出ない） */
+.ph.full{position:absolute;inset:0;z-index:40;width:auto;height:auto;background:#000;grid-template-rows:minmax(0,1fr)}
+.ph.full .ph-nav{display:none}
+.ph.full .ph-t{cursor:default}
+.ph-fc{display:none}
+body[data-role=admin] .ph.full .ph-fc{display:flex;align-items:center;justify-content:center;gap:max(8px,1.6cqw);position:absolute;left:50%;bottom:max(8px,2.4cqh);transform:translateX(-50%);padding:max(5px,1.2cqh) max(10px,1.6cqw);border:1.5px solid #e0b25a66;border-radius:999px;background:#140c06d9;box-shadow:0 6px 24px #000a;white-space:nowrap}
+.ph-fb{display:inline-flex;align-items:center;justify-content:center;gap:.35em;min-width:max(40px,9cqh);height:max(40px,9cqh);padding:0 max(8px,1.2cqw);border:1.5px solid #e0b25a8c;border-radius:999px;background:#2b1b0d;color:#fff2cf;font:700 clamp(13px,3.6cqh,18px)/1 var(--serif);letter-spacing:.06em;transition:transform .15s,background .2s}
+.ph-fb i{font-style:normal;font-size:.95em;letter-spacing:-.12em;color:#e0b25a}
+.ph-fb:active{transform:scale(.93)}
+.ph-pl{min-width:max(52px,12cqh);height:max(52px,12cqh);background:#e0b25a;border-color:#e0b25a}
+.ph-pl i{color:#1a0f05}
+.ph-st{color:#cfc3a8;font:600 clamp(11px,3cqh,15px)/1 var(--mono);min-width:6.5em;text-align:center}
 
 /* 「すぐ反映」：確定の下。オンのあいだは、管理人の操作がそのままみんなの画面に出る */
 .st-live{display:none}
