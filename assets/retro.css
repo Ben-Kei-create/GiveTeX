@@ -658,3 +658,17 @@ ul.r-stats a:hover, ul.r-stats a:focus-visible { background: #ffffcc; }
 html.r-nav-js .r-nav-track { animation: none !important; will-change: transform; }
 html.r-nav-js .r-nav-row { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 html.r-nav-js .r-nav-row a { -webkit-user-drag: none; -webkit-touch-callout: none; }
+
+/* メニューの MyCon だけグラス（すりガラス）風。大きさ・余白・文字サイズはほかのボタンと同じまま（枠は内側の影なので大きさは変わらない） */
+.r-nav a[href="/mycon/"] {
+  background: linear-gradient(180deg, rgba(255,255,255,.30), rgba(255,255,255,.10) 55%, rgba(255,255,255,.16));
+  color: #ffffff !important; text-shadow: 0 1px 2px rgba(0,0,40,.55);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 1px 0 rgba(255,255,255,.75), inset 0 -1px 0 rgba(0,0,0,.18);
+  -webkit-backdrop-filter: blur(6px) saturate(140%); backdrop-filter: blur(6px) saturate(140%);
+}
+.r-nav a[href="/mycon/"]:hover { background: linear-gradient(180deg, rgba(255,255,255,.40), rgba(255,255,255,.18) 55%, rgba(255,255,255,.24)); color: #ffffff !important; }
+.r-nav a[href="/mycon/"]:active, .r-nav a[href="/mycon/"][aria-current=page] {
+  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.26));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), inset 0 1px 2px rgba(0,0,0,.30);
+}
