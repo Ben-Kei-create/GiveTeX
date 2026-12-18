@@ -38,6 +38,9 @@
   // 問題文が流れる速さ（1 とてもゆっくり 〜 5 とてもはやい）。管理人が問題画面で変え、「確定」でみんなの画面もそろう
   var SPDS = ['かなり遅い', '遅め', 'ふつう', '速め', 'かなり速い'], SPF = [4.2, 2.9, 2, 1.4, .9];   // 2026-12-13 オーナー「速すぎるので今の1/2」で、全段階を半分の速さに
   S.spd = Math.max(1, Math.min(5, Math.round(Number(S.spd)) || 3));
+  // カウントダウンの秒数（2026-12-18 オーナーの指示「15秒デフォルト。管理者モードで秒数は変えられる。60秒まで」）。5秒きざみで5〜60秒、確定でみんなの画面もそろう
+  var CDS_MIN = 5, CDS_MAX = 60, CDS_DEF = 15, CDS_STEP = 5;
+  S.cds = Math.max(CDS_MIN, Math.min(CDS_MAX, Math.round(Number(S.cds)) || CDS_DEF));
   function used() { return S.scores.some(function (v) { return v !== 0; }) || Object.keys(S.opened || {}).length > 0; }
   function expired() { return used() && Number(S.since) > 0 && Date.now() - Number(S.since) > LIFE; }
   function clearGame() { S.scores = [0, 0, 0, 0]; S.opened = {}; S.gave = {}; S.since = 0; S.seed = 0; S.ord = {}; S.fz = []; }
@@ -62,7 +65,7 @@
   setRole();
   var lastV = -1, pushing = false, pushT = 0, dirty = false, srv = { at: 0, off: 0, here: 0 };
   var qs = 0, rq = 0, rqs = -1, an = 0;   // an：答えを出している問題の番号（0＝出していない。管理人が「答えを出す」で決め、みんなの画面にも出る）   // qs：問題を開く・もう一度読むたびに増やす（みんなの画面で同じ演出を出す合図）
-  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, ord: S.ord, fz: S.fz, an: an && an === cur ? an : 0, cdl: cdOn ? Math.min(CD, Math.round(cdNow())) : 0, cdr: cdOn && cdRun ? 1 : 0, vw: vw, vs: vs, cn: corners && !corners.hidden ? 1 : 0, fmt: FMT }; }
+  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, cds: S.cds, ord: S.ord, fz: S.fz, an: an && an === cur ? an : 0, cdl: cdOn ? Math.min(CD, Math.round(cdNow())) : 0, cdr: cdOn && cdRun ? 1 : 0, vw: vw, vs: vs, cn: corners && !corners.hidden ? 1 : 0, fmt: FMT }; }
   // PCの画面をスマホの管理人に合わせる（2026-12-18 オーナーの指示「基本はすべてスマホから操作。見せる画面はPC画面」）。
   // 管理人がメニュー・50マス・得点板・その他企画を切りかえると、確定（すぐ反映）で見る人の画面も同じ画面に移る。連絡は移さない（書いている人のじゃまをしない）
   var VIEWS = { menu: 1, board: 1, score: 1, kikaku: 1 }, vw = 'menu', vs = 0, rvs = null, rcn = null;
@@ -128,6 +131,7 @@
     if (typeof m.game === 'number') S.game = Math.max(0, Math.min(KN - 1, m.game));
     if (typeof m.custom === 'string') S.custom = m.custom;
     if (m.spd >= 1 && m.spd <= 5) setSpd(m.spd, true);
+    if (m.cds >= CDS_MIN && m.cds <= CDS_MAX) setCds(m.cds, true);
     if (g && g.fmt !== FMT) g = null;   // 前の形（30マス×シート3つ）の記録は使わない
     if (g && Array.isArray(g.scores)) { S.scores = g.scores.map(Number); S.opened = g.opened || {}; S.gave = g.gave || {}; S.since = Number(g.since) || 0; S.seed = Number(g.seed) || 0; S.ord = g.ord && typeof g.ord === 'object' ? g.ord : {}; S.fz = okFz(g.fz); }
     else clearGame();
@@ -662,7 +666,7 @@
     if (admin) { qs++; if (!Number(S.seed)) S.seed = 1 + Math.floor(Math.random() * 2147483646); if (n < ARC && S.opened[n] === undefined) { S.opened[n] = -1; S.ord[n] = nextOrd(); if (zap && MAN && n !== PH) { S.fz.push(n); setZap(false); } } save(); if (n < ARC) paintTeams(); }
     var d = q(n);
     if (admin) an = 0;
-    if (admin && cdFor(d)) cdSet(CD + (reduce ? 0 : c ? 710 : 480), true); else cdHide();   // 文字が流れはじめるときに20になる
+    if (admin && cdFor(d)) cdSet(CD + (reduce ? 0 : c ? 710 : 480), true); else cdHide();   // 文字が流れはじめるときに決めた秒数（ふつう15）になる
     paintAns(false);
     $('.qd-no b').textContent = n >= ARC ? '📦' : n;
     $('.qd-pt b').textContent = d.pt;
@@ -870,9 +874,9 @@
   });
   window.addEventListener('resize', function () { if (cur && ansEl && !ansEl.hidden) paintAns(true, false); });
   $('.qd-again').addEventListener('click', function () { karaoke(q(cur).text); playVoice(q(cur).voice); if (admin) { qs++; if (cdFor(q(cur))) cdSet(CD, true); markPending(); } });
-  /* ---------- 20秒のカウントダウン（2026-12-17 オーナーの指示）。問題の左下に大きく出す。カード・📦には出さない。
-     管理人が押すと止まる／また動く（0のときは20からやり直し）。確定（すぐ反映）で、みんなの画面もだいたい同じ秒数で止まる ---------- */
-  var CD = 20000, cdOn = false, cdRun = false, cdEnd = 0, cdLeft = 0, cdRaf = 0, cdEl = $('.qd-cd');
+  /* ---------- カウントダウン（2026-12-17 オーナーの指示、はじめは20秒。2026-12-18 から15秒がふつうで、管理人が5〜60秒に変えられる）。問題の左下に大きく出す。カード・📦には出さない。
+     管理人が押すと止まる／また動く（0のときは決めた秒数からやり直し）。0になっても「時間切れ」と出るだけで何も起きない。確定（すぐ反映）で、みんなの画面もだいたい同じ秒数で止まる ---------- */
+  var CD = S.cds * 1000, cdOn = false, cdRun = false, cdEnd = 0, cdLeft = 0, cdRaf = 0, cdEl = $('.qd-cd');
   function cdFor(d) { return !!d && !d.card && !d.arc && !d.sp; }
   function cdNow() { return cdRun ? Math.max(0, cdEnd - Date.now()) : cdLeft; }
   function cdSet(ms, run) { if (!cdOn) { $('.qd-in').classList.add('cd'); if (cur && !qd.hidden) fitQ(); } cdOn = true; cdRun = !!run && ms > 0; cdLeft = Math.max(0, ms); cdEnd = Date.now() + cdLeft; cdPaint(); }
@@ -881,13 +885,13 @@
     cancelAnimationFrame(cdRaf); cdRaf = 0;
     if (!cdEl || !cdOn) return;
     var ms = cdNow(); if (cdRun && ms <= 0) { cdRun = false; cdLeft = 0; }
-    var sec = Math.min(20, Math.ceil(ms / 1000)), was = cdEl.hidden;
+    var sec = Math.min(S.cds, Math.ceil(ms / 1000)), was = cdEl.hidden;
     cdEl.hidden = false;
     var b = cdEl.querySelector('b'); if (b.textContent !== String(sec)) b.textContent = sec;
     cdEl.querySelector('.qd-cd-r').style.strokeDashoffset = (100 - Math.min(1, ms / CD) * 100).toFixed(2);
     cdEl.setAttribute('data-st', ms <= 0 ? 'end' : !cdRun ? 'stop' : sec <= 5 ? 'hurry' : 'run');
     cdEl.querySelector('small').textContent = ms <= 0 ? '時間切れ' : !cdRun ? 'ストップ' : admin ? 'タップで止める' : '';
-    cdEl.setAttribute('aria-label', 'のこり' + sec + '秒' + (!cdRun && ms > 0 ? '（止めています）' : '') + (admin ? '。押すと' + (ms <= 0 ? '20秒からやり直す' : cdRun ? '止める' : '動かす') : ''));
+    cdEl.setAttribute('aria-label', 'のこり' + sec + '秒' + (!cdRun && ms > 0 ? '（止めています）' : '') + (admin ? '。押すと' + (ms <= 0 ? S.cds + '秒からやり直す' : cdRun ? '止める' : '動かす') : ''));
     if (was && !reduce) { cdEl.classList.remove('in'); void cdEl.offsetWidth; cdEl.classList.add('in'); }
     if (cdRun) cdRaf = requestAnimationFrame(cdPaint);
   }
@@ -898,6 +902,26 @@
     if (ms <= 0) cdSet(CD, true); else cdSet(ms, !cdRun);
     SND.tap(); markPending();
   });
+  // 秒数を変える（管理人だけ）。問題を出しているときは、その問題のカウントダウンも新しい秒数からやり直す（止めていれば止めたまま）
+  var cdsBox = $('.qd-cds');
+  function setCds(v, fromServer) {
+    v = Math.max(CDS_MIN, Math.min(CDS_MAX, Math.round(v)));
+    if (v === S.cds) { paintCds(); return; }
+    S.cds = v; CD = v * 1000; paintCds();
+    if (!fromServer) { if (cdOn && cur) cdSet(CD, cdRun); save(); } else if (cdOn) cdPaint();
+  }
+  function paintCds() {
+    if (!cdsBox) return;
+    cdsBox.querySelector('b').textContent = S.cds + '秒';
+    cdsBox.querySelector('.qd-cds-m').disabled = S.cds <= CDS_MIN;
+    cdsBox.querySelector('.qd-cds-p').disabled = S.cds >= CDS_MAX;
+    cdsBox.setAttribute('aria-label', 'カウントダウンの秒数：' + S.cds + '秒');
+  }
+  if (cdsBox) {
+    cdsBox.querySelector('.qd-cds-m').addEventListener('click', function (e) { e.stopPropagation(); if (admin) { setCds(S.cds - CDS_STEP); SND.tap(); } });
+    cdsBox.querySelector('.qd-cds-p').addEventListener('click', function (e) { e.stopPropagation(); if (admin) { setCds(S.cds + CDS_STEP); SND.tap(); } });
+    paintCds();
+  }
   voBtn = $('.qd-voice');
   if (voBtn) voBtn.addEventListener('click', function (e) { e.stopPropagation(); if (cur) { voBtn.hidden = true; playVoice(q(cur).voice); } });
   // 正解の発表：チームの色で「正解！」が大きく出てから、問題がとじる
@@ -1138,7 +1162,7 @@
   // 同じ端末で別のタブ・窓に開いていても、得点をそろえる
   window.addEventListener('storage', function (e) {
     if (e.key !== KEY || !e.newValue) return;
-    try { var v = JSON.parse(e.newValue); ['scores', 'names', 'opened', 'gave', 'game', 'custom', 'since', 'seed', 'cols', 'spd', 'ord', 'fz'].forEach(function (k) { if (v[k] !== undefined) S[k] = v[k]; }); S.fz = okFz(S.fz); if (!okCols(S.cols)) S.cols = DEF_COLS.slice(); applyCols(); paintCorners(); paintSpd(); } catch (x) { return; }
+    try { var v = JSON.parse(e.newValue); ['scores', 'names', 'opened', 'gave', 'game', 'custom', 'since', 'seed', 'cols', 'spd', 'cds', 'ord', 'fz'].forEach(function (k) { if (v[k] !== undefined) S[k] = v[k]; }); S.fz = okFz(S.fz); if (!okCols(S.cols)) S.cols = DEF_COLS.slice(); applyCols(); CD = S.cds * 1000; paintCorners(); paintSpd(); paintCds(); } catch (x) { return; }
     var ci = track.querySelector('.kk-custom'); if (ci && document.activeElement !== ci) ci.value = S.custom || '';
     paintCells(); paintTeams();
     if (document.body.getAttribute('data-mode') === 'kikaku') snapGame(false);

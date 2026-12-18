@@ -458,11 +458,12 @@ body[data-mode=ren] .ren::after{content:"";position:absolute;inset:0;pointer-eve
 .sc-rank{grid-column:1;grid-row:2;align-self:center;justify-self:start;position:relative;display:block;height:min(72cqh,33cqw);aspect-ratio:1;margin:0 0 0 -.5cqw;pointer-events:none;filter:drop-shadow(0 0 min(3cqh,8px) color-mix(in srgb,var(--tc) 40%,transparent)) drop-shadow(0 3px 3px #000b)}
 .sc-rank img,.mc-rk img{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-select:none;user-select:none}
 /* 問題文の速さ（管理人だけ）と、正解の取り消し */
-.qd-spd{display:none}
-body[data-role=admin] .qd-spd{display:inline-flex;align-items:center;gap:max(4px,.5cqw);padding:2px;border:1.5px solid var(--line);border-radius:999px}
-.qd-foot .qd-spd button{width:max(30px,8.6cqh);height:max(30px,8.6cqh);padding:0;display:grid;place-items:center;font:700 clamp(15px,4.6cqh,22px)/1 var(--mono)}
-.qd-foot .qd-spd button:disabled{opacity:.3}
-.qd-spd i{font-style:normal;font-size:clamp(10px,3cqh,13px);color:var(--sub)}
+.qd-spd,.qd-cds{display:none}
+body[data-role=admin] .qd-spd,body[data-role=admin] .qd-cds{display:inline-flex;align-items:center;gap:max(4px,.5cqw);padding:2px;border:1.5px solid var(--line);border-radius:999px}
+.qd-foot .qd-spd button,.qd-foot .qd-cds button{width:max(30px,8.6cqh);height:max(30px,8.6cqh);padding:0;display:grid;place-items:center;font:700 clamp(15px,4.6cqh,22px)/1 var(--mono)}
+.qd-foot .qd-spd button:disabled,.qd-foot .qd-cds button:disabled{opacity:.3}
+.qd-spd i,.qd-cds i{font-style:normal;font-size:clamp(10px,3cqh,13px);color:var(--sub)}
+.qd-cds b{min-width:2.6em;text-align:center;font:800 clamp(11px,3.6cqh,16px)/1 var(--mono);color:var(--ink);white-space:nowrap}
 .qd-spd b{min-width:5.2em;text-align:center;font:800 clamp(11px,3.6cqh,16px)/1 var(--serif);color:var(--ink);white-space:nowrap}
 .qd-foot .qd-undo{border-color:#ff8a7a88;color:#ffb3a6;background:#c1502e1a}
 .qd-undo[hidden]{display:none}
