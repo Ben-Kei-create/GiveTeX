@@ -65,13 +65,26 @@
   setRole();
   var lastV = -1, pushing = false, pushT = 0, dirty = false, srv = { at: 0, off: 0, here: 0 };
   var qs = 0, rq = 0, rqs = -1, an = 0;   // an：答えを出している問題の番号（0＝出していない。管理人が「答えを出す」で決め、みんなの画面にも出る）   // qs：問題を開く・もう一度読むたびに増やす（みんなの画面で同じ演出を出す合図）
-  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, cds: S.cds, ord: S.ord, fz: S.fz, an: an && an === cur ? an : 0, cdl: cdOn ? Math.min(CD, Math.round(cdNow())) : 0, cdr: cdOn && cdRun ? 1 : 0, vw: vw, vs: vs, cn: corners && !corners.hidden ? 1 : 0, pf: cur === PH && phS && phS.full ? 1 : 0, pk: phS ? phS.k : 0, pp: phS && phS.play ? 1 : 0, phv: phV, rv: rV, cv: cV, lv: live ? 1 : 0, se: S.se === 0 ? 0 : 1, fmt: FMT }; }
+  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, cds: S.cds, ord: S.ord, fz: S.fz, an: an && an === cur ? an : 0, cdl: cdOn ? Math.min(CD, Math.round(cdNow())) : 0, cdr: cdOn && cdRun ? 1 : 0, vw: vw, vs: vs, cn: corners && !corners.hidden ? 1 : 0, pf: cur === PH && phS && phS.full ? 1 : 0, pk: phS ? phS.k : 0, pp: phS && phS.play ? 1 : 0, phv: phV, rv: rV, cv: cV, lv: live ? 1 : 0, se: S.se === 0 ? 0 : 1, qr: qrOpen() ? 1 : 0, fmt: FMT }; }
   // PCの画面をスマホの管理人に合わせる（2026-12-18 オーナーの指示「基本はすべてスマホから操作。見せる画面はPC画面」）。
   // 管理人がメニュー・50マス・得点板・その他企画・連絡を切りかえると、確定（すぐ反映）で見る人の画面も同じ画面に移る
   // 連絡は 2026-12-19 オーナーの指示「すぐ反映モードにしてる時は、連絡ボタンを押したらその画面に行ったり、リスト追加したらそれも反映する」で足した。連絡を書いている途中の人は動かさない
   var VIEWS = { menu: 1, board: 1, score: 1, kikaku: 1, ren: 1 }, vw = 'menu', vs = 0, rvs = null, rcn = null;
   // 連絡の合図：すぐ反映のとき、管理人が連絡を足す・なおす・消す・並べかえるたびに rV を増やす。見る人の画面はそれが変わったら連絡をすぐ読みなおす
   var rV = 0, rrv = -1;
+  // QRコード（2026-12-19 オーナーの指示「管理者モードQRコードだすならPC版でも出すように」）：管理人がメニューのQRコードを開く・閉じると、確定（すぐ反映）で見る人も同じにする
+  var qrDlg = document.querySelector('.qr-dlg'), rqr = null;
+  function qrOpen() { return !!(qrDlg && qrDlg.open); }
+  function qrSet(on) {
+    if (!qrDlg || on === qrOpen()) return;
+    if (on) { if (typeof qrDlg.showModal === 'function') qrDlg.showModal(); else qrDlg.setAttribute('open', ''); }
+    else if (qrDlg.close) qrDlg.close(); else qrDlg.removeAttribute('open');
+  }
+  if (qrDlg) {
+    var qrb = document.querySelector('.m-qrb');
+    if (qrb) qrb.addEventListener('click', function () { if (admin) setTimeout(markPending, 0); });
+    qrDlg.addEventListener('close', function () { if (admin) markPending(); });
+  }
   // カウントダウンの合図（2026-12-19）：管理人がカウントダウンを止める・動かす・秒数を変えたときだけ cV を増やす。見る人の画面はそのときだけ管理人の残り秒数に合わせる
   var cV = 0, rcv = -1;
   document.addEventListener('ren:changed', function () { if (admin && live) { rV++; markPending(); } });
@@ -171,6 +184,7 @@
     var rv2 = Number(m.rv) || 0;
     if (rrv >= 0 && rv2 !== rrv) { try { document.dispatchEvent(new CustomEvent('ren:pull')); } catch (e) {} }   // 管理人が連絡を変えたので、すぐ読みなおす
     rrv = rv2;
+    if (m.qr != null) { var qr2 = m.qr ? 1 : 0; if (!stale && (first || qr2 !== rqr)) qrSet(!!qr2); rqr = qr2; }
     if (m.cn != null) { var cn2 = m.cn ? 1 : 0; if (!stale && (first || cn2 !== rcn) && corners && corners.hidden === !!cn2) setCorners(!!cn2, true); rcn = cn2; }
     var wins = [];
     for (var k in S.opened) { var t = S.opened[k]; if (t >= 0 && beforeOpen[k] !== t) wins.push([Number(k), t]); }
