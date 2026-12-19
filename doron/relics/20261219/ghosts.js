@@ -30,29 +30,106 @@
     timers.push(id);
   }
   function transform(x, y) { return 'translate3d(' + x + 'px,' + y + 'px,0)'; }
+  var countDeck = [], routeDeck = [], lastCount = 0, lastRoute = '', wave = 0, remaining = 0;
+  function shuffle(values, previous) {
+    for (var i = values.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), tmp = values[i];
+      values[i] = values[j]; values[j] = tmp;
+    }
+    if (values[0] === previous) values.push(values.shift());
+    return values;
+  }
+  function range(min, max) { return min + Math.random() * (max - min); }
+  function between(a, b, p) { return a + (b - a) * p; }
+  function bounds(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+  function choreography(w, h, size, lane) {
+    if (!routeDeck.length) routeDeck = shuffle(['arc', 'sweep', 'wander', 'loop', 'phase'], lastRoute);
+    var route = lastRoute = routeDeck.shift(), side = Math.random() < .5 ? -1 : 1;
+    var left = -size - 10, right = w + 10, ceiling = Math.max(8, .035 * h), floor = Math.max(ceiling, h - size - ceiling);
+    var startX = side < 0 ? left : right, endX = side < 0 ? right : left;
+    var y = bounds(h * (lane + range(-.06, .06)), ceiling, floor);
+    var endY = route === 'sweep' ? (y < h * .47 ? floor - h * .08 : ceiling + h * .08) : bounds(y + range(-.21,.21) * h, ceiling, floor);
+    var amplitude = range(.14, .24) * h, bend = y > h * .48 ? -1 : 1;
+    if (route === 'arc' && Math.random() < .55) {
+      startX = range(.12, .87) * w - size / 2;
+      y = lane > .45 ? h + 10 : -size - 10;
+      endY = bounds(h * range(.22, .77), ceiling, floor);
+      amplitude *= .52;
+      bend = lane > .45 ? -1 : 1;
+    }
+    var frames = [], duration = range(route === 'loop' ? 31000 : 23000, route === 'loop' ? 41000 : 36000);
+    function frame(p, x, y, opacity) { frames.push({offset:p, transform:transform(x,y), opacity:opacity}); }
+    function opacityAt(p) { return .88 * Math.min(1, p / .10, (1 - p) / .10); }
+
+    if (route === 'phase') {
+      var oldX = between(startX, endX, range(.31,.44)), newX = between(startX, endX, range(.51,.64));
+      var newY = bounds(y + bend * range(.29,.40) * h, ceiling, floor);
+      frame(0, startX, y, 0);
+      frame(.19, between(startX,oldX,.62), bounds(y - .04*h,ceiling,floor), .88);
+      frame(.34, oldX, y, .88);
+      frame(.43, oldX + (side < 0 ? 14 : -14), y - 12, 0);
+      frame(.47, newX, newY, 0);
+      frame(.58, newX, newY - 11, .88);
+      frame(.77, between(newX,endX,.43), bounds(newY + 18,ceiling,floor), .88);
+      frame(1, endX, endY, 0);
+    } else {
+      var loopX = range(.36,.63) * (w-size), loopY = bounds(y, ceiling + .11*h, floor - .11*h);
+      for (var i = 0; i <= 32; i++) {
+        var p = i / 32, x = between(startX,endX,p), yy = between(y,endY,p);
+        if (route === 'arc') {
+          x += side * (1 - p) * Math.sin(Math.PI * p) * .16 * w;
+          yy += bend * Math.sin(Math.PI*p) * amplitude;
+          if (startX === left || startX === right || p > .13) yy = bounds(yy, ceiling, floor);
+        } else if (route === 'sweep') {
+          yy = bounds(yy + bend * Math.sin(2*Math.PI*p) * amplitude * .66, ceiling, floor);
+        } else if (route === 'wander') {
+          x += Math.sin(4*Math.PI*p) * .13*w;
+          yy = bounds(yy + bend * (Math.sin(3*Math.PI*p) * amplitude * .67 + Math.sin(7*Math.PI*p) * 10), ceiling, floor);
+        } else {
+          var rx = Math.min(105,.097*w), ry = Math.min(65,.096*h);
+          if (p <= .25) { x = between(startX, loopX, p/.25); yy = between(y,loopY+ry,p/.25); }
+          else if (p <= .75) {
+            var th = (p-.25)*4*Math.PI;
+            x = loopX - side*rx*Math.sin(th);
+            yy = loopY + ry*Math.cos(th);
+          } else { x = between(loopX,endX,(p-.75)/.25); yy = between(loopY+ry,endY,(p-.75)/.25); }
+        }
+        frame(p,x,yy,opacityAt(p));
+      }
+    }
+    return {frames:frames, duration:duration};
+  }
+
+  function nextWave() {
+    if (!running() || !layer.animate) return;
+    if (!countDeck.length) countDeck = shuffle([1,2,3], lastCount);
+    var count = lastCount = countDeck.shift(), id = ++wave;
+    var lanes = shuffle([.16,.42,.72]);
+    remaining = count;
+    for (var i = 0; i < count; i++) (function (lane, idx) {
+      if (idx === 0) drift(lane, id);
+      else later(idx * range(1300,2400), function () { drift(lane, id); });
+    })(lanes[i], i);
+  }
+
   function retire(g) {
     var idx = active.indexOf(g);
     if (idx < 0) return;
     active.splice(idx, 1);
     g.node.remove();
-    later(550 + Math.random() * 1000, function () { drift(g.lane); });
+    if (g.wave === wave && --remaining === 0) later(range(550,1550), nextWave);
   }
-  function drift(lane) {
-    if (!running() || active.length >= 2 || !layer.animate) return;
+  function drift(lane, id) {
+    if (!running() || id !== wave) return;
     var node = document.createElement('div'), art = document.createElement('img');
     node.className = 'ghost-drift';
     art.alt = ''; art.draggable = false;
     art.src = 'ghosts/' + nextId() + '.webp';
     node.appendChild(art);
     layer.appendChild(node);
-    var w = layer.clientWidth, h = layer.clientHeight, size = node.offsetWidth;
-    var reverse = Math.random() < .5, a = reverse ? w + 8 : -size - 8, b = reverse ? -size - 8 : w + 8;
-    var y = Math.round(h * (lane ? .73 : .16)), frames = [];
-    for (var i = 0; i <= 8; i++) {
-      var p = i / 8;
-      frames.push({ transform: transform(a + (b - a) * p, y + Math.sin(p * Math.PI * 4) * 13 - p * 15), opacity: i === 0 || i === 8 ? .35 : .87 });
-    }
-    var g = { node: node, lane: lane, shy: false, motion: node.animate(frames, { duration: 26000 + Math.random() * 7000, fill: 'both' }) };
+    var path = choreography(layer.clientWidth, layer.clientHeight, node.offsetWidth, lane);
+    var g = { node: node, wave: id, shy: false, motion: node.animate(path.frames, { duration: path.duration, fill: 'both' }) };
     active.push(g);
     g.motion.onfinish = function () { retire(g); };
   }
@@ -60,7 +137,7 @@
     if (!running() || e.button !== 0 || !e.detail || (e.target.closest && e.target.closest(interactive)) || getComputedStyle(layer).visibility !== 'visible') return;
     for (var i = active.length - 1; i >= 0; i--) {
       var g = active[i], r = g.node.getBoundingClientRect();
-      if (g.shy || e.clientX < r.left + 4 || e.clientX > r.right - 4 || e.clientY < r.top + 4 || e.clientY > r.bottom - 4) continue;
+      if (g.shy || Number(getComputedStyle(g.node).opacity) < .15 || e.clientX < r.left + 4 || e.clientX > r.right - 4 || e.clientY < r.top + 4 || e.clientY > r.bottom - 4) continue;
       g.shy = true;
       g.motion.onfinish = null;
       g.motion.cancel();
@@ -76,10 +153,9 @@
     timers = [];
     active.forEach(function (g) { g.motion.onfinish = null; g.motion.cancel(); g.node.remove(); });
     active = [];
-    if (running()) {
-      drift(0);
-      later(3500, function () { drift(1); });
-    }
+    remaining = 0;
+    wave++;
+    if (running()) nextWave();
   }
   screen.addEventListener('change', refresh);
   document.addEventListener('visibilitychange', refresh);
