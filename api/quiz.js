@@ -1,5 +1,5 @@
 /* relics 企画ブース（2026.12.19 早押し60問クイズ）の得点を、みんなの画面にそろえる
-   GET  /api/quiz                      → { ok, v, meta:{names,game,custom,at,q,qs,an,cdl,cdr,cds,vw,vs,cn,spd,sheet,cols?}, game:{scores,opened,gave,since,seed,radj,rup,ord,fmt}|null, here, now }
+   GET  /api/quiz                      → { ok, v, meta:{names,game,custom,at,q,qs,an,cdl,cdr,cds,vw,vs,cn,pf,pk,pp,phv,rv,spd,sheet,cols?}, game:{scores,opened,gave,since,seed,radj,rup,ord,fmt}|null, here, now }
         マスの番号は 1〜50（シート1つ）。ord はマスごとの「何枚目に開いたか」（中身はこの順番で決まる）。q が 1000 以上は📦アーカイブ（点は入らない）。fmt は盤の形の番号（前の形の記録を使わないため）
         meta.q はいま管理人が開いている問題の番号（0＝開いていない）、qs は開くたび・もう一度読むたびに増える数。みんなの画面で同じ演出を出す
         見る人の画面は数秒ごとにこれを読む。CDN に1秒だけ置くので、人数が増えても Redis はほとんど増えない
@@ -62,9 +62,10 @@ function tidy(s) {
   // 2026-12-18 から秒数は管理人が決める（cds、5〜60秒、ふつう15）。cdl もそれに合わせて60秒まで
   const cds = int(s.cds, 5, 60) || 15, cdl = int(s.cdl, 0, 60000) || 0, cdr = s.cdr ? 1 : 0;
   // PCの画面をスマホの管理人に合わせる（2026-12-18 オーナーの指示「基本はすべてスマホから操作。見せる画面はPC画面」）。vw＝管理人がいる画面、vs＝切りかえた時刻（変わったときだけ見る人の画面が移る）、cn＝PCのメニューの四隅に得点を出すか
-  const vw = ['menu', 'board', 'score', 'kikaku'].includes(s.vw) ? s.vw : 'menu', vs = int(s.vs, 0, 9e15) || 0, cn = s.cn ? 1 : 0;
+  const vw = ['menu', 'board', 'score', 'kikaku', 'ren'].includes(s.vw) ? s.vw : 'menu', vs = int(s.vs, 0, 9e15) || 0, cn = s.cn ? 1 : 0;
   // 35番の写真の全画面（2026-12-18 オーナーの指示）。pf＝全画面か、pk＝いまのこま、pp＝再生中か、phv＝管理人が操作するたびに増える合図
   const pf = s.pf ? 1 : 0, pk = int(s.pk, 0, 99) || 0, pp = s.pp ? 1 : 0, phv = int(s.phv, 0, 1e9) || 0;
+  const rv = int(s.rv, 0, 1e9) || 0;   // 連絡の合図（2026-12-19）：すぐ反映のとき、管理人が連絡を変えるたびに増える。見る人の画面は変わったらすぐ連絡を読みなおす
   const spd = int(s.spd, 1, 5) || 3;   // 問題文が流れる速さ（管理人が決める）   // おばけと特別なマス（指定ジャンプ・ジャンプカード）の置き場所を決める数。ゲームごとに管理人の画面で決める
   // チームの色（管理人が変えられる）。#rrggbb を4つ、同じ色は2チームに使えない。形が違えば送らない（画面は元の色のまま）
   let cols = Array.isArray(s.cols) && s.cols.length === 4 && s.cols.every(c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) ? s.cols.map(c => c.toLowerCase()) : null;
@@ -72,7 +73,7 @@ function tidy(s) {
   let since = int(s.since, 0, Date.now() + 60e3) || 0;
   const used = scores.some(v => v !== 0) || Object.keys(opened).length > 0 || radj.some(v => v !== 0);
   if (!used) since = 0; else if (!since || Date.now() - since > LIFE) since = Date.now();
-  return { meta: { names, game, custom, q, qs, an, cdl, cdr, cds, vw, vs, cn, pf, pk, pp, phv, spd, sheet, at: Date.now(), ...(cols ? { cols } : {}) }, game: used ? { scores, opened, gave, since, seed, radj, rup, ord, fz, fmt: int(s.fmt, 0, 9) || 0 } : null };
+  return { meta: { names, game, custom, q, qs, an, cdl, cdr, cds, vw, vs, cn, pf, pk, pp, phv, rv, spd, sheet, at: Date.now(), ...(cols ? { cols } : {}) }, game: used ? { scores, opened, gave, since, seed, radj, rup, ord, fz, fmt: int(s.fmt, 0, 9) || 0 } : null };
 }
 
 module.exports = async function handler(req, res) {

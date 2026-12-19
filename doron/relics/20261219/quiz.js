@@ -65,10 +65,14 @@
   setRole();
   var lastV = -1, pushing = false, pushT = 0, dirty = false, srv = { at: 0, off: 0, here: 0 };
   var qs = 0, rq = 0, rqs = -1, an = 0;   // an：答えを出している問題の番号（0＝出していない。管理人が「答えを出す」で決め、みんなの画面にも出る）   // qs：問題を開く・もう一度読むたびに増やす（みんなの画面で同じ演出を出す合図）
-  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, cds: S.cds, ord: S.ord, fz: S.fz, an: an && an === cur ? an : 0, cdl: cdOn ? Math.min(CD, Math.round(cdNow())) : 0, cdr: cdOn && cdRun ? 1 : 0, vw: vw, vs: vs, cn: corners && !corners.hidden ? 1 : 0, pf: cur === PH && phS && phS.full ? 1 : 0, pk: phS ? phS.k : 0, pp: phS && phS.play ? 1 : 0, phv: phV, fmt: FMT }; }
+  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, cds: S.cds, ord: S.ord, fz: S.fz, an: an && an === cur ? an : 0, cdl: cdOn ? Math.min(CD, Math.round(cdNow())) : 0, cdr: cdOn && cdRun ? 1 : 0, vw: vw, vs: vs, cn: corners && !corners.hidden ? 1 : 0, pf: cur === PH && phS && phS.full ? 1 : 0, pk: phS ? phS.k : 0, pp: phS && phS.play ? 1 : 0, phv: phV, rv: rV, fmt: FMT }; }
   // PCの画面をスマホの管理人に合わせる（2026-12-18 オーナーの指示「基本はすべてスマホから操作。見せる画面はPC画面」）。
-  // 管理人がメニュー・50マス・得点板・その他企画を切りかえると、確定（すぐ反映）で見る人の画面も同じ画面に移る。連絡は移さない（書いている人のじゃまをしない）
-  var VIEWS = { menu: 1, board: 1, score: 1, kikaku: 1 }, vw = 'menu', vs = 0, rvs = null, rcn = null;
+  // 管理人がメニュー・50マス・得点板・その他企画・連絡を切りかえると、確定（すぐ反映）で見る人の画面も同じ画面に移る
+  // 連絡は 2026-12-19 オーナーの指示「すぐ反映モードにしてる時は、連絡ボタンを押したらその画面に行ったり、リスト追加したらそれも反映する」で足した。連絡を書いている途中の人は動かさない
+  var VIEWS = { menu: 1, board: 1, score: 1, kikaku: 1, ren: 1 }, vw = 'menu', vs = 0, rvs = null, rcn = null;
+  // 連絡の合図：すぐ反映のとき、管理人が連絡を足す・なおす・消す・並べかえるたびに rV を増やす。見る人の画面はそれが変わったら連絡をすぐ読みなおす
+  var rV = 0, rrv = -1;
+  document.addEventListener('ren:changed', function () { if (admin && live) { rV++; markPending(); } });
   var phV = 0, rphv = -1;   // 35番の写真の全画面：管理人が操作するたびに phV を増やし、見る人の画面はそれが変わったときだけ合わせる
   // 管理人の操作は、この端末だけに入れておき、「確定」を押したときにまとめてみんなの画面へ送る（オーナーの指示）
   var PKEY = 'relics-quiz-pending', okBtn = null;
@@ -153,8 +157,12 @@
     var q2 = stale ? 0 : Number(m.q) || 0, qs2 = Number(m.qs) || 0, first = rqs < 0;
     // 管理人が画面を切りかえたら、同じ画面に移る（連絡を見ている人は動かさない）。四隅の得点も管理人に合わせる（PCだけに出る）
     var vw2 = String(m.vw || ''), vs2 = Number(m.vs) || 0, md = document.body.getAttribute('data-mode');
-    if (!stale && VIEWS[vw2] && (first || vs2 !== rvs) && md !== vw2 && md !== 'ren') { go(vw2, true); rq = -1; }
+    var writing = md === 'ren' && !!document.querySelector('.ren-sheet:not([hidden])');   // 連絡を書いている途中なら動かさない
+    if (!stale && VIEWS[vw2] && (first || vs2 !== rvs) && md !== vw2 && !writing) { go(vw2, true); rq = -1; }
     if (m.vs != null) rvs = vs2;
+    var rv2 = Number(m.rv) || 0;
+    if (rrv >= 0 && rv2 !== rrv) { try { document.dispatchEvent(new CustomEvent('ren:pull')); } catch (e) {} }   // 管理人が連絡を変えたので、すぐ読みなおす
+    rrv = rv2;
     if (m.cn != null) { var cn2 = m.cn ? 1 : 0; if (!stale && (first || cn2 !== rcn) && corners && corners.hidden === !!cn2) setCorners(!!cn2, true); rcn = cn2; }
     var wins = [];
     for (var k in S.opened) { var t = S.opened[k]; if (t >= 0 && beforeOpen[k] !== t) wins.push([Number(k), t]); }

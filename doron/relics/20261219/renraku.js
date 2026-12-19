@@ -46,7 +46,11 @@
     return fetch('/api/quiz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); })
       .catch(function () { return { ok: false, error: '通信できませんでした。' }; })
-      .then(function (j) { ops--; if (j.at) srvAt = j.at; return j; });
+      .then(function (j) {
+        ops--; if (j.at) srvAt = j.at;
+        if (j.ok) { try { document.dispatchEvent(new CustomEvent('ren:changed')); } catch (e) {} }   // 管理人の「すぐ反映」のとき、見る人の画面にも合図を送る（quiz.js）
+        return j;
+      });
   }
 
   /* ---------- カード ---------- */
@@ -151,9 +155,9 @@
   }
 
   /* ---------- 読む ---------- */
-  var pulling = false;
+  var pulling = false, again = false;
   function pull(fresh) {
-    if (pulling) return; pulling = true;
+    if (pulling) { if (fresh) again = true; return; } pulling = true;
     fetch('/api/quiz?ls=' + (fresh ? Date.now().toString(36) : Math.floor(Date.now() / 1000)), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (j) {
@@ -166,7 +170,7 @@
         render();
       })
       .catch(function () {})
-      .then(function () { pulling = false; });
+      .then(function () { pulling = false; if (again) { again = false; pull(true); } });   // 読んでいる途中に合図が来たら、もう一度読む
   }
   var last = 0;
   setInterval(function () {
@@ -190,6 +194,7 @@
     if (mode !== 'ren') { closeSheet(); closePad(); closeView(); }
   });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && (mode === 'ren' || mode === 'menu')) pull(true); });
+  document.addEventListener('ren:pull', function () { last = Date.now(); pull(true); });   // 管理人が連絡を変えた合図（すぐ反映）
   mode = document.body.getAttribute('data-mode') || 'menu';
 
   /* ---------- カードの操作 ---------- */
