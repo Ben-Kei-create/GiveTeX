@@ -65,7 +65,7 @@
   setRole();
   var lastV = -1, pushing = false, pushT = 0, dirty = false, srv = { at: 0, off: 0, here: 0 };
   var qs = 0, rq = 0, rqs = -1, an = 0;   // an：答えを出している問題の番号（0＝出していない。管理人が「答えを出す」で決め、みんなの画面にも出る）   // qs：問題を開く・もう一度読むたびに増やす（みんなの画面で同じ演出を出す合図）
-  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, cds: S.cds, ord: S.ord, fz: S.fz, an: an && an === cur ? an : 0, cdl: cdOn ? Math.min(CD, Math.round(cdNow())) : 0, cdr: cdOn && cdRun ? 1 : 0, vw: vw, vs: vs, cn: corners && !corners.hidden ? 1 : 0, pf: cur === PH && phS && phS.full ? 1 : 0, pk: phS ? phS.k : 0, pp: phS && phS.play ? 1 : 0, phv: phV, rv: rV, cv: cV, lv: live ? 1 : 0, se: S.se === 0 ? 0 : 1, qr: qrOpen() ? 1 : 0, gh: S.gh === 1 ? 1 : 0, fmt: FMT }; }
+  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, cds: S.cds, ord: S.ord, fz: S.fz, an: an && an === cur ? an : 0, cdl: cdOn ? Math.min(CD, Math.round(cdNow())) : 0, cdr: cdOn && cdRun ? 1 : 0, vw: vw, vs: vs, cn: corners && !corners.hidden ? 1 : 0, pf: cur === PH && phS && phS.full ? 1 : 0, pk: phS ? phS.k : 0, pp: phS && phS.play ? 1 : 0, phv: phV, rv: rV, cv: cV, lv: live ? 1 : 0, se: S.se === 0 ? 0 : 1, qr: qrOpen() ? 1 : 0, gh: S.gh === 1 ? 1 : 0, pz: pz && cur ? 1 : 0, fmt: FMT }; }
   // PCの画面をスマホの管理人に合わせる（2026-12-18 オーナーの指示「基本はすべてスマホから操作。見せる画面はPC画面」）。
   // 管理人がメニュー・50マス・得点板・その他企画・連絡を切りかえると、確定（すぐ反映）で見る人の画面も同じ画面に移る
   // 連絡は 2026-12-19 オーナーの指示「すぐ反映モードにしてる時は、連絡ボタンを押したらその画面に行ったり、リスト追加したらそれも反映する」で足した。連絡を書いている途中の人は動かさない
@@ -112,6 +112,7 @@
     liveBtn.querySelector('small').textContent = live ? 'ON' : 'OFF';
     liveBtn.setAttribute('aria-label', live ? 'すぐ反映：オン（押したそばからみんなの画面に出ます）' : 'すぐ反映：オフ（「確定」を押すまでみんなの画面に出ません）');
     document.body.classList.toggle('is-live', live);
+    paintPz();
   }
   function clearPending() { dirty = false; try { localStorage.removeItem(PKEY); } catch (e) {} paintOk(); }
   function paintOk() {
@@ -202,6 +203,10 @@
         else openQ(q2, onBoard() ? cellOf(q2) : null);
       } else if (!q2 && rq && cur === rq) closeQ(true);   // 自分で開いた出題ずみの問題は、管理人がとじても閉じない
     } else if (first && q2 && document.body.getAttribute('data-mode') !== 'menu') openQ(q2, null);
+    // 一時停止（管理人がすぐ反映オンのときだけ押せる）：問題文の流れを止める・続きから流す。カウントダウンは cv で合わせる
+    var pz2 = !stale && m.pz && q2 && cur === q2 ? 1 : 0;
+    if (pz2 && first) showAll();   // 一時停止中に開きなおした画面は、問題文を全部出しておく
+    if (!!pz2 !== pz) setPz(!!pz2, true);
     // カウントダウン：管理人が開いている問題を見ているときだけ出す
     // 2026-12-19 オーナーの指摘「問題は確かにスタートするが、シンキングタイムまで手元の時間を反映してる」：
     // 本人の補足「同期オンならそれでいいが、確定→つまりみんなにとっていまからシンキングタイム」：
@@ -701,7 +706,7 @@
   /* ---------- 問題（全画面） ---------- */
   var qd = $('.qd'), qText = $('.qd-text'), cur = 0, timer = 0, opening = 0, lastFocus = null;
   function karaoke(text) {
-    clearInterval(timer);
+    clearInterval(timer); pz = false; paintPz();
     qText.innerHTML = '';
     // 行頭に来てはいけない文字（、。？）ょ など）は前の文字と、行末に残してはいけない文字（「（ など）は次の文字と、
     // 英数字の単語はひとかたまりにして、途中で改行しないようにする
@@ -776,10 +781,10 @@
     while ((over() || orphan()) && size > min && guard++ < 60) { size = Math.max(min, size * 0.95); qText.style.fontSize = size + 'px'; }
   }
   window.addEventListener('resize', function () { if (cur && !qd.hidden) fitQ(); });
-  function showAll() { clearInterval(timer); timer = 0; Array.prototype.forEach.call(qText.querySelectorAll('.ch'), function (s) { s.classList.add('on', 'old'); }); }
+  function showAll() { clearInterval(timer); timer = 0; if (kar) kar.k = kar.spans.length; Array.prototype.forEach.call(qText.querySelectorAll('.ch'), function (s) { s.classList.add('on', 'old'); }); }
   function openQ(n, c) {
     if (opening) clearTimeout(opening), opening = 0;
-    clearTimeout(winT); winning = false; $('.qd-win').hidden = true;
+    clearTimeout(winT); winning = false; $('.qd-win').hidden = true; pz = false;
     cur = n; lastFocus = c;
     if (c && !reduce) { c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); sparks(c); }
     if (admin) { qs++; if (!Number(S.seed)) S.seed = 1 + Math.floor(Math.random() * 2147483646); if (n < ARC && S.opened[n] === undefined) { S.opened[n] = -1; S.ord[n] = nextOrd(); if (zap && MAN && n !== PH) { S.fz.push(n); setZap(false); } } save(); if (n < ARC) paintTeams(); }
@@ -1016,12 +1021,12 @@
   function closeQ(silent) {
     clearTimeout(opening); opening = 0; clearInterval(timer); clearTimeout(winT); winning = false; $('.qd-win').hidden = true;
     var v = qMedia.querySelector('video'); if (v) try { v.pause(); } catch (e) {}
-    dropPh(); stopVoice(); stopSe(); cdHide();
+    dropPh(); stopVoice(); stopSe(); cdHide(); pz = false;
     if (admin) an = 0;
     paintAns(false);
-    if (qd.hidden) { cur = 0; return; }
+    if (qd.hidden) { cur = 0; paintPz(); return; }
     qd.hidden = true; qd.classList.remove('open');
-    var was = cur; cur = 0;
+    var was = cur; cur = 0; paintPz();
     if (was) paintCell(was);
     if (was && admin) markPending();   // とじたことも「確定」でみんなに出す（自動では送らない）
     if (!silent) { var f = (lastFocus && !lastFocus.disabled) ? lastFocus : $('.b-menu'); if (f) f.focus({ preventScroll: true }); }
@@ -1087,6 +1092,32 @@
     an = an === cur ? 0 : cur; paintAns(an === cur, true); markPending();
   });
   window.addEventListener('resize', function () { if (cur && ansEl && !ansEl.hidden) paintAns(true, false); });
+  // 2026-12-19 本人「問題で、一時停止ボタンを作成。ただし、同期モードがオンになってる時のみ活性」「管理モードね」：
+  // 管理人だけ。問題文の流れと効果音・声を止め、カウントダウンも止める。もう一度押すと続きから流し、カウントダウンも止める前の状態にもどす。
+  // すぐ反映オフのときは押せない（止めている途中でオフにしたときだけ、再開はできる）。みんなの画面にも pz で届く
+  var pz = false, pzCd = false, pzBtn = $('.qd-pz');
+  function setPz(v, fromServer) {
+    v = !!v; if (v === pz) { paintPz(); return; }
+    pz = v;
+    if (pz) { clearInterval(timer); timer = 0; stopSe(); stopVoice(); }
+    else if (kar && kar.spans[0] && kar.spans[0].parentNode && kar.k < kar.spans.length) runKar();
+    if (!fromServer && admin && cdOn && cur) {
+      var ms = cdNow();
+      if (pz) { pzCd = cdRun; if (cdRun) { cdSet(ms, false); cV++; } }
+      else if (pzCd && ms > 0) { cdSet(ms, true); cV++; }
+    }
+    paintPz();
+    if (!fromServer && admin) markPending();
+  }
+  function paintPz() {
+    if (!pzBtn) return;
+    pzBtn.hidden = !(admin && cur);
+    pzBtn.disabled = !pz && !liveNow();
+    pzBtn.textContent = pz ? '▶ 再開' : '❚❚ 一時停止';
+    pzBtn.setAttribute('aria-pressed', pz ? 'true' : 'false');
+    pzBtn.setAttribute('aria-label', pz ? '再開する（問題文の続きとカウントダウンを動かす）' : liveNow() ? '一時停止（問題文とカウントダウンを止める）' : '一時停止（すぐ反映がオンのときだけ押せます）');
+  }
+  if (pzBtn) pzBtn.addEventListener('click', function () { if (!admin || !cur || (!pz && !liveNow())) return; SND.tap(); setPz(!pz); });
   $('.qd-again').addEventListener('click', function () { karaoke(q(cur).text); playVoice(q(cur).voice); if (admin) { qs++; if (cdFor(q(cur))) cdSet(CD, true); markPending(); } });
   /* ---------- カウントダウン（2026-12-17 オーナーの指示、はじめは20秒。2026-12-18 から15秒がふつうで、管理人が5〜60秒に変えられる）。問題の左下に大きく出す。カード・📦には出さない。
      管理人が押すと止まる／また動く（0のときは決めた秒数からやり直し）。0になっても「時間切れ」と出るだけで何も起きない。確定（すぐ反映）で、みんなの画面もだいたい同じ秒数で止まる ---------- */
@@ -1108,6 +1139,7 @@
     cdEl.setAttribute('aria-label', 'のこり' + sec + '秒' + (!cdRun && ms > 0 ? '（止めています）' : '') + (admin ? '。押すと' + (ms <= 0 ? S.cds + '秒からやり直す' : cdRun ? '止める' : '動かす') : ''));
     if (was && !reduce) { cdEl.classList.remove('in'); void cdEl.offsetWidth; cdEl.classList.add('in'); }
     if (cdRun) cdRaf = requestAnimationFrame(cdPaint);
+    paintPz();
   }
   if (cdEl) cdEl.addEventListener('click', function (e) {
     e.stopPropagation();
@@ -1312,7 +1344,7 @@
   // 押しまちがい対策：1回目は「もう一度押すと0」、3秒以内にもう一度で0にする。確定するまでは「取り消す」で元の点にもどせる
   var zeroBtn = $('.sc-zero'), zeroArm = 0;
   function paintZero() {
-    document.body.classList.toggle('zero-hold', !!zeroHold);
+    document.body.classList.toggle('zero-hold', !!zeroHold); paintPz();
     if (zeroBtn) {
       zeroBtn.classList.toggle('arm', !!zeroArm && !zeroHold); zeroBtn.classList.toggle('hold', !!zeroHold);
       zeroBtn.textContent = zeroHold ? '取り消す' : zeroArm ? 'もう一度で0' : '全チーム0';
@@ -1442,7 +1474,7 @@
   /* ---------- 管理人の入り口（メニューの下に小さく） ---------- */
   var aBtn = $('.m-admin'), aForm = $('.m-pin'), aIn = $('.m-pin input'), aMsg = $('.m-pin-msg');
   function paintAdmin() {
-    setRole(); paintOk();
+    setRole(); paintOk(); paintPz();
     aBtn.textContent = admin ? '管理人モード中（押すと解除）' : '管理人';
     aBtn.setAttribute('aria-expanded', !admin && !aForm.hidden ? 'true' : 'false');
     Array.prototype.forEach.call(document.querySelectorAll('.tname, .kk-custom'), function (x) { x.readOnly = !admin; x.tabIndex = admin ? 0 : -1; });

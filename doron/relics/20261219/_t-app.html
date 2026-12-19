@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preload" as="font" type="font/woff2" href="/doron/fonts/osorosige-core.woff2" crossorigin>
 <link rel="stylesheet" href="/doron/fonts/osorosige.css">
-<link rel="stylesheet" href="quiz.css?v=65t">
+<link rel="stylesheet" href="quiz.css?v=66t">
 <script src="/assets/img-fallback.js"></script>
 <!-- seo -->
 <link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
@@ -256,6 +256,7 @@
       </div>
       <div class="qd-foot">
         <button type="button" class="qd-again">↻ もう一度読む</button>
+        <button type="button" class="qd-pz" aria-pressed="false" hidden>❚❚ 一時停止</button>
         <button type="button" class="qd-ansb" aria-pressed="false" hidden>答えを出す</button>
         <span class="qd-spd" role="group" aria-label="問題文の速さ"><button type="button" class="qd-spd-m" aria-label="ゆっくりにする">−</button><i>速さ</i><b>ふつう</b><button type="button" class="qd-spd-p" aria-label="はやくする">＋</button></span><span class="qd-cds" role="group" aria-label="カウントダウンの秒数"><button type="button" class="qd-cds-m" aria-label="5秒へらす">−</button><i>秒数</i><b>15秒</b><button type="button" class="qd-cds-p" aria-label="5秒ふやす">＋</button></span><i class="qd-br" aria-hidden="true"></i>
         <span class="qd-who">正解したチーム</span>
@@ -333,7 +334,7 @@
    wl(x);var r=lsList();r.at=n;r.item=x.items[b.i];return resp(r)}
   if(b.act)return resp({ok:true,here:2,items:[]});
   if(b.s){var s=b.s,st=rd(),used=(s.scores||[]).some(function(x){return x})||Object.keys(s.opened||{}).length>0;
-   st.v++;st.meta={names:s.names,game:s.game,custom:s.custom,q:s.q|0,qs:s.qs|0,an:s.an|0,cdl:s.cdl|0,cdr:s.cdr?1:0,cds:s.cds,vw:s.vw,vs:s.vs,cn:s.cn?1:0,pf:s.pf?1:0,pk:s.pk|0,pp:s.pp?1:0,phv:s.phv|0,rv:s.rv|0,cv:s.cv|0,lv:s.lv?1:0,se:s.se===0?0:1,qr:s.qr?1:0,gh:s.gh,spd:s.spd,sheet:1,at:Date.now(),cols:s.cols};
+   st.v++;st.meta={names:s.names,game:s.game,custom:s.custom,q:s.q|0,qs:s.qs|0,an:s.an|0,cdl:s.cdl|0,cdr:s.cdr?1:0,cds:s.cds,vw:s.vw,vs:s.vs,cn:s.cn?1:0,pf:s.pf?1:0,pk:s.pk|0,pp:s.pp?1:0,phv:s.phv|0,rv:s.rv|0,cv:s.cv|0,lv:s.lv?1:0,se:s.se===0?0:1,qr:s.qr?1:0,pz:s.pz?1:0,gh:s.gh,spd:s.spd,sheet:1,at:Date.now(),cols:s.cols};
    st.game=used?{scores:s.scores,opened:s.opened,gave:s.gave,since:s.since||Date.now(),seed:s.seed,radj:[0,0,0,0],rup:[0,0,0,0],ord:s.ord,fz:s.fz,fmt:s.fmt}:null;
    RL.setItem(SK,JSON.stringify(st));return resp({ok:true,v:st.v})}
   return resp({ok:false},400)};
@@ -341,7 +342,7 @@
 })();</script>
 <script src="questions.js?v=16"></script>
 <script src="ghosts.js?v=1"></script>
-<script src="quiz.js?v=60t"></script>
+<script src="quiz.js?v=61t"></script>
 <script src="renraku.js?v=12"></script>
 </body>
 </html>
