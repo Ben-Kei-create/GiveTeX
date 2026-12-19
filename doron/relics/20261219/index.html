@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preload" as="font" type="font/woff2" href="/doron/fonts/osorosige-core.woff2" crossorigin>
 <link rel="stylesheet" href="/doron/fonts/osorosige.css">
-<link rel="stylesheet" href="quiz.css?v=47">
+<link rel="stylesheet" href="quiz.css?v=61">
 <script src="/assets/ga.js" defer></script>
 <script src="/assets/img-fallback.js"></script>
 <!-- seo -->
@@ -162,7 +162,7 @@
     <button type="button" class="m-btn" data-go="kikaku"><svg aria-hidden="true"><use href="#i-kikaku"/></svg><b>その他企画</b></button>
     <button type="button" class="m-btn m-ren" data-go="ren"><svg aria-hidden="true"><use href="#i-ren"/></svg><span class="m-ren-l"><b>連絡</b><small class="m-ren-sub" aria-live="polite"></small></span></button>
   </div>
-  <p class="m-qr-w"><button type="button" class="m-qrb" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v6h-3M14.5 20.5v-2"/></svg>QRコード</button><button type="button" class="m-scb" aria-pressed="false" aria-controls="m-corners"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>得点を四隅に</button></p>
+  <p class="m-qr-w"><button type="button" class="m-qrb" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/><path d="M14.5 14.5h2.5v2.5M20.5 14.5v6h-3M14.5 20.5v-2"/></svg>QRコード</button><button type="button" class="m-scb" aria-pressed="false" aria-controls="m-corners"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span class="m-scb-pc">PCに</span>得点を四隅に</button></p>
   <dialog class="qr-dlg" aria-labelledby="qr-t">
     <div class="qr-card">
       <p class="qr-t" id="qr-t">このメニューのQRコード</p>
@@ -174,6 +174,9 @@
   </dialog>
   <p class="m-tools">
     <button type="button" class="m-reset">記録をリセット</button>
+    <button type="button" class="m-sok" disabled aria-label="みんなの画面に反映済み">確定</button>
+    <button type="button" class="m-slive" role="switch" aria-checked="false" aria-label="すぐ反映（オンにすると押したそばからみんなの画面に出ます）">すぐ反映 <small>OFF</small></button>
+    <button type="button" class="m-sse" role="switch" aria-checked="true" aria-label="効果音（問題とチャンスカードのとき。みんなの画面にも届きます）">効果音 <small>ON</small></button>
   </p>
   <div class="m-adm">
     <button type="button" class="m-admin" aria-expanded="false" aria-controls="m-pin">管理人</button>
@@ -183,9 +186,12 @@
       <p class="m-pin-msg" aria-live="polite"></p>
     </form>
   </div>
+  <p class="m-credit">使用した音素材：OtoLogic（https://otologic.jp）CC BY 4.0</p>
 </main>
+<!-- PCの見る人：ブラウザは画面を一度押すまで音を出さないので、効果音がオンのときだけ案内を出す（押すと消える） -->
+<p class="se-hint" hidden>画面を一度クリックすると、効果音が鳴ります</p>
 
-<!-- PC だけ：メニューの四隅に4チームの得点（順位順。1位 左上・2位 右上・3位 左下・4位 右下） -->
+<!-- PC だけ：メニューの四隅に4チームの得点（A→D で固定。左上A・右上B・左下C・右下D。2026-12-17 に順位順はやめた） -->
 <section class="m-corners" id="m-corners" aria-label="4チームの得点" hidden></section>
 
 <!-- ===== 横向きの画面（50マス・得点板） ===== -->
@@ -199,6 +205,7 @@
       <button type="button" class="b-menu" data-go="menu">≡ メニュー</button>
       <ul class="b-teams" aria-label="チームの得点"></ul>
       <button type="button" class="b-arc" aria-label="アーカイブ（前の問題とカードからランダムに1つ出す）" title="アーカイブ">📦</button>
+      <button type="button" class="b-zap" aria-pressed="false" aria-label="次に開くマスを青天の霹靂にする" title="次に開くマスを青天の霹靂にする"><span aria-hidden="true">⚡</span></button>
       <button type="button" class="b-go" data-go="score">得点板 →</button>
     </nav>
   </section>
@@ -239,11 +246,14 @@
         <p class="qd-kind" hidden></p>
         <div class="qd-media" hidden></div>
         <p class="qd-text" aria-live="polite" title="押すと全文を出す"></p>
+        <p class="qd-ans" aria-live="polite" hidden><i>答え</i><b></b></p>
+        <button type="button" class="qd-cd" hidden aria-label="のこり15秒"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="qd-cd-bg" cx="50" cy="50" r="44"/><circle class="qd-cd-r" cx="50" cy="50" r="44" pathLength="100"/></svg><b>15</b><small></small></button>
         <button type="button" class="qd-voice" hidden aria-label="問題の声を流す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.3 5.8a9 9 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>声を流す</button>
       </div>
       <div class="qd-foot">
         <button type="button" class="qd-again">↻ もう一度読む</button>
-        <span class="qd-spd" role="group" aria-label="問題文の速さ"><button type="button" class="qd-spd-m" aria-label="ゆっくりにする">−</button><i>速さ</i><b>ふつう</b><button type="button" class="qd-spd-p" aria-label="はやくする">＋</button></span><i class="qd-br" aria-hidden="true"></i>
+        <button type="button" class="qd-ansb" aria-pressed="false" hidden>答えを出す</button>
+        <span class="qd-spd" role="group" aria-label="問題文の速さ"><button type="button" class="qd-spd-m" aria-label="ゆっくりにする">−</button><i>速さ</i><b>ふつう</b><button type="button" class="qd-spd-p" aria-label="はやくする">＋</button></span><span class="qd-cds" role="group" aria-label="カウントダウンの秒数"><button type="button" class="qd-cds-m" aria-label="5秒へらす">−</button><i>秒数</i><b>15秒</b><button type="button" class="qd-cds-p" aria-label="5秒ふやす">＋</button></span><i class="qd-br" aria-hidden="true"></i>
         <span class="qd-who">正解したチーム</span>
         <span class="qd-teams"></span>
         <button type="button" class="qd-undo" hidden>取り消し</button>
@@ -290,8 +300,8 @@
 </section>
 
 <noscript><p class="m-noscript">このクイズは JavaScript を使います。設定で JavaScript をオンにしてください。</p></noscript>
-<script src="questions.js?v=10"></script>
-<script src="quiz.js?v=41"></script>
-<script src="renraku.js?v=11"></script>
+<script src="questions.js?v=16"></script>
+<script src="quiz.js?v=55"></script>
+<script src="renraku.js?v=12"></script>
 </body>
 </html>

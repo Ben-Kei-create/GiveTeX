@@ -239,7 +239,7 @@
       '<ul class="m-tags">' + (it.tags || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
       '<p class="m-price"><b>¥' + it.price + '</b><span>税込・1点もの</span></p>' +
       '<div class="m-buy"><a class="btn btn-ink is-soon" href="#order" aria-disabled="true" data-soon="購入はまだ準備中です">このアイコンを採用する<span class="soon">準備中</span></a></div>' +
-      '<p class="m-desc">名前の入っていない、1024 px のアイコンです。採用されたら棚からおろし、リリース後はギャラリーに展示します。気になる方は<a href="/contact/">お問い合わせ</a>から。</p></div></div>' +
+      '<p class="m-desc">表示は透かし入りの縮小見本です。元画像は公開していません。採用されたら棚からおろし、リリース後はギャラリーに展示します。気になる方は<a href="/contact/">お問い合わせ</a>から。</p></div></div>' +
       '<div class="m-sub"><div class="m-box"><p class="label">ON YOUR HOME SCREEN</p><div class="phone" aria-label="ホーム画面に置いたときの見え方" role="img">' + ph + '</div></div>' +
       '<div class="m-box"><p class="label">SIZES</p><div class="sizes">' + sizes + '</div></div></div>';
     var vis = shelfVisible(), pos = vis.indexOf(i);
