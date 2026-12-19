@@ -44,7 +44,7 @@ body:not([data-mode=menu]) .menu{display:none}
 .m-btn svg{width:44px;height:44px;color:var(--acc);filter:drop-shadow(0 0 8px var(--glow))}
 .m-btn b{font:800 26px/1.2 var(--serif);white-space:nowrap}
 .m-btn:active{transform:scale(.98);transition-duration:.08s}
-.m-tools{display:flex;justify-content:center;gap:10px;margin:0}
+.m-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0}
 .m-tools button{border:1.5px solid var(--line);background:none;border-radius:999px;padding:7px 14px;font-size:13px;color:var(--sub);transition:border-color .2s,color .2s,background .2s}
 .m-tools button:hover{border-color:#e0b25a88;color:var(--ink)}
 .m-reset.armed{border-color:var(--acc2);color:#ffb59e;background:#c1502e22}
@@ -577,13 +577,13 @@ body[data-role=admin] .m-scb[aria-pressed=true]{border-color:var(--acc);color:#1
 body[data-role=admin] .m-scb-pc{display:inline}
 @media (hover:hover) and (pointer:fine) and (min-width:900px){body[data-role=admin] .m-scb-pc{display:none}}
 /* メニューにも「確定」「すぐ反映」（管理人だけ）。メニューや画面の切りかえ・四隅の得点も、これでPCの画面に出る */
-.m-sok,.m-slive{display:none}
+.m-sok,.m-slive,.m-sse{display:none}
 body[data-role=admin] .m-tools{flex-wrap:wrap}
-body[data-role=admin] .m-sok,body[data-role=admin] .m-slive{display:inline-flex;align-items:center;gap:6px}
+body[data-role=admin] .m-sok,body[data-role=admin] .m-slive,body[data-role=admin] .m-sse{display:inline-flex;align-items:center;gap:6px}
 .m-sok:disabled{opacity:.45}
 .m-sok.on{border-color:var(--acc)!important;color:#1a1007!important;background:radial-gradient(circle at 50% 35%,#ffd98a,#e0a83e)!important;font-weight:700;animation:okwait 1.8s ease-out infinite}
 .m-sok.sent{animation:oksent .7s var(--ease-out)}
-.m-slive small{font:800 11px/1 var(--mono);letter-spacing:.12em;opacity:.8}
+.m-sse small,.m-slive small{font:800 11px/1 var(--mono);letter-spacing:.12em;opacity:.8}
 .m-slive[aria-checked=true]{border-color:#e0563b!important;color:#ffe7d6!important;background:linear-gradient(180deg,#5a1d12f0,#2c0d07f0)!important}
 body.is-live .m-sok.on{animation:none}
 @media (hover:hover) and (pointer:fine) and (min-width:900px){
@@ -742,3 +742,12 @@ body[data-role=admin] .qd-cd:active{transform:scale(.96)}
 .qd-in.plain.cd:not(.has-ph) .qd-text{padding-left:calc(var(--cd) + max(8px,1.4cqw));padding-right:calc(var(--cd) + max(8px,1.4cqw))}
 .qd-in.has-ph .qd-cd{left:calc((100% - max(8px,1.6cqw)) * 1.9 / 2.9 + max(8px,1.6cqw))}
 .qd-in.has-ph.cd .qd-text{padding-bottom:calc(var(--cd) + max(4px,1cqh))}
+
+/* 効果音（2026-12-19）：管理人のメニューの切りかえ、音素材のクレジット、PCの見る人への案内 */
+.m-sse[aria-checked=true]{border-color:#e0b25a99!important;color:var(--ink)!important}
+.m-credit{margin:14px 0 0;text-align:center;font-size:10px;line-height:1.5;color:var(--sub);opacity:.55;letter-spacing:.02em}
+.se-hint{display:none}
+@media (min-width:900px) and (hover:hover){
+  .se-hint:not([hidden]){display:block;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;margin:0;padding:8px 16px;border:1px solid #e0b25a66;border-radius:999px;background:#120b05e6;color:#f3e6cc;font-size:13px;pointer-events:none;animation:sehint 2.4s ease-in-out infinite}
+}
+@keyframes sehint{0%,100%{opacity:.55}50%{opacity:1}}

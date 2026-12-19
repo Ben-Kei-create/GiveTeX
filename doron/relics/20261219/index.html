@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preload" as="font" type="font/woff2" href="/doron/fonts/osorosige-core.woff2" crossorigin>
 <link rel="stylesheet" href="/doron/fonts/osorosige.css">
-<link rel="stylesheet" href="quiz.css?v=60">
+<link rel="stylesheet" href="quiz.css?v=61">
 <script src="/assets/ga.js" defer></script>
 <script src="/assets/img-fallback.js"></script>
 <!-- seo -->
@@ -176,6 +176,7 @@
     <button type="button" class="m-reset">記録をリセット</button>
     <button type="button" class="m-sok" disabled aria-label="みんなの画面に反映済み">確定</button>
     <button type="button" class="m-slive" role="switch" aria-checked="false" aria-label="すぐ反映（オンにすると押したそばからみんなの画面に出ます）">すぐ反映 <small>OFF</small></button>
+    <button type="button" class="m-sse" role="switch" aria-checked="true" aria-label="効果音（問題とチャンスカードのとき。みんなの画面にも届きます）">効果音 <small>ON</small></button>
   </p>
   <div class="m-adm">
     <button type="button" class="m-admin" aria-expanded="false" aria-controls="m-pin">管理人</button>
@@ -185,7 +186,10 @@
       <p class="m-pin-msg" aria-live="polite"></p>
     </form>
   </div>
+  <p class="m-credit">使用した音素材：OtoLogic（https://otologic.jp）CC BY 4.0</p>
 </main>
+<!-- PCの見る人：ブラウザは画面を一度押すまで音を出さないので、効果音がオンのときだけ案内を出す（押すと消える） -->
+<p class="se-hint" hidden>画面を一度クリックすると、効果音が鳴ります</p>
 
 <!-- PC だけ：メニューの四隅に4チームの得点（A→D で固定。左上A・右上B・左下C・右下D。2026-12-17 に順位順はやめた） -->
 <section class="m-corners" id="m-corners" aria-label="4チームの得点" hidden></section>
@@ -297,7 +301,7 @@
 
 <noscript><p class="m-noscript">このクイズは JavaScript を使います。設定で JavaScript をオンにしてください。</p></noscript>
 <script src="questions.js?v=16"></script>
-<script src="quiz.js?v=54"></script>
+<script src="quiz.js?v=55"></script>
 <script src="renraku.js?v=12"></script>
 </body>
 </html>
