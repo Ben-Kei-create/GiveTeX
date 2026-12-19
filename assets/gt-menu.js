@@ -95,6 +95,50 @@
     document.addEventListener('click', function (e) { if (!box.contains(e.target)) set(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('open')) { set(false); btn.focus(); } });
     tourStrip();
+    bottomRoom();
+    headFit();
+  }
+  /* オーナーのルール：見出しが1〜2文字だけ次の行に落ちるときは、改行させず文字を少し縮める */
+  function headFit() {
+    function chars(el) {
+      var out = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n;
+      while ((n = w.nextNode())) for (var i = 0; i < n.data.length; i++) if (!/\s/.test(n.data[i])) out.push([n, i]);
+      return out;
+    }
+    function tops(cs) {
+      var r = document.createRange(), t = [];
+      cs.forEach(function (c) { r.setStart(c[0], c[1]); r.setEnd(c[0], c[1] + 1); var b = r.getClientRects()[0]; t.push(b ? Math.round(b.top) : (t.length ? t[t.length - 1] : 0)); });
+      return t;
+    }
+    function lines(t) { var n = 1; for (var i = 1; i < t.length; i++) if (t[i] - t[i - 1] > 3) n++; return n; }
+    function fit(el) {
+      el.style.fontSize = ''; el.style.textWrap = '';
+      if (!el.offsetWidth) return;
+      var cs = chars(el); if (cs.length < 4 || cs.length > 160) return;
+      el.style.textWrap = 'wrap';
+      var t = tops(cs), L = lines(t);
+      var last = t[t.length - 1], k = 0; for (var i = t.length - 1; i >= 0 && Math.abs(t[i] - last) <= 3; i--) k++;
+      if (L < 2 || k > 2) { el.style.textWrap = ''; return; }
+      var base = parseFloat(getComputedStyle(el).fontSize);
+      for (var s = 0.97; s >= 0.72; s -= 0.03) { el.style.fontSize = (base * s).toFixed(2) + 'px'; if (lines(tops(cs)) < L) return; }
+      el.style.fontSize = ''; el.style.textWrap = '';
+    }
+    function run() { [].forEach.call(document.querySelectorAll('h1,h2,h3,h4'), function (el) { if (!el.closest('.gtm,.gtt,.no-ph,pre')) fit(el); }); }
+    var go = function () { try { run(); } catch (e) {} };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+    var lw = window.innerWidth, tm; window.addEventListener('resize', function () { if (window.innerWidth === lw) return; lw = window.innerWidth; clearTimeout(tm); tm = setTimeout(go, 200); });
+  }
+  /* スマホで丸いメニューボタンがページのいちばん下の文字（コピーライトなど）に重ならないよう、最後の要素の下に余白を足す */
+  function bottomRoom() {
+    var kids = [].filter.call(document.body.children, function (el) {
+      if (el === document.querySelector('.gtm') || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(el.tagName)) return false;
+      var cs = getComputedStyle(el); return cs.display !== 'none' && cs.position !== 'fixed' && cs.position !== 'absolute';
+    });
+    var last = kids[kids.length - 1]; if (!last || last.classList.contains('gtt')) return; // ブースめぐり欄が最後なら、もう下に余白がある
+    var base = parseFloat(getComputedStyle(last).paddingBottom) || 0;
+    var mq = window.matchMedia('(max-width:900px)');
+    function apply() { last.style.paddingBottom = mq.matches ? 'calc(' + base + 'px + ' + bottom + ' + 58px + env(safe-area-inset-bottom))' : ''; }
+    apply(); if (mq.addEventListener) mq.addEventListener('change', apply); else if (mq.addListener) mq.addListener(apply);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
