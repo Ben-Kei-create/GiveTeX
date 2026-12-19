@@ -65,7 +65,7 @@
   setRole();
   var lastV = -1, pushing = false, pushT = 0, dirty = false, srv = { at: 0, off: 0, here: 0 };
   var qs = 0, rq = 0, rqs = -1, an = 0;   // an：答えを出している問題の番号（0＝出していない。管理人が「答えを出す」で決め、みんなの画面にも出る）   // qs：問題を開く・もう一度読むたびに増やす（みんなの画面で同じ演出を出す合図）
-  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, cds: S.cds, ord: S.ord, fz: S.fz, an: an && an === cur ? an : 0, cdl: cdOn ? Math.min(CD, Math.round(cdNow())) : 0, cdr: cdOn && cdRun ? 1 : 0, vw: vw, vs: vs, cn: corners && !corners.hidden ? 1 : 0, pf: cur === PH && phS && phS.full ? 1 : 0, pk: phS ? phS.k : 0, pp: phS && phS.play ? 1 : 0, phv: phV, rv: rV, cv: cV, lv: live ? 1 : 0, se: S.se === 0 ? 0 : 1, qr: qrOpen() ? 1 : 0, fmt: FMT }; }
+  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, cds: S.cds, ord: S.ord, fz: S.fz, an: an && an === cur ? an : 0, cdl: cdOn ? Math.min(CD, Math.round(cdNow())) : 0, cdr: cdOn && cdRun ? 1 : 0, vw: vw, vs: vs, cn: corners && !corners.hidden ? 1 : 0, pf: cur === PH && phS && phS.full ? 1 : 0, pk: phS ? phS.k : 0, pp: phS && phS.play ? 1 : 0, phv: phV, rv: rV, cv: cV, lv: live ? 1 : 0, se: S.se === 0 ? 0 : 1, qr: qrOpen() ? 1 : 0, gh: S.gh === 1 ? 1 : 0, fmt: FMT }; }
   // PCの画面をスマホの管理人に合わせる（2026-12-18 オーナーの指示「基本はすべてスマホから操作。見せる画面はPC画面」）。
   // 管理人がメニュー・50マス・得点板・その他企画・連絡を切りかえると、確定（すぐ反映）で見る人の画面も同じ画面に移る
   // 連絡は 2026-12-19 オーナーの指示「すぐ反映モードにしてる時は、連絡ボタンを押したらその画面に行ったり、リスト追加したらそれも反映する」で足した。連絡を書いている途中の人は動かさない
@@ -158,6 +158,7 @@
     if (m.spd >= 1 && m.spd <= 5) setSpd(m.spd, true);
     if (m.cds >= CDS_MIN && m.cds <= CDS_MAX) setCds(m.cds, true);
     if (m.se === 0 || m.se === 1) setSe(m.se, true);
+    setGhosts(m.gh, true);
     if (g && g.fmt !== FMT) g = null;   // 前の形（30マス×シート3つ）の記録は使わない
     if (g && Array.isArray(g.scores)) { S.scores = g.scores.map(Number); S.opened = g.opened || {}; S.gave = g.gave || {}; S.since = Number(g.since) || 0; S.seed = Number(g.seed) || 0; S.ord = g.ord && typeof g.ord === 'object' ? g.ord : {}; S.fz = okFz(g.fz); }
     else clearGame();
@@ -1459,6 +1460,17 @@
   mOk = $('.m-sok'); mLive = $('.m-slive'); mSe = $('.m-sse'); seHint = $('.se-hint');
   if (mSe) mSe.addEventListener('click', function () { if (admin) { setSe(S.se === 0 ? 1 : 0); if (S.se) playSe('q', 0); else stopSe(); } });
   setSe(S.se, true);
+  var mGhost = $('.m-ghost');
+  function setGhosts(value, fromServer) {
+    var on = value === 1;
+    S.gh = on ? 1 : 0;
+    mGhost.setAttribute('aria-checked', String(on));
+    mGhost.querySelector('small').textContent = on ? 'ON' : 'OFF';
+    if (window.RelicGhosts) window.RelicGhosts.setEnabled(on);
+    if (!fromServer) save();
+  }
+  mGhost.addEventListener('click', function () { if (admin) setGhosts(S.gh === 1 ? 0 : 1); });
+  setGhosts(S.gh, true);
   if (mOk) mOk.addEventListener('click', function () { confirmPush(); });
   if (mLive) mLive.addEventListener('click', function () { if (admin) setLive(!live); });
   okBtn = $('.st-ok'); paintOk();
