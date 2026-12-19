@@ -53,7 +53,7 @@ index = f'''<main id="main">
     <p class="nb-eyebrow">NOTE BOOTH</p>
     <h1>NingentteWinner</h1>
     <p class="nb-tagline">書いたものを、ここにも置いておく。</p>
-    <p class="nb-desc">note で5年ほど書いてきた創作やエッセイ、349本をこちらにも移しました。気になるタイトルから、どうぞ。</p>
+    <p class="nb-desc">note で5年ほど書いてきた創作やエッセイを、ここにも置いています。新しい記事もここに並べていきます。気になるタイトルから、どうぞ。</p>
     <div class="nb-hero-links">
       <a class="nb-btn primary" href="#nb-list">記事を読む ↓</a>
       <a class="nb-btn" data-note-profile href="#" target="_blank" rel="noopener" hidden>note で見る ↗</a>
