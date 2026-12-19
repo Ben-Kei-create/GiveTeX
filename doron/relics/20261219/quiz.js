@@ -412,41 +412,61 @@
     win: function () { tone([784, 988, 1318.5], .09, 'triangle', .18); } };
   /* ---------- 効果音（2026-12-19 オーナーの指示「問題出題時に効果音を出すように…チャンスカード時も同様でいい。管理者モードで音はオンオフにできる」）
      音源は OtoLogic（https://otologic.jp、CC BY 4.0）。se/ に置いた mp3 を WebAudio で鳴らす。クレジットはメニューの下に表記。
+     本人「順番にループでいいと思う」：問題は q01〜q14（ホラーアクセント01〜14）、チャンスカードは c01〜c02（上昇01・02）を、開いた順に1つずつ進めてループ。
+     何番目の音かは「その種類のマスが何枚目に開いたか」（S.ord）で決めるので、管理人のスマホとPCで同じ音になる。対応は se/README.md
      管理人のメニューの「効果音」でオン・オフ（S.se、確定・すぐ反映でPCにも届く）。ブラウザは画面を一度押すまで音を出さないので、PCには案内を出す */
-  var SE_SRC = { q: 'se/q.mp3', card: 'se/card.mp3' }, seBuf = {}, seHint = null;
+  var SE_SRC = { q: [], card: ['se/c01.mp3', 'se/c02.mp3'] }, seBuf = {}, seHint = null, seNow = null;
+  for (var si = 1; si <= 14; si++) SE_SRC.q.push('se/q' + (si < 10 ? '0' : '') + si + '.mp3');
   if (S.se !== 0) S.se = 1;
-  function seLoad(k) {
+  function seLoad(k) {   // k は mp3 の場所
     if (seBuf[k] !== undefined) return; seBuf[k] = null;
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      fetch(SE_SRC[k]).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      fetch(k).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
         .then(function (b) { return new Promise(function (ok, ng) { ac.decodeAudioData(b, ok, ng); }); })
         .then(function (buf) { seBuf[k] = buf; }).catch(function () { seBuf[k] = false; });
     } catch (e) { seBuf[k] = false; }
   }
   // 鳴らせたら true（音源がない・オフのときは false。そのときは今までの短い音を鳴らす）
-  function playSe(k) {
+  function seKind(d) { return d.arc || d.sp ? '' : d.card === 'tasuke' ? 'card' : !d.card ? 'q' : ''; }
+  // そのマスが、同じ種類（問題／チャンスカード）の中で何枚目に開いたか（0から）。まだ開いていなければ0
+  function seIdx(n, k) {
+    var o = Number(S.ord && S.ord[n]) || 0, c = 0; if (!o) return 0;
+    for (var m in S.ord) { if (Number(S.ord[m]) < o && seKind(q(Number(m))) === k) c++; }
+    return c;
+  }
+  function stopSe() {
+    var x = seNow; seNow = null; if (!x || !ac) return;
+    try { x.g.gain.setTargetAtTime(0, ac.currentTime, .12); x.src.stop(ac.currentTime + .6); } catch (e) {}
+  }
+  function playSe(k, n) {
     if (S.se === 0) return true;   // オフのときは何も鳴らさない
-    var b = seBuf[k]; if (!b || !ac) return false;
+    var list = SE_SRC[k], path = list[seIdx(n, k) % list.length], b = seBuf[path];
+    if (!b) { seLoad(path); b = seBuf[list[0]]; }   // まだ読みこめていなければ、最初の音で代わりに鳴らす
+    if (!b || !ac) return false;
     try {
       if (ac.state === 'suspended') ac.resume();
+      stopSe();
       var src = ac.createBufferSource(), g = ac.createGain(); g.gain.value = .9;
       src.buffer = b; src.connect(g); g.connect(ac.destination); src.start();
+      seNow = { src: src, g: g };
       return true;
     } catch (e) { return false; }
   }
-  function paintSeHint() { if (seHint) seHint.hidden = admin || S.se === 0 || !ac || ac.state === 'running' || !seBuf.q; }
+  function paintSeHint() { if (seHint) seHint.hidden = admin || S.se === 0 || !ac || ac.state === 'running' || !seBuf[SE_SRC.q[0]]; }
   function seUnlock() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume().then(paintSeHint, paintSeHint); } catch (e) {} paintSeHint(); }
   document.addEventListener('pointerdown', seUnlock, { capture: true });
   document.addEventListener('keydown', seUnlock, { capture: true });
   var mSe = null;
   function setSe(v, fromServer) {
     v = v ? 1 : 0;
-    if (v !== S.se) { S.se = v; if (!fromServer) save(); }
+    if (v !== S.se) { S.se = v; if (!fromServer) save(); if (!v) stopSe(); }
     if (mSe) { mSe.setAttribute('aria-checked', v ? 'true' : 'false'); mSe.querySelector('small').textContent = v ? 'ON' : 'OFF'; }
     paintSeHint();
   }
-  seLoad('q'); seLoad('card');
+  // 1MBほどなので、最初の2つはすぐ、残りは少しおいて読みこんでおく
+  seLoad(SE_SRC.q[0]); seLoad(SE_SRC.card[0]);
+  setTimeout(function () { SE_SRC.q.concat(SE_SRC.card).forEach(seLoad); }, 3000);
   /* ---------- 問題の声（questions.js の voice に mp3 を書いた問題だけ。開くと流れ、「もう一度読む」でもう一度。2026-12-13 オーナーの指示） ---------- */
   var vo = null, voBtn = null, SILENT = 'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
   function voEl() { if (!vo) { vo = new Audio(); vo.preload = 'auto'; } return vo; }
@@ -735,8 +755,8 @@
     if (admin) an = 0;
     if (admin && cdFor(d)) cdSet(CD + (reduce ? 0 : c ? 710 : 480), true); else cdHide();
     // 効果音：問題（写真問題も）とチャンスカードのとき。鳴らせなければ今までの短い音
-    var seK = d.arc || d.sp ? '' : d.card === 'tasuke' ? 'card' : !d.card ? 'q' : '';
-    if (!(seK && playSe(seK))) SND.open();   // 文字が流れはじめるときに決めた秒数（ふつう15）になる
+    var seK = seKind(d);
+    if (!(seK && playSe(seK, n))) SND.open();   // 文字が流れはじめるときに決めた秒数（ふつう15）になる
     paintAns(false);
     $('.qd-no b').textContent = n >= ARC ? '📦' : n;
     $('.qd-pt b').textContent = d.pt;
@@ -964,7 +984,7 @@
   function closeQ(silent) {
     clearTimeout(opening); opening = 0; clearInterval(timer); clearTimeout(winT); winning = false; $('.qd-win').hidden = true;
     var v = qMedia.querySelector('video'); if (v) try { v.pause(); } catch (e) {}
-    dropPh(); stopVoice(); cdHide();
+    dropPh(); stopVoice(); stopSe(); cdHide();
     if (admin) an = 0;
     paintAns(false);
     if (qd.hidden) { cur = 0; return; }
@@ -1392,7 +1412,7 @@
 
   /* ---------- 見る人の画面の左上：更新ボタン（押すと最新を読み、演出を必ず出す） ---------- */
   mOk = $('.m-sok'); mLive = $('.m-slive'); mSe = $('.m-sse'); seHint = $('.se-hint');
-  if (mSe) mSe.addEventListener('click', function () { if (admin) { setSe(S.se === 0 ? 1 : 0); if (S.se) playSe('q'); } });
+  if (mSe) mSe.addEventListener('click', function () { if (admin) { setSe(S.se === 0 ? 1 : 0); if (S.se) playSe('q', 0); else stopSe(); } });
   setSe(S.se, true);
   if (mOk) mOk.addEventListener('click', function () { confirmPush(); });
   if (mLive) mLive.addEventListener('click', function () { if (admin) setLive(!live); });
