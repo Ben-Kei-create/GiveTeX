@@ -325,14 +325,14 @@
    wl(x);var r=lsList();r.at=n;return resp(r)}
   if(b.act)return resp({ok:true,here:2,items:[]});
   if(b.s){var s=b.s,st=rd(),used=(s.scores||[]).some(function(x){return x})||Object.keys(s.opened||{}).length>0;
-   st.v++;st.meta={names:s.names,game:s.game,custom:s.custom,q:s.q|0,qs:s.qs|0,an:s.an|0,cdl:s.cdl|0,cdr:s.cdr?1:0,cds:s.cds,vw:s.vw,vs:s.vs,cn:s.cn?1:0,pf:s.pf?1:0,pk:s.pk|0,pp:s.pp?1:0,phv:s.phv|0,rv:s.rv|0,spd:s.spd,sheet:1,at:Date.now(),cols:s.cols};
+   st.v++;st.meta={names:s.names,game:s.game,custom:s.custom,q:s.q|0,qs:s.qs|0,an:s.an|0,cdl:s.cdl|0,cdr:s.cdr?1:0,cds:s.cds,vw:s.vw,vs:s.vs,cn:s.cn?1:0,pf:s.pf?1:0,pk:s.pk|0,pp:s.pp?1:0,phv:s.phv|0,rv:s.rv|0,cv:s.cv|0,spd:s.spd,sheet:1,at:Date.now(),cols:s.cols};
    st.game=used?{scores:s.scores,opened:s.opened,gave:s.gave,since:s.since||Date.now(),seed:s.seed,radj:[0,0,0,0],rup:[0,0,0,0],ord:s.ord,fz:s.fz,fmt:s.fmt}:null;
    RL.setItem(SK,JSON.stringify(st));return resp({ok:true,v:st.v})}
   return resp({ok:false},400)};
  navigator.sendBeacon=function(){return true};
 })();</script>
 <script src="questions.js?v=16"></script>
-<script src="quiz.js?v=54x"></script>
+<script src="quiz.js?v=54y"></script>
 <script src="renraku.js?v=12x"></script>
 </body>
 </html>

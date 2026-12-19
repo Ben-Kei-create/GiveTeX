@@ -65,13 +65,15 @@
   setRole();
   var lastV = -1, pushing = false, pushT = 0, dirty = false, srv = { at: 0, off: 0, here: 0 };
   var qs = 0, rq = 0, rqs = -1, an = 0;   // an：答えを出している問題の番号（0＝出していない。管理人が「答えを出す」で決め、みんなの画面にも出る）   // qs：問題を開く・もう一度読むたびに増やす（みんなの画面で同じ演出を出す合図）
-  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, cds: S.cds, ord: S.ord, fz: S.fz, an: an && an === cur ? an : 0, cdl: cdOn ? Math.min(CD, Math.round(cdNow())) : 0, cdr: cdOn && cdRun ? 1 : 0, vw: vw, vs: vs, cn: corners && !corners.hidden ? 1 : 0, pf: cur === PH && phS && phS.full ? 1 : 0, pk: phS ? phS.k : 0, pp: phS && phS.play ? 1 : 0, phv: phV, rv: rV, fmt: FMT }; }
+  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, cds: S.cds, ord: S.ord, fz: S.fz, an: an && an === cur ? an : 0, cdl: cdOn ? Math.min(CD, Math.round(cdNow())) : 0, cdr: cdOn && cdRun ? 1 : 0, vw: vw, vs: vs, cn: corners && !corners.hidden ? 1 : 0, pf: cur === PH && phS && phS.full ? 1 : 0, pk: phS ? phS.k : 0, pp: phS && phS.play ? 1 : 0, phv: phV, rv: rV, cv: cV, fmt: FMT }; }
   // PCの画面をスマホの管理人に合わせる（2026-12-18 オーナーの指示「基本はすべてスマホから操作。見せる画面はPC画面」）。
   // 管理人がメニュー・50マス・得点板・その他企画・連絡を切りかえると、確定（すぐ反映）で見る人の画面も同じ画面に移る
   // 連絡は 2026-12-19 オーナーの指示「すぐ反映モードにしてる時は、連絡ボタンを押したらその画面に行ったり、リスト追加したらそれも反映する」で足した。連絡を書いている途中の人は動かさない
   var VIEWS = { menu: 1, board: 1, score: 1, kikaku: 1, ren: 1 }, vw = 'menu', vs = 0, rvs = null, rcn = null;
   // 連絡の合図：すぐ反映のとき、管理人が連絡を足す・なおす・消す・並べかえるたびに rV を増やす。見る人の画面はそれが変わったら連絡をすぐ読みなおす
   var rV = 0, rrv = -1;
+  // カウントダウンの合図（2026-12-19）：管理人がカウントダウンを止める・動かす・秒数を変えたときだけ cV を増やす。見る人の画面はそのときだけ管理人の残り秒数に合わせる
+  var cV = 0, rcv = -1;
   document.addEventListener('ren:changed', function () { if (admin && live) { rV++; markPending(); } });
   var phV = 0, rphv = -1;   // 35番の写真の全画面：管理人が操作するたびに phV を増やし、見る人の画面はそれが変わったときだけ合わせる
   // 管理人の操作は、この端末だけに入れておき、「確定」を押したときにまとめてみんなの画面へ送る（オーナーの指示）
@@ -171,17 +173,27 @@
       if (cur === w[0] && !qd.hidden) showWin(w[0], w[1], function () { closeQ(true); burst(w[0], w[1]); });
       else if (!first) burst(w[0], w[1]);
     });
+    var fresh = false;   // この画面で問題文を最初から流しはじめたか
     if (!first && !winning) {
       if (q2 && (q2 !== rq || qs2 !== rqs)) {
+        fresh = true;
         if (q2 === cur && !qd.hidden) { karaoke(q(q2).text); playVoice(q(q2).voice); }     // もう一度読む
         else openQ(q2, onBoard() ? cellOf(q2) : null);
       } else if (!q2 && rq && cur === rq) closeQ(true);   // 自分で開いた出題ずみの問題は、管理人がとじても閉じない
     } else if (first && q2 && document.body.getAttribute('data-mode') !== 'menu') openQ(q2, null);
-    // カウントダウン：管理人が開いている問題を見ているときだけ、管理人の残り秒数に合わせる（送られてからの時間を引く）
-    if (q2 && cur === q2 && cdFor(q(q2)) && m.cdl != null) {
-      var lag = Math.max(0, Date.now() + srv.off - Number(m.at || 0));
-      cdSet(m.cdr ? Math.max(0, Number(m.cdl) - lag) : Number(m.cdl), !!m.cdr);
+    // カウントダウン：管理人が開いている問題を見ているときだけ出す
+    // 2026-12-19 オーナーの指摘「問題は確かにスタートするが、シンキングタイムまで手元の時間を反映してる」：
+    // この画面で問題文を最初から流したときは、管理人の経過は持ちこまず、ここで決めた秒数から数えはじめる（管理人の画面で問題を開いたときと同じ）。
+    // そのあとは、管理人が止める・動かす・秒数を変えたとき（cv が変わったとき）だけ、管理人の残り秒数に合わせる（送られてからの時間を引く）
+    var cv2 = Number(m.cv) || 0;
+    if (q2 && cur === q2 && cdFor(q(q2))) {
+      if (fresh) cdSet(CD + (reduce ? 0 : 480), true);
+      else if ((first || cv2 !== rcv || !cdOn) && m.cdl != null) {
+        var lag = Math.max(0, Date.now() + srv.off - Number(m.at || 0));
+        cdSet(m.cdr ? Math.max(0, Number(m.cdl) - lag) : Number(m.cdl), !!m.cdr);
+      }
     } else cdHide();
+    rcv = cv2;
     var an2 = stale ? 0 : Number(m.an) || 0;
     paintAns(!!cur && an2 === cur, !first && an2 !== ran);
     // 35番の写真の全画面：管理人のスマホの操作（全画面のオンオフ・再生/一時停止・早送り・巻き戻し）にPCを合わせる
@@ -1009,7 +1021,7 @@
     if (!admin || !cur || !cdOn) return;
     var ms = cdNow();
     if (ms <= 0) cdSet(CD, true); else cdSet(ms, !cdRun);
-    SND.tap(); markPending();
+    cV++; SND.tap(); markPending();
   });
   // 秒数を変える（管理人だけ）。問題を出しているときは、その問題のカウントダウンも新しい秒数からやり直す（止めていれば止めたまま）
   var cdsBox = $('.qd-cds');
@@ -1017,7 +1029,7 @@
     v = Math.max(CDS_MIN, Math.min(CDS_MAX, Math.round(v)));
     if (v === S.cds) { paintCds(); return; }
     S.cds = v; CD = v * 1000; paintCds();
-    if (!fromServer) { if (cdOn && cur) cdSet(CD, cdRun); save(); } else if (cdOn) cdPaint();
+    if (!fromServer) { if (cdOn && cur) { cdSet(CD, cdRun); cV++; } save(); } else if (cdOn) cdPaint();
   }
   function paintCds() {
     if (!cdsBox) return;
