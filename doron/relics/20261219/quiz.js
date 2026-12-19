@@ -65,7 +65,7 @@
   setRole();
   var lastV = -1, pushing = false, pushT = 0, dirty = false, srv = { at: 0, off: 0, here: 0 };
   var qs = 0, rq = 0, rqs = -1, an = 0;   // an：答えを出している問題の番号（0＝出していない。管理人が「答えを出す」で決め、みんなの画面にも出る）   // qs：問題を開く・もう一度読むたびに増やす（みんなの画面で同じ演出を出す合図）
-  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, cds: S.cds, ord: S.ord, fz: S.fz, an: an && an === cur ? an : 0, cdl: cdOn ? Math.min(CD, Math.round(cdNow())) : 0, cdr: cdOn && cdRun ? 1 : 0, vw: vw, vs: vs, cn: corners && !corners.hidden ? 1 : 0, pf: cur === PH && phS && phS.full ? 1 : 0, pk: phS ? phS.k : 0, pp: phS && phS.play ? 1 : 0, phv: phV, rv: rV, cv: cV, fmt: FMT }; }
+  function snapshot() { return { scores: S.scores, names: S.names, opened: S.opened, gave: S.gave, game: S.game, custom: S.custom, since: S.since, seed: S.seed || 0, cols: S.cols, q: cur, qs: qs, spd: S.spd, cds: S.cds, ord: S.ord, fz: S.fz, an: an && an === cur ? an : 0, cdl: cdOn ? Math.min(CD, Math.round(cdNow())) : 0, cdr: cdOn && cdRun ? 1 : 0, vw: vw, vs: vs, cn: corners && !corners.hidden ? 1 : 0, pf: cur === PH && phS && phS.full ? 1 : 0, pk: phS ? phS.k : 0, pp: phS && phS.play ? 1 : 0, phv: phV, rv: rV, cv: cV, lv: live ? 1 : 0, fmt: FMT }; }
   // PCの画面をスマホの管理人に合わせる（2026-12-18 オーナーの指示「基本はすべてスマホから操作。見せる画面はPC画面」）。
   // 管理人がメニュー・50マス・得点板・その他企画・連絡を切りかえると、確定（すぐ反映）で見る人の画面も同じ画面に移る
   // 連絡は 2026-12-19 オーナーの指示「すぐ反映モードにしてる時は、連絡ボタンを押したらその画面に行ったり、リスト追加したらそれも反映する」で足した。連絡を書いている途中の人は動かさない
@@ -183,12 +183,13 @@
     } else if (first && q2 && document.body.getAttribute('data-mode') !== 'menu') openQ(q2, null);
     // カウントダウン：管理人が開いている問題を見ているときだけ出す
     // 2026-12-19 オーナーの指摘「問題は確かにスタートするが、シンキングタイムまで手元の時間を反映してる」：
-    // この画面で問題文を最初から流したときは、管理人の経過は持ちこまず、ここで決めた秒数から数えはじめる（管理人の画面で問題を開いたときと同じ）。
+    // 本人の補足「同期オンならそれでいいが、確定→つまりみんなにとっていまからシンキングタイム」：
+    // すぐ反映オフで確定して、この画面で問題文を最初から流したときは、管理人の経過は持ちこまず、秒数いっぱいから数えはじめる。すぐ反映オン（lv）のときは管理人のスマホと連動。
     // そのあとは、管理人が止める・動かす・秒数を変えたとき（cv が変わったとき）だけ、管理人の残り秒数に合わせる（送られてからの時間を引く）
     var cv2 = Number(m.cv) || 0;
     if (q2 && cur === q2 && cdFor(q(q2))) {
-      if (fresh) cdSet(CD + (reduce ? 0 : 480), true);
-      else if ((first || cv2 !== rcv || !cdOn) && m.cdl != null) {
+      if (fresh && !m.lv) cdSet(CD + (reduce ? 0 : 480), true);
+      else if ((fresh || first || cv2 !== rcv || !cdOn) && m.cdl != null) {
         var lag = Math.max(0, Date.now() + srv.off - Number(m.at || 0));
         cdSet(m.cdr ? Math.max(0, Number(m.cdl) - lag) : Number(m.cdl), !!m.cdr);
       }
