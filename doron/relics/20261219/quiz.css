@@ -259,7 +259,7 @@ body.zero-hold[data-role=admin] .st-live,body.zero-hold[data-role=admin] .m-sliv
   border-block:max(2px,.5cqh) solid color-mix(in srgb,var(--tc) 70%,#fff6dc)}
 .qd-win>*{position:relative}
 .qd-win[hidden]{display:none}
-.qd-win-t{font:800 clamp(22px,10cqh,64px)/1.1 var(--serif);color:#fff;text-shadow:0 0 24px var(--tc),0 0 4px #000;max-width:90cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qd-win-t{font:800 clamp(22px,10cqh,64px)/1.1 var(--serif);color:#fff;text-shadow:0 0 24px var(--tc),0 0 4px #000;max-width:90cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:.25em .7em;margin:-.25em 0}
 .qd-win-o{font:800 clamp(34px,20cqh,130px)/1 var(--serif);color:#fff6dc;letter-spacing:.06em;text-shadow:0 0 30px var(--tc),0 0 60px var(--tc),0 4px 0 #0008}
 .qd-win-p{font:700 clamp(24px,min(13cqh,9cqw),80px)/1.1 var(--mono);font-style:normal;max-width:92cqw;text-align:center;color:#ffd27a;text-shadow:0 0 18px #ffb347}
 .qd-win.go{animation:winbg 1.6s ease-out}
