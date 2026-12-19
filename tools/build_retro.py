@@ -144,6 +144,7 @@ def page(path, title, desc, body, cur, pr=False, canonical=None):
     if path == 'about.html':  # 管理人のページにも名刺
         doc = doc.replace('</body>', '<script src="/assets/meishi.js" defer></script>\n</body>', 1)
     if path == 'index.html':  # ホームだけ起動画面
+        doc = doc.replace('</head>', '<link rel="stylesheet" href="/assets/doron-home-occult.css">\n<script src="/assets/doron-home-occult.js"></script>\n</head>', 1)
         doc = doc.replace('<script src="/assets/img-fallback.js"></script>', '<script src="/assets/img-fallback.js"></script>\n<script src="/assets/boot.js"></script>', 1).replace('</body>', '<script src="/assets/meishi.js" defer></script>\n</body>', 1).replace('</body>', '<script src="/assets/iruka-stack.js" defer></script>\n<script src="/assets/home3d.js" defer></script>\n<script src="/assets/home-space.js" defer></script>\n</body>', 1)
     # 画像は見えるところまで来てから読む（ヘッダーのロゴ・バナーは除く）
     head_end = doc.find('<div class="r-page"') if '<div class="r-page"' in doc else doc.find('</div>', doc.find('class="r-head"'))
