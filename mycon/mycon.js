@@ -124,7 +124,7 @@
         '<p class="g-name">' + esc(it.title) + '</p><p class="g-kind">' + esc(it.kind) + '</p></div></a></div>';
     });
     html += '<div class="cell g slot" data-st="gallery"><a class="card" href="#how" aria-label="ここに、あなたのアプリ。しくみを見る"><div class="card-in"><span class="slot-ic" aria-hidden="true">+</span><p>ここに、<br>あなたのアプリ。</p></div></a></div>';
-    html += '<div class="cell hd s2" data-st="shelf"><b>Shelf</b><span>' + shelf.length + ' ICONS</span><i></i><em>まだ名前のないアイコン・1点 ¥300</em></div>';
+    html += '<div class="cell hd s2" data-st="shelf"><b>Shelf</b><span>' + shelf.length + ' ICONS</span><i></i><em>すべて1点もの・1点 ¥300・BOOTH で販売</em></div>';
     shelf.forEach(function (it, i) {
       html += '<div class="cell s" data-st="shelf" data-tags="' + esc((it.tags || []).join(' ')) + '"><button type="button" class="card" data-i="' + i + '" aria-haspopup="dialog" aria-label="棚のアイコン ' + no(it) + '、' + it.price + '円。くわしく見る">' +
         '<div class="card-in"><span class="card-glow"></span><div class="ic"><img src="' + esc(it.src) + '" alt="" loading="lazy" decoding="async" width="80" height="80"></div>' +
@@ -225,6 +225,11 @@
 
   /* ================= くわしく見る（棚） ================= */
   var dlg = $('#dlg'), body = $('#dlg-body'), cur = 0, opener = null;
+  function buyBtn(it) {
+    var u = it.boothUrl || '';
+    if (/^https:\/\/([a-z0-9-]+\.)?booth\.pm\//.test(u)) return '<a class="btn btn-ink" href="' + esc(u) + '" target="_blank" rel="noopener">BOOTH で見る<span class="ext" aria-hidden="true">↗</span><span class="vh">（新しいタブで開きます）</span></a>';
+    return '<a class="btn btn-ink is-soon" href="#order" aria-disabled="true" data-soon="BOOTH での販売は準備中です">BOOTH で見る<span class="soon">準備中</span></a>';
+  }
   function shelfVisible() { return cells.filter(function (el) { return !el.hidden && el.querySelector('button.card'); }).map(function (el) { return +el.querySelector('button.card').getAttribute('data-i'); }); }
   function fill(i) {
     var it = shelf[i]; if (!it) return;
@@ -238,8 +243,8 @@
       '<div><p class="label">SHELF — ICON ONLY</p><h3 class="m-no" id="dlg-h">' + no(it) + '</h3>' +
       '<ul class="m-tags">' + (it.tags || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
       '<p class="m-price"><b>¥' + it.price + '</b><span>税込・1点もの</span></p>' +
-      '<div class="m-buy"><a class="btn btn-ink is-soon" href="#order" aria-disabled="true" data-soon="購入はまだ準備中です">このアイコンを採用する<span class="soon">準備中</span></a></div>' +
-      '<p class="m-desc">表示は透かし入りの縮小見本です。元画像は公開していません。採用されたら棚からおろし、リリース後はギャラリーに展示します。気になる方は<a href="/contact/">お問い合わせ</a>から。</p></div></div>' +
+      '<div class="m-buy">' + buyBtn(it) + '</div>' +
+      '<p class="m-desc">アプリやゲームのアイコン、プロフィール画像、サイトのロゴなどに使える1点ものです。購入は BOOTH で、買われたら棚から消えます。表示は透かし入りの縮小見本で、購入後に 1024 px の元画像を受け取れます。</p></div></div>' +
       '<div class="m-sub"><div class="m-box"><p class="label">ON YOUR HOME SCREEN</p><div class="phone" aria-label="ホーム画面に置いたときの見え方" role="img">' + ph + '</div></div>' +
       '<div class="m-box"><p class="label">SIZES</p><div class="sizes">' + sizes + '</div></div></div>';
     var vis = shelfVisible(), pos = vis.indexOf(i);

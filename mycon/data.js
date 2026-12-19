@@ -9,8 +9,11 @@
    - storeUrl  : ストアのリンク（あれば）
    - price     : 棚の値段（円）
    - tags      : 棚のしぼりこみ用（ゲーム／便利／かわいい／クール など）
+   - boothUrl  : 棚の BOOTH 商品ページ（https://～.booth.pm/items/…）。空なら「準備中」と出る
    - adoptedDate : 棚から採用されてギャラリーへ移った日（YYYY-MM-DD。なければ空）
-   棚から採用されたら、status を "gallery" にして title / appUrl / adoptedDate を入れる */
+   棚のアイコンはすべて1点もの。BOOTH の在庫は必ず 1 にする。
+   BOOTH で売れたら、その行をこの棚から消す（アプリ・ゲームに使われて掲載の許可をもらえたら、
+   status を "gallery" にして title / appUrl / adoptedDate を入れてギャラリーへ移してもよい） */
 window.MYCON = [
   { id: 'g-ionstep', src: '/apps/ionstep/images/icon-large.jpg', status: 'gallery', title: 'イオンステップ', kind: 'iPhone・化学', appUrl: '/apps/ionstep/' },
   { id: 'g-heydrum', src: '/apps/heydrum/images/icon-large.jpg', status: 'gallery', title: 'HeyDrum！', kind: 'iPhone・読み上げ', appUrl: '/apps/heydrum/' },

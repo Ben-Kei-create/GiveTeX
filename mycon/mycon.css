@@ -337,7 +337,17 @@ html.lock { overflow: hidden; }
 .cell.pop { transition: opacity 1s var(--ease), filter 1s var(--ease), transform 1.2s var(--ease); transition-delay: var(--d, 0s); }
 
 /* ---------- タブレット ---------- */
+/* 使える場面 */
+.uses { padding-top: 120px; }
+.uses-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; position: relative; z-index: 1; }
+.uses-list li { border-radius: 22px; padding: 24px 26px; display: grid; gap: 6px; }
+.uses-list b { font: 700 17px/1.5 var(--jp); letter-spacing: .06em; }
+.uses-list span { color: var(--ink-2); font-size: 14px; line-height: 1.7; letter-spacing: .04em; }
+.btn .ext { margin-left: 6px; font-family: var(--en); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
 @media (max-width: 1000px) {
+  .uses-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cell.g { grid-column: span 4; }
   .cell { grid-column: span 3; }
   .m-top { gap: 30px; }
@@ -345,6 +355,9 @@ html.lock { overflow: hidden; }
 
 /* ---------- スマホ ---------- */
 @media (max-width: 720px) {
+  .uses { padding-top: 90px; }
+  .uses-list { grid-template-columns: 1fr; gap: 12px; }
+  .uses-list li { padding: 18px 20px; border-radius: 18px; }
   .nav { padding: 10px 12px 0; }
   .nav-in { height: 54px; padding: 0 8px 0 14px; border-radius: 18px; }
   .nav.is-small .nav-in { height: 48px; }

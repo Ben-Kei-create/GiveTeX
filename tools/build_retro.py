@@ -843,7 +843,8 @@ def sync_static_headers():
         f = R / path
         if not f.exists(): continue
         t = f.read_text(encoding='utf-8')
-        m = re.search(r'<a name="top" id="top"></a>\s*<div class="r-head" role="banner">.*?<div class="r-nav"[^>]*>.*?</div>\s*</div>', t, re.S)
+        # メニューは1行に書かれ、「</div>（改行）</div>」で r-nav と r-head が閉じる。前の版の取りこぼし（くり返し付いた行）もいっしょに消す
+        m = re.search(r'<a name="top" id="top"></a>\s*<div class="r-head" role="banner">.*?<div class="r-nav"[^>]*>[^\n]*?</div>\n</div>(?:<div class="r-nav-row[^\n]*?</div>\n</div>)*', t, re.S)
         if not m: continue
         nt = t[:m.start()] + header(cur).strip() + t[m.end():]
         if cur == '/contact/' and '/assets/meishi.js' not in nt: nt = nt.replace('</body>', '<script src="/assets/meishi.js" defer></script>\n</body>', 1)
