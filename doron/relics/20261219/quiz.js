@@ -82,8 +82,12 @@
   // 「すぐ反映」をオンにすると、押したそばからみんなの画面へ送る（遠くのPCを、管理人がスマホで動かすとき用。オーナーの指示）
   var LKEY = 'relics-quiz-live', live = false, liveBtn = null, mOk = null, mLive = null;   // mOk・mLive：メニューにも置いた「確定」「すぐ反映」（管理人だけ）
   try { live = localStorage.getItem(LKEY) === '1'; } catch (e) {}
-  function markPending() { dirty = true; try { localStorage.setItem(PKEY, '1'); } catch (e) {} paintOk(); if (live && admin) { clearTimeout(pushT); pushT = setTimeout(push, 120); } }
+  // zeroHold：得点板の「全チーム0」を押して、まだ確定していないとき（前の点を入れておく）。この間はすぐ反映を止め、確定を押したときだけ送る（2026-12-19 オーナーの指示）
+  var zeroHold = null;
+  function liveNow() { return live && !zeroHold; }
+  function markPending() { dirty = true; try { localStorage.setItem(PKEY, '1'); } catch (e) {} paintOk(); if (liveNow() && admin) { clearTimeout(pushT); pushT = setTimeout(push, 120); } }
   function setLive(v) {
+    if (zeroHold) return;   // 全チーム0の確定待ちの間は切りかえない
     live = !!v; try { if (live) localStorage.setItem(LKEY, '1'); else localStorage.removeItem(LKEY); } catch (e) {}
     paintLiveBtn(); paintOk();
     if (live && dirty) { clearTimeout(pushT); push(); }
@@ -106,6 +110,7 @@
   }
   function confirmPush() {
     if (!admin || !dirty) return;
+    if (zeroHold) { zeroHold = null; paintZero(); }   // 全チーム0は、ここで初めてみんなの画面へ
     if (mOk) { mOk.classList.remove('sent'); void mOk.offsetWidth; mOk.classList.add('sent'); }
     okBtn.classList.remove('sent'); void okBtn.offsetWidth; okBtn.classList.add('busy');
     clearTimeout(pushT); push();
@@ -123,11 +128,11 @@
         if (!dirty) { try { localStorage.removeItem(PKEY); } catch (e) {} }
         if (okBtn) { okBtn.classList.remove('busy'); if (!dirty) { void okBtn.offsetWidth; okBtn.classList.add('sent'); } }
         paintOk();
-        if (live && dirty) { clearTimeout(pushT); pushT = setTimeout(push, 60); }   // 送っている間に増えた変更も、すぐ送る
+        if (liveNow() && dirty) { clearTimeout(pushT); pushT = setTimeout(push, 60); }   // 送っている間に増えた変更も、すぐ送る
       })
       .catch(function () {   // 送れなかったら、未確定のまま残す（もう一度「確定」を押せばよい）
         pushing = false; dirty = true; if (okBtn) okBtn.classList.remove('busy'); paintOk();
-        if (live) { clearTimeout(pushT); pushT = setTimeout(push, 2500); }   // すぐ反映のときは、少しおいて送りなおす
+        if (liveNow()) { clearTimeout(pushT); pushT = setTimeout(push, 2500); }   // すぐ反映のときは、少しおいて送りなおす
       });
   }
   // サーバーの中身を、この画面に入れる（見る人の画面、または管理人が入ったとき）
@@ -1276,6 +1281,32 @@
     roll(sel, from, S.scores[sel]);
     rolling = sel; paintTeams(sel); rolling = -1;
   }
+  // 全チーム0（2026-12-19 オーナーの指示「この点数の左に、全チーム0にリセットボタンがほしい。その場合のみ、すぐに反映は非活性。確定ボタン押さないと反応しないことにする」）
+  // 押しまちがい対策：1回目は「もう一度押すと0」、3秒以内にもう一度で0にする。確定するまでは「取り消す」で元の点にもどせる
+  var zeroBtn = $('.sc-zero'), zeroArm = 0;
+  function paintZero() {
+    document.body.classList.toggle('zero-hold', !!zeroHold);
+    if (zeroBtn) {
+      zeroBtn.classList.toggle('arm', !!zeroArm && !zeroHold); zeroBtn.classList.toggle('hold', !!zeroHold);
+      zeroBtn.textContent = zeroHold ? '取り消す' : zeroArm ? 'もう一度で0' : '全チーム0';
+      zeroBtn.setAttribute('aria-label', zeroHold ? '全チーム0を取り消して、元の点にもどす（確定を押すと0がみんなの画面に出ます）' : zeroArm ? 'もう一度押すと全チームの点が0になります' : '全チームの点を0にする（2回押す。確定を押すまでみんなの画面には出ません）');
+    }
+    [liveBtn, mLive].forEach(function (b) { if (b) { b.disabled = !!zeroHold; b.setAttribute('aria-disabled', zeroHold ? 'true' : 'false'); } });
+    if (liveBtn) { var lb = liveBtn.querySelector('b'); if (lb) lb.textContent = zeroHold ? '確定待ち' : 'すぐ反映'; }
+  }
+  function setAll(to) {
+    for (var t = 0; t < 4; t++) { var from = S.scores[t]; S.scores[t] = to[t]; roll(t, from, to[t]); }
+    rolling = -1; paintTeams(); save(true); paintCorners();
+  }
+  if (zeroBtn) zeroBtn.addEventListener('click', function () {
+    if (!admin) return;
+    clearTimeout(zeroArm);
+    if (zeroHold) { var back = zeroHold; zeroHold = null; zeroArm = 0; setAll(back); SND.tap(); paintZero(); markPending(); return; }   // 取り消す（元の点にもどす。すぐ反映なら元の点をそのまま送りなおすだけ）
+    if (!zeroArm) { zeroArm = setTimeout(function () { zeroArm = 0; paintZero(); }, 3000); SND.tap(); paintZero(); return; }
+    zeroArm = 0; zeroHold = S.scores.slice();
+    setAll([0, 0, 0, 0]); clearTimeout(pushT); SND.down();
+    markPending(); paintZero();
+  });
   Array.prototype.forEach.call(document.querySelectorAll('.sc-pm'), function (b) {
     b.addEventListener('click', function () { add(Number(b.getAttribute('data-d')) * step); });
   });
