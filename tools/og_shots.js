@@ -54,7 +54,9 @@ function slug(rel) { return rel.replace(/\/index\.html$|\/$/, '').replace(/\.htm
     await p.close();
   }
   // もうないページの画像は消す
-  for (const f of fs.readdirSync(OUT)) if (!want.has(f)) fs.unlinkSync(path.join(OUT, f));
+  // 手で作った画像は残す（relics のクイズは管理人の画面が写らないよう、タイトルだけのカードにした。2026-12-19）
+  const KEEP = new Set(['doron-relics-20261219.jpg']);
+  for (const f of fs.readdirSync(OUT)) if (!want.has(f) && !KEEP.has(f)) fs.unlinkSync(path.join(OUT, f));
   await b.close();
   console.log(`撮った: ${ok} ページ（合計 ${total}KB）` + (ng.length ? ` ／ 撮れなかった: ${ng.join(', ')}` : ''));
 })();
