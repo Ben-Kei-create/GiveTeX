@@ -413,7 +413,12 @@
 
   /* ---------- 音（問題を開く・正解・点が入ったときだけ。メニューやボタンの音は出さない：オーナーの指示）Web Audio。ファイルは使わない ---------- */
   var ac = null;
+  // 見る人の端末だけの音のオン・オフ（2026-12-19 オーナーの指示「ユーザー側も、音のオンオフできるように」）。この端末にだけ効き、PCやほかの人には届かない
+  var SEL_KEY = 'relics-quiz-se-local', seLocal = true;
+  try { seLocal = localStorage.getItem(SEL_KEY) !== '0'; } catch (e) {}
+  function muted() { return !admin && !seLocal; }
   function tone(freqs, len, type, vol) {
+    if (muted()) return;
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       if (ac.state === 'suspended') ac.resume();
@@ -460,7 +465,7 @@
     try { x.g.gain.setTargetAtTime(0, ac.currentTime, .12); x.src.stop(ac.currentTime + .6); } catch (e) {}
   }
   function playSe(k, n) {
-    if (S.se === 0) return true;   // オフのときは何も鳴らさない
+    if (S.se === 0 || muted()) return true;   // オフのとき（管理人のオフ・この端末のオフ）は何も鳴らさない
     var list = SE_SRC[k], path = list[seIdx(n, k) % list.length], b = seBuf[path];
     if (!b) { seLoad(path); b = seBuf[list[0]]; }   // まだ読みこめていなければ、最初の音で代わりに鳴らす
     if (!b || !ac) return false;
@@ -473,7 +478,7 @@
       return true;
     } catch (e) { return false; }
   }
-  function paintSeHint() { if (seHint) seHint.hidden = admin || S.se === 0 || !ac || ac.state === 'running' || !seBuf[SE_SRC.q[0]]; }
+  function paintSeHint() { if (seHint) seHint.hidden = admin || S.se === 0 || !seLocal || !ac || ac.state === 'running' || !seBuf[SE_SRC.q[0]]; }
   function seUnlock() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume().then(paintSeHint, paintSeHint); } catch (e) {} paintSeHint(); }
   document.addEventListener('pointerdown', seUnlock, { capture: true });
   document.addEventListener('keydown', seUnlock, { capture: true });
@@ -481,8 +486,15 @@
   function setSe(v, fromServer) {
     v = v ? 1 : 0;
     if (v !== S.se) { S.se = v; if (!fromServer) save(); if (!v) stopSe(); }
-    if (mSe) { mSe.setAttribute('aria-checked', v ? 'true' : 'false'); mSe.querySelector('small').textContent = v ? 'ON' : 'OFF'; }
-    paintSeHint();
+    paintSeBtn(); paintSeHint();
+  }
+  // 管理人：みんなの効果音（S.se）／見る人：この端末だけ（seLocal）
+  function paintSeBtn() {
+    if (!mSe) return;
+    var on = admin ? S.se !== 0 : seLocal;
+    mSe.setAttribute('aria-checked', on ? 'true' : 'false'); mSe.querySelector('small').textContent = on ? 'ON' : 'OFF';
+    mSe.setAttribute('aria-label', admin ? '効果音（問題とチャンスカードのとき。みんなの画面にも届きます）' : '音（この端末だけ。ほかの人の画面は変わりません）');
+    var lb = mSe.firstChild; if (lb && lb.nodeType === 3) lb.textContent = admin ? '効果音 ' : '音 ';
   }
   // 1MBほどなので、最初の2つはすぐ、残りは少しおいて読みこんでおく
   seLoad(SE_SRC.q[0]); seLoad(SE_SRC.card[0]);
@@ -1140,7 +1152,7 @@
     Array.prototype.forEach.call($('.qd-teams').children, function (b, i) { b.setAttribute('aria-pressed', i === t ? 'true' : 'false'); });
     w.hidden = false; w.classList.remove('go'); void w.offsetWidth; w.classList.add('go');
     clearTimeout(winT);
-    winT = setTimeout(function () { winning = false; w.hidden = true; done(); }, reduce ? 300 : 1100);
+    winT = setTimeout(function () { winning = false; w.hidden = true; done(); }, reduce ? 300 : 1600);   // 2026-12-19 読みやすいよう1.1秒→1.6秒
   }
   qText.addEventListener('click', showAll);
   document.addEventListener('keydown', function (e) {
@@ -1458,7 +1470,12 @@
 
   /* ---------- 見る人の画面の左上：更新ボタン（押すと最新を読み、演出を必ず出す） ---------- */
   mOk = $('.m-sok'); mLive = $('.m-slive'); mSe = $('.m-sse'); seHint = $('.se-hint');
-  if (mSe) mSe.addEventListener('click', function () { if (admin) { setSe(S.se === 0 ? 1 : 0); if (S.se) playSe('q', 0); else stopSe(); } });
+  if (mSe) mSe.addEventListener('click', function () {
+    if (admin) { setSe(S.se === 0 ? 1 : 0); if (S.se) playSe('q', 0); else stopSe(); return; }
+    seLocal = !seLocal; try { localStorage.setItem(SEL_KEY, seLocal ? '1' : '0'); } catch (e) {}
+    if (seLocal) { seUnlock(); if (S.se !== 0) playSe('q', 0); } else stopSe();
+    paintSeBtn(); paintSeHint();
+  });
   setSe(S.se, true);
   var mGhost = $('.m-ghost');
   function setGhosts(value, fromServer) {
