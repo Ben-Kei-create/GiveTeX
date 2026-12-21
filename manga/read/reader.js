@@ -32,9 +32,13 @@
     two = wantTwo(); views = [];
     if (!two) for (var i = 0; i < N; i++) views.push([i]);
     else {
-      var s = 0;
-      if (W.firstSingle !== false) { views.push([0]); s = 1; }
-      for (var j = s; j < N; j += 2) views.push(j + 1 < N ? [j, j + 1] : [j]);
+      // single：見開きでも1枚で出すページ（0から数える）。紙の本の見開きどおりに組むため
+      var one = {}; (W.single || []).forEach(function (k) { one[k] = 1; });
+      if (W.firstSingle !== false) one[0] = 1;
+      for (var j = 0; j < N;) {
+        if (one[j] || j + 1 >= N || one[j + 1]) { views.push([j]); j += 1; }
+        else { views.push([j, j + 1]); j += 2; }
+      }
     }
     views.push('end');
     $('rd-spread').setAttribute('aria-pressed', two ? 'true' : 'false');

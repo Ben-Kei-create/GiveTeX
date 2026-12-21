@@ -459,6 +459,7 @@ favicon・apple-touch-icon・manifest の `<link>` は、tools/seo.py が全ペ�
   `<PIL 入りの python> tools/manga_add.py <id> "タイトル" <画像のフォルダ> [--ltr] [--no-first-single] [--desc 紹介文] [--tags a,b]`
   - 長い辺 1400px・WebP 品質70 に縮めて manga/works/<id>/001.webp〜 に置き、works.js のいちばん上に1件足す（同じ id は入れかえ）。マンガは文字を読むので、ほかの画像よりは少し大きめ（1ページ 100〜250KB）。
   - `dir`：日本のマンガは "rtl"（右から左）。横読み・Web マンガは --ltr。`firstSingle`：見開きで表紙を1枚で出す（ふつうは true）。
+  - `single`（--single 2,21 ＝1から数えたページ番号）：見開きでも1枚で出すページ。紙の本の見開きどおりに組みたいとき（ポリャンテは目次とあとがき）。
   - `hidden: true` で本棚に出さない（URL を知っている人だけ読める）。
 - リーダーの動き：左右タップ・スワイプ・矢印キーでめくる（rtl は左が次）。横長の画面は見開き（ボタンで切りかえ、選んだ形は `mg-spread` に保存）。まん中ダブルタップでズーム。しおりは `mg-pos-<id>`・`mg-at-<id>`・`mg-done-<id>`。
 - サンプル `sample`（tools/manga_sample.py で描いた SVG・オリジナルキャラクター「テックス」）は、本物の作品が入ったら works.js から外してよい。
