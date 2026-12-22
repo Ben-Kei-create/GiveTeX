@@ -2,9 +2,9 @@
 // the lonely グンマー sign out in the field, and inside: the counter, the kitchen behind a noren, the rules on the wall,
 // a shelf of one-eyed daruma, the regulars, the okami and the master's arms. Everything is plain mesh data
 // (positions, normals, colours) so the WebGL renderer and the Node software renderer can both draw it.
-import { Geo, texQuad } from './geo.js?v=2';
-import { compose, mul, rgb, rng } from './math.js?v=2';
-import * as T from './tex.js?v=2';
+import { Geo, texQuad } from './geo.js?v=3';
+import { compose, mul, rgb, rng } from './math.js?v=3';
+import * as T from './tex.js?v=3';
 
 // --------------------------------------------------------------- scene nodes
 export class Node {
@@ -535,6 +535,9 @@ export function buildWorld(opt = {}) {
     lathe(g, [[0.24, 0], [0.32, 0]], 16, 0xffd24a);
     lathe(g, [[0.0, 0], [0.07, 0]], 10, 0xffd24a);
     W.refs.marks = [0, 1, 2].map(() => { const n = add(g, { emis: 1, blend: 'add', alpha: 0.6, twoSide: true }); n.show = false; return n; });
+    const gb = new Geo();
+    lathe(gb, [[0.2, 0], [0.04, 2.6]], 12, 0xffd24a);
+    W.refs.beams = [0, 1, 2].map(() => { const n = add(gb, { emis: 1, blend: 'add', alpha: 0.3, twoSide: true }); n.show = false; return n; });
   }
 
   // ------------------------------------------------------------- the sun for the morning

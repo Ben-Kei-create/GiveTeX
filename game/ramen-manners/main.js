@@ -1,19 +1,28 @@
 // RAMEN MANNERS: the browser shell. WebGL2 renderer, the TV-style telop at the bottom, choices, the house
 // rules sheet, the 出禁 card, meters, the certificate, and input (mouse, keyboard, touch).
-import { Renderer } from './gl.js?v=2';
-import { buildWorld } from './world.js?v=2';
-import { createGame } from './game.js?v=2';
-import { UI, WHO } from './i18n.js?v=2';
-import { Sfx } from './audio.js?v=2';
-import * as T from './tex.js?v=2';
+import { Renderer } from './gl.js?v=3';
+import { buildWorld } from './world.js?v=3';
+import { createGame } from './game.js?v=3';
+import { UI, WHO } from './i18n.js';
+import { Sfx } from './audio.js?v=3';
+import * as T from './tex.js?v=3';
 
 const SERIES = { label: 'NIGHT DIORAMA', no: '11' };
 const AUTHOR = 'Wonderloom';
 const KEY = 'ramenmanners';
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
-let lang = (navigator.language || 'en').toLowerCase().startsWith('ja') ? 'ja' : 'en';
+// in-app browsers (YouTube, X …) often report English even on a Japanese phone, so look wider; a choice made once is kept
+function detectLang() {
+  try { const s = localStorage.getItem(KEY + '.lang'); if (s === 'ja' || s === 'en') return s; } catch (e) { /* private mode */ }
+  const ls = [...(navigator.languages || []), navigator.language || ''].map((l) => String(l).toLowerCase());
+  if (ls.some((l) => l.startsWith('ja'))) return 'ja';
+  try { if ((Intl.DateTimeFormat().resolvedOptions().timeZone || '') === 'Asia/Tokyo') return 'ja'; } catch (e) { /* old browser */ }
+  return 'en';
+}
+let lang = detectLang();
 if (params.get('lang') === 'ja' || params.get('lang') === 'en') lang = params.get('lang');
+function switchLang() { lang = lang === 'ja' ? 'en' : 'ja'; try { localStorage.setItem(KEY + '.lang', lang); } catch (e) { /* private mode */ } applyLang(); }
 const U = () => UI[lang];
 const isTouch = ('ontouchstart' in window) || !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 document.body.classList.toggle('touch', isTouch);
@@ -47,6 +56,11 @@ const ui = {
     if (o.big || who) sfx.play('telop');
     clearTimeout(telopTimer);
     telopTimer = setTimeout(() => el.classList.remove('show', 'pop'), 1600 + text.length * 90);
+  },
+  guide(a) {
+    const g = $('#guide');
+    if (a === null || a === undefined) { g.className = ''; return; }
+    g.className = 'show ' + (a > 0 ? 'l' : 'r');
   },
   hint(text) { $('#hintText').textContent = text || ''; $('#hint').classList.toggle('show', !!text); },
   choose(labels, cb, limit = 0) {
@@ -182,7 +196,7 @@ function showEnd(st) {
     const cv = T.certificate({ time: fmtTime(st.time), bans: st.bans, seen: st.seen, total: st.total, ura: st.ura }, lang);
     const a = document.createElement('a'); a.download = 'ramen-manners.png'; a.href = cv.toDataURL('image/png'); a.click();
   });
-  $('#endLang').addEventListener('click', () => { lang = lang === 'ja' ? 'en' : 'ja'; applyLang(); showEnd(endData); });
+  $('#endLang').addEventListener('click', () => { switchLang(); showEnd(endData); });
 }
 
 // ------------------------------------------------------------- title
@@ -211,11 +225,11 @@ function applyLang() {
   $('#sensLabel').textContent = t.sens; $('#qLabel').textContent = t.quality; $('#sndLabel').textContent = t.sound;
   $('#qBtn').textContent = settings.quality === 'high' ? t.qHigh : t.qLow; $('#sndBtn').textContent = sfx.muted ? t.off : t.on;
   $('#setTitle').textContent = t.settings; $('#closeSet').textContent = t.close;
-  $('#useBtn').textContent = t.use;
+  $('#useBtn').textContent = t.use; $('#walkBtn').textContent = t.walk;
   $('#m-soggy small').textContent = t.soggy; $('#m-water small').textContent = t.water; $('#m-soup small').textContent = t.soup; $('#m-wipe small').textContent = t.wipe;
   const best = +storage.getItem(KEY + '.best');
   $('#tBest').textContent = best ? (lang === 'ja' ? `ベスト ${fmtTime(best)}` : `Best ${fmtTime(best)}`) : '';
-  if (game.S.mode !== 'title') game.dressBowl();
+  if (game.S.mode !== 'title') { game.dressBowl(); game.refreshLang(); $('#telop').classList.remove('show', 'pop'); }
   renderRules();
 }
 
@@ -232,7 +246,8 @@ const setOpen = () => $('#settings').classList.contains('show');
 const overlayOpen = () => rulesOpen() || setOpen() || !!choiceCb;
 const locked = () => document.pointerLockElement === canvas;
 const MOVE_KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
-function moveVec() { let x = 0, z = 0; for (const k of keys) { const m = MOVE_KEYS[k]; if (m) { x += m[0]; z += m[1]; } } return x || z ? [Math.sign(x), Math.sign(z)] : null; }
+let walkHold = false, canWalk = false;
+function moveVec() { if (walkHold) return [0, 1]; let x = 0, z = 0; for (const k of keys) { const m = MOVE_KEYS[k]; if (m) { x += m[0]; z += m[1]; } } return x || z ? [Math.sign(x), Math.sign(z)] : null; }
 
 window.addEventListener('keydown', (e) => {
   if (!playing) return;
@@ -323,6 +338,15 @@ canvas.addEventListener('touchend', endTouch); canvas.addEventListener('touchcan
   b.addEventListener('mousedown', (e) => { e.stopPropagation(); e.preventDefault(); inp.use = true; btnHold = true; });
   window.addEventListener('mouseup', () => { btnHold = false; });
 }
+{
+  // phones: hold to walk the way you face (drag the screen to turn)
+  const b = $('#walkBtn');
+  b.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); walkHold = true; b.classList.add('down'); }, { passive: false });
+  const up = (e) => { e.preventDefault(); walkHold = false; b.classList.remove('down'); };
+  b.addEventListener('touchend', up); b.addEventListener('touchcancel', up);
+  b.addEventListener('mousedown', (e) => { e.stopPropagation(); e.preventDefault(); walkHold = true; });
+  window.addEventListener('mouseup', () => { walkHold = false; });
+}
 
 // ------------------------------------------------------------- title buttons
 function begin(ura) {
@@ -335,8 +359,8 @@ function begin(ura) {
 }
 $('#startBtn').addEventListener('click', () => begin(false));
 $('#uraBtn').addEventListener('click', () => { if (uraOpen()) begin(true); });
-$('#langBtn').addEventListener('click', () => { lang = lang === 'ja' ? 'en' : 'ja'; applyLang(); });
-$('#langBtn2').addEventListener('click', (e) => { e.stopPropagation(); lang = lang === 'ja' ? 'en' : 'ja'; applyLang(); });
+$('#langBtn').addEventListener('click', () => { switchLang(); });
+$('#langBtn2').addEventListener('click', (e) => { e.stopPropagation(); switchLang(); });
 function toggleSound() { sfx.init(); sfx.setMuted(!sfx.muted); storage.setItem(KEY + '.muted', sfx.muted ? '1' : ''); applyLang(); }
 $('#soundBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleSound(); });
 $('#sndBtn').addEventListener('click', toggleSound);
@@ -374,6 +398,7 @@ function loop(now) {
   else if (!paused && !rulesOpen() && !setOpen()) {
     const ndc = cursorNdc();
     game.step(dt, { dYaw: inp.dYaw, dPitch: inp.dPitch, use: inp.use, hold: mouseHold || keyHold || btnHold || (mouse.down && (mouse.drag <= 6 || game.S.wiping)), move: moveVec(), ndc, aspect: canvas.width / canvas.height });
+    const cw = !!game.S.walk && game.S.mode === 'play'; if (cw !== canWalk) { canWalk = cw; document.body.classList.toggle('canwalk', cw); if (!cw) { walkHold = false; $('#walkBtn').classList.remove('down'); } }
     if (ndc && !locked()) { const p = $('#prompt'); p.style.left = mouse.x + 'px'; p.style.top = mouse.y + 'px'; } else { const p = $('#prompt'); p.style.left = ''; p.style.top = ''; }
   }
   inp.dYaw = 0; inp.dPitch = 0; inp.use = false;
