@@ -1,10 +1,10 @@
 // RAMEN MANNERS: the steps of a real ramen shop visit, three times over, each time a little more wrong.
 // Each step is a small script (a generator) that sets up its scene, waits for the player, and either finishes
 // or gets you banned (出禁), which restarts that step. The UI and sound are passed in; without them it runs headless.
-import { SEATS } from './world.js';
-import { clamp, clamp01, lerp, smooth, ease, dirFrom, yawPitchTo, raySphere, angDiff, sub, norm, dot, add, scale, cross, vlerp, rng } from './math.js';
-import { L, C, TG, HINT, BAN, RULES, PARAMS, MACHINE, MACHINE_EN } from './i18n.js';
-import * as T from './tex.js';
+import { SEATS } from './world.js?v=2';
+import { clamp, clamp01, lerp, smooth, ease, dirFrom, yawPitchTo, raySphere, angDiff, sub, norm, dot, add, scale, cross, vlerp, rng } from './math.js?v=2';
+import { L, C, TG, HINT, BAN, RULES, PARAMS, MACHINE, MACHINE_EN } from './i18n.js?v=2';
+import * as T from './tex.js?v=2';
 
 const STEPS_FULL = ['park', 'board', 'machine', 'seat', 'prefs', 'wait', 'serve', 'eat', 'finish', 'leave'];
 const STEPS_THREE = ['machine', 'seat', 'prefs', 'wait', 'serve', 'eat', 'finish', 'leave'];
@@ -73,6 +73,54 @@ export function createGame(o) {
     while (S.tween && S.tween.t < S.tween.dur) yield;
     S.station = st; S.look.y *= 0; S.look.p *= 0; S.tween = null;
   }
+  // walking: a free station whose position moves with WASD or with a click on a floor marker
+  const REGION = { out: { x0: -12, x1: 14, z0: 3.3, z1: 24 }, in: { x0: -5.3, x1: 5.9, z0: 0.55, z1: 2.8 } };
+  function walkColliders(where) {
+    if (where === 'in') return [];
+    const c = R.car.local, L = [{ x0: -6.8, x1: 6.8, z0: -5.4, z1: 3.15 }, { x0: c.x - 0.95, x1: c.x + 0.95, z0: c.z - 2.15, z1: c.z + 2.15 },
+      { x0: -10.6, x1: -8.0, z0: 8.2, z1: 17.0 }, { x0: -8.1, x1: -5.5, z0: 8.5, z1: 17.3 }];
+    for (const q of R.queue) if (q.root.show) L.push({ x0: q.root.local.x - 0.25, x1: q.root.local.x + 0.25, z0: q.root.local.z - 0.25, z1: q.root.local.z + 0.25 });
+    return L;
+  }
+  function walkOn(where, pos = S.cam.pos, yaw = S.cam.yaw) {
+    S.walk = { where, moved: 0 }; S.auto = null;
+    snap({ pos: [pos[0], 1.62, pos[2]], yaw, pitch: -0.08, free: true, plim: [-1.25, 0.85] });
+  }
+  function walkOff() { S.walk = null; S.auto = null; }
+  const yawToXZ = (from, x, z) => Math.atan2(-(x - from[0]), -(z - from[2]));
+  const distXZ = (x, z) => Math.hypot(S.cam.pos[0] - x, S.cam.pos[2] - z);
+  const go = (id, x, z, label, via = null) => T_(id, [x, 0.05, z], 0.5, label || TG.go[li()], { go: [x, z], via });
+  function walkMove(dx, dz) {
+    const st = S.station, Rg = REGION[S.walk.where], col = walkColliders(S.walk.where), r = 0.28;
+    const hit = (x, z) => col.some((b) => x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r);
+    let x = st.pos[0], z = st.pos[2];
+    const nx = clamp(x + dx, Rg.x0, Rg.x1); if (!hit(nx, z)) x = nx;
+    const nz = clamp(z + dz, Rg.z0, Rg.z1); if (!hit(x, nz)) z = nz;
+    const d = Math.hypot(x - st.pos[0], z - st.pos[2]);
+    S.walk.moved += d; S.walkBob = (S.walkBob || 0) + d * 1.6;
+    S.stepAcc = (S.stepAcc || 0) + d; if (S.stepAcc > 0.62) { S.stepAcc = 0; sfx.play(S.walk.where === 'in' ? 'stepIn' : 'step'); }
+    st.pos = [x, 1.62, z];
+    return d;
+  }
+  function walkStep(dt, mv) {
+    if (!S.walk || S.tween || S.mode !== 'play') return;
+    const st = S.station, yaw = st.yaw + S.look.y;
+    if (mv && (mv[0] || mv[1])) {
+      S.auto = null;
+      const f = [-Math.sin(yaw), -Math.cos(yaw)], r = [Math.cos(yaw), -Math.sin(yaw)];
+      let dx = f[0] * mv[1] + r[0] * mv[0], dz = f[1] * mv[1] + r[1] * mv[0]; const n = Math.hypot(dx, dz) || 1;
+      const sp = 2.1 * Math.min(1, Math.hypot(mv[0], mv[1]));
+      walkMove(dx / n * sp * dt, dz / n * sp * dt);
+    } else if (S.auto) {
+      const [tx2, tz2] = S.auto.to, dx = tx2 - st.pos[0], dz = tz2 - st.pos[2], d = Math.hypot(dx, dz);
+      if (d < 0.08) { if (S.auto.then && S.auto.then !== S.auto.to) { S.auto = { to: S.auto.then, t: 1 }; return; } S.auto = null; return; }
+      // turn to face the way for a moment after the click, then leave the view to the player
+      S.auto.t = (S.auto.t || 0) + dt;
+      if (S.auto.t < 0.7) { const want = Math.atan2(-dx, -dz), cur = st.yaw + S.look.y; st.yaw = cur + angDiff(cur, want) * Math.min(1, dt * 6); S.look.y = 0; }
+      const step = Math.min(d, 1.9 * dt), moved = walkMove(dx / d * step, dz / d * step);
+      if (moved < step * 0.2) S.auto = null; // blocked
+    }
+  }
   function seatStation(k) { const [x] = SEATS[k]; return station([x, 1.2, 0.2], 0, -0.3, [-2.05, 2.05], [-1.05, 0.55]); }
   const camDir = () => dirFrom(S.cam.yaw, S.cam.pitch);
   function lookingAt(p, ang) { const d = norm(sub(p, S.cam.pos)); return Math.acos(clamp(dot(d, camDir()), -1, 1)) < ang; }
@@ -83,8 +131,8 @@ export function createGame(o) {
     S.psy = p.psy;
     // the rules on the pillar
     const rl = rulesFor();
-    R.rules.texCanvas = T.rulesPoster(rl[lang()], lang() === 'ja' ? 'お店の掟' : 'HOUSE RULES', S.psy); R.rules.texDirty = true;
-    ui.rules(rl[lang()], rl.changed);
+    R.rules.texCanvas = T.rulesPoster(rl.parts[lang()], lang() === 'ja' ? 'お店の掟' : 'HOUSE RULES', S.psy, S.bowl); R.rules.texDirty = true;
+    ui.rules(rl.parts[lang()], S.bowl);
     // the ticket machine face
     const labels = MACHINE.map((m, i) => ({ t: S.bowl === 3 ? (lang() === 'ja' ? 'あなた' : 'YOU') : (lang() === 'ja' ? m.t : MACHINE_EN[i]), p: S.bowl === 3 ? '' : m.p, col: S.bowl === 3 ? '#f4e0e0' : m.col }));
     R.machineFace.texCanvas = T.machineFace(labels); R.machineFace.texDirty = true;
@@ -116,7 +164,7 @@ export function createGame(o) {
     S.follow = carCam;
     sfx.amb('out'); sfx.engine(true);
     if (S.bowl === 1 && S.firstBowlTut) { say(null, 'intro1', { narr: true }); ui.tut(true); }
-    else if (S.bowl === 2) say(null, 'bowl2', { narr: true });
+    else if (S.bowl === 2) { say(null, 'bowl2', { narr: true }); setTimeout0(() => { say(null, 'rulesAdded', { narr: true }); ui.rulesPing(); }, 3.0); }
     setTargets([T_('brake', () => add(S.cam.pos, scale(camDir(), 2)), 99, TG.brake[li()], { any: true })]);
     let stopZ = 7.0, shifted = false, speed = 1.7;
     S.inp.use = false;
@@ -159,20 +207,36 @@ export function createGame(o) {
     S.doorOpen = 0;
     const names = S.bowl === 1 ? [{ t: 'たなか', done: true }, { t: 'スズキ', done: true }, { t: 'やまだ' }, { t: 'さとう' }] : Array.from({ length: 8 }, () => ({ t: 'あなた', done: true, c: '#5a1010' }));
     R.board.texCanvas = T.waitBoard(names); R.board.texDirty = true;
-    yield* move(station([-5.45, 1.62, 4.3], 0, -0.18, [-3.1, 3.1], [-1.0, 0.6]), S.cam.pos[2] > 5 ? 2.4 : 0.8, S.cam.pos[2] > 5 ? [[1.6, 1.62, 8.6], [-3.0, 1.62, 5.6]] : null);
+    // out of the car: walk over to the board by the door
+    const from = S.cam.pos[2] > 5 ? [R.car.local.x + 1.35, 1.62, R.car.local.z + 0.5] : [-2.0, 1.62, 5.6];
+    walkOn('out', from, yawToXZ(from, -5.3, 4.2));
     if (S.bowl === 2) say(null, 'namesFull', { narr: true });
-    S.expect = { target: 'board' };
-    setTargets([T_('board', () => R.board.pos, 0.38, TG.board[li()])]);
-    yield* pick(['board']);
+    let doorT = 0;
+    const atDoor = () => { const on = S.cam.pos[0] > -4.5 && S.cam.pos[0] < -3.1 && S.cam.pos[2] < 3.95; doorT = on ? doorT + 1 / 30 : 0; return doorT > 1.5; };
+    setTargets([go('go_board', -5.3, 4.45), T_('board', () => R.board.pos, 0.38, TG.board[li()], { reach: 2.3 })]);
+    S.expect = { target: 'go_board' };
+    S.inp.use = false;
+    for (;;) {
+      yield;
+      if (atDoor()) return ban('blockDoor');
+      if (distXZ(-5.3, 4.45) < 1.3) S.expect = { target: 'board' };
+      if (S.inp.use && S.aim && S.aim.id === 'board') { S.inp.use = false; sfx.play('tap'); break; }
+      S.inp.use = false;
+    }
+    S.auto = null;
     const ni = yield* choose('name');
     if (p.name !== null && p.name !== undefined && ni !== p.name) return ban(p.name === 1 ? 'nameKata' : 'nameStyle');
     names.push({ t: ['あなた', 'アナタ', 'ANATA'][ni] }); R.board.texCanvas = T.waitBoard(names); R.board.texDirty = true;
     sfx.play('write'); say(null, 'nameWritten', { narr: true });
-    S.expect = { target: 'foot' };
-    setTargets([T_('foot', [-0.4, 0.1, 3.9], 0.75, TG.foot[li()]), T_('doorfront', [-3.8, 0.1, 3.75], 0.5, TG.doorfront[li()]), T_('lotmid', [2.5, 0.1, 11.5], 1.6, TG.lotmid[li()])]);
-    const spot = yield* pick(['foot', 'doorfront', 'lotmid']);
-    if (spot === 'doorfront') return ban('blockDoor');
-    if (spot === 'lotmid') return ban('notLine');
+    // line up behind the last person, along the wall
+    setTargets([go('go_line', -0.3, 3.95, TG.foot[li()], [-1.7, 4.85])]);
+    S.expect = { target: 'go_line' };
+    for (;;) {
+      yield;
+      if (atDoor()) return ban('blockDoor');
+      if (distXZ(-0.3, 3.95) < 0.45) break;
+    }
+    walkOff();
     hint('line');
     yield* move(station([-0.3, 1.62, 3.95], Math.PI / 2, -0.06, [-1.6, 1.6], [-0.8, 0.5]), 1.6);
     // waiting: the door is there; going in before being called gets you banned
@@ -202,7 +266,23 @@ export function createGame(o) {
     const p = P();
     sfx.amb('in');
     const st = station([-5.0, 1.62, 2.15], Math.PI / 2, -0.42, [-1.1, 1.1], [-1.25, 0.45]);
-    if (S.bowl === 3 && S.si === 0) snap(st); else yield* move(st, 1.0);
+    if (S.bowl === 3 && S.si === 0) { snap(st); if (S.stepBans === 0) { say(null, 'bowl3', { narr: true }); setTimeout0(() => { say(null, 'rulesAdded', { narr: true }); ui.rulesPing(); }, 2.6); } }
+    else {
+      const from = S.cam.pos[0] < -4.6 && S.cam.pos[2] < 2.6 ? [-4.4, 1.62, 1.6] : [-3.8, 1.62, 2.4];
+      walkOn('in', from, yawToXZ(from, -5.6, 2.0));
+      setTargets([go('go_machine', -4.95, 2.15, TG.machineGo[li()]), T_('machineFace', [-5.68, 1.15, 2.15], 0.34, TG.machineGo[li()], { reach: 2.0 })]);
+      S.expect = { target: 'go_machine' };
+      S.inp.use = false;
+      for (;;) {
+        yield;
+        if (p.passDaruma && S.cam.pos[0] > 4.4) return ban('darumaPass');
+        if (distXZ(-4.95, 2.15) < 0.4) break;
+        if (S.inp.use && S.aim && S.aim.id === 'machineFace') break;
+        S.inp.use = false;
+      }
+      S.inp.use = false; walkOff();
+      yield* move(st, 0.7);
+    }
     R.coin.show = false; R.ticketOut.show = false;
     const btnPos = (i) => { const c = i % 4, r = Math.floor(i / 4), xc = 79 + 118 * c, yr = 150 + 102 * r; return [-5.678, 1.15 + (0.5 - yr / 512) * 0.6, 2.15 - (xc / 512 - 0.5) * 0.6]; };
     const btns = MACHINE.map((m, i) => T_('b' + i, btnPos(i), 0.048, S.machineLabels[i].t));
@@ -217,22 +297,18 @@ export function createGame(o) {
       return;
     }
     hint('machine');
-    // wallet in your hand
-    attach(R.wallet, 0.16, -0.17, -0.42);
-    setTargets([T_('wallet', () => R.wallet.pos, 0.09, TG.wallet[li()])]); S.expect = { target: 'wallet' };
-    yield* pick(['wallet']);
-    detach(R.wallet);
+    // the note held out in front of the machine (not stuck to the view, so it can be aimed at)
     let orient = S.bowl === 1 ? 2 : 1 + Math.floor(rnd() * 3);
-    const noteHold = () => attach(R.handNote, 0.05, -0.14, -0.36, [0, 0, orient % 2 ? Math.PI : 0], orient >= 2);
-    noteHold();
-    setTargets([T_('note', () => R.handNote.pos, 0.09, TG.note[li()]), T_('slot', [-5.66, 0.6, 1.98], 0.07, TG.slot[li()])]);
+    const noteHold = () => { R.handNote.show = true; R.handNote.at(-5.4, 0.86, 2.42, Math.PI / 2 + (orient >= 2 ? Math.PI : 0), 0.0, orient % 2 ? Math.PI : 0); };
+    noteHold(); sfx.play('paper');
+    setTargets([T_('note', () => R.handNote.pos, 0.075, TG.note[li()]), T_('slot', [-5.66, 0.6, 1.98], 0.08, TG.slot[li()])]);
     for (;;) {
       S.expect = { target: orient === 0 ? 'slot' : 'note' };
       const id = yield* pick(['note', 'slot']);
       if (id === 'note') { orient = (orient + 1) % 4; sfx.play('paper'); noteHold(); continue; }
       sfx.play('whirr');
       if (orient !== 0) { yield* wait(0.8); sfx.play('beep'); say(null, 'noteBack', { narr: true }); continue; }
-      detach(R.handNote); yield* wait(0.6); say(null, 'noteIn', { narr: true }); break;
+      R.handNote.show = false; yield* wait(0.6); say(null, 'noteIn', { narr: true }); break;
     }
     setTargets(btns);
     const want = p.button;
@@ -271,28 +347,35 @@ export function createGame(o) {
     hint('seat');
     S.watch = {};
     R.okami.root.at(-3.0, 0, -1.75, 0); R.okamiArm.local.ry = 0; R.okamiArm.local.rx = 0.9;
-    yield* move(station([0.6, 1.62, 1.75], 0, -0.62, [-1.3, 1.3], [-1.0, 0.5]), 1.8, [[-4.4, 1.62, 1.9]]);
+    // you stand where you are and wait; the okami decides
+    walkOn('in', S.cam.pos, yawToXZ(S.cam.pos, -0.6, -0.6));
     const free = [3, 4, 5, 6, 7, 8];
-    setTargets(free.map((k) => T_('s' + k, [SEATS[k][0], 0.72, SEATS[k][1]], 0.24, TG.seat[li()])));
-    S.expect = { wait: true };
     const want = p.seat; S.seat = want;
-    let t = 0, called = false;
+    const stools = free.map((k) => T_('s' + k, [SEATS[k][0], 0.72, SEATS[k][1]], 0.24, TG.seat[li()], { reach: 1.75 }));
+    const bows = p.bow ? R.regulars.map((r, k) => T_('bow' + k, () => add(r.head.pos, [0, 0.05, 0]), 0.2, TG.bow[li()], { reach: 4.5 })) : [];
+    setTargets([...stools, ...bows]);
+    S.expect = { wait: true };
+    let t = 0, called = false, bowed = !p.bow;
     S.inp.use = false;
     for (;;) {
       const dt = yield; t += dt;
-      // the okami walks to the seat and points
       const tx0 = SEATS[want][0];
       R.okami.root.local.x = lerp(R.okami.root.local.x, tx0 - 0.5, Math.min(1, dt * 0.8));
       if (t > 3.0) { R.okamiArm.local.rx = lerp(R.okamiArm.local.rx, 0.25, dt * 4); R.okamiArm.local.ry = lerp(R.okamiArm.local.ry, -0.35, dt * 4); }
-      if (!called && t > 3.4) { called = true; say('okami', S.bowl === 3 ? 'seatCall3' : 'seatCall'); S.expect = { target: 's' + want }; }
+      if (!called && t > 3.4) { called = true; say('okami', S.bowl === 3 ? 'seatCall3' : 'seatCall'); setTargets([...stools, ...bows, go('go_seat', tx0, 0.85)]); }
+      if (called) S.expect = !bowed ? { target: 'bow0' } : distXZ(tx0, 0.85) < 0.9 ? { target: 's' + want } : { target: 'go_seat' };
+      if (p.passDaruma && S.cam.pos[0] > 4.4) return ban('darumaPass');
       if (S.inp.use && S.aim) {
-        S.inp.use = false;
+        const id = S.aim.id; S.inp.use = false;
+        if (id.startsWith('bow')) { if (!bowed) { bowed = true; S.nod = 1; S.nodWho = +id.slice(3); sfx.play('tap'); } continue; }
         if (!called) return ban('seatEarly');
-        if (S.aim.id !== 's' + want) return ban('seatWrong');
+        if (!bowed) return ban('noBow');
+        if (id !== 's' + want) return ban('seatWrong');
         break;
       }
       S.inp.use = false;
     }
+    walkOff();
     sfx.play('tap');
     R.place.at(SEATS[want][0], 0, 0);
     resetPlace();
@@ -300,7 +383,7 @@ export function createGame(o) {
     yield* move(seatStation(want), 0.8);
     sfx.play('stool');
     R.okamiArm.local.rx = 0.9; R.okamiArm.local.ry = 0;
-    S.watch.daruma = true;
+    S.watch.daruma = !!P().daruma;
     say('okami', 'hook');
     const hookP = [SEATS[want][0] + 0.25, 0.75, -0.3];
     setTargets([T_('hook', hookP, 0.12, TG.hook[li()])]); S.expect = { target: 'hook' };
@@ -311,7 +394,7 @@ export function createGame(o) {
   // 5. ticket on the shelf, then answer quickly. You only get to say it once.
   STEP.prefs = function* () {
     const p = P();
-    snap(seatStation(S.seat)); S.watch.daruma = true;
+    snap(seatStation(S.seat)); S.watch.daruma = !!P().daruma;
     hint('prefs');
     R.ticketOnCounter.show = false;
     R.ticketOnCounter.texCanvas = T.ticket(S.bowl === 3 ? (lang() === 'ja' ? 'あなた' : 'YOU') : S.machineLabels[p.button >= 0 ? p.button : 0].t); R.ticketOnCounter.texDirty = true;
@@ -324,25 +407,20 @@ export function createGame(o) {
     while (t < 1.6) { const dt = yield; t += dt; R.okami.root.local.x = lerp(R.okami.root.local.x, SEATS[S.seat][0] - 0.1, Math.min(1, dt * 2.5)); }
     R.ticketOnCounter.show = false;
     const limit = S.bowl === 1 ? 7 : 5.5;
-    if (S.bowl === 3) {
-      say('okami', 'prefsW1');
-      const a = yield* choose('q1', limit);
+    const qs = ['q1', 'q2', 'q3'];
+    for (let k = 0; k < 3; k++) {
+      say('okami', 'prefsQ' + (k + 1));
+      S.expect = { choice: qs[k], ans: p.prefs ? p.prefs[k] : 1 };
+      const a = yield* choose(qs[k], limit);
       if (a < 0) return ban('slow');
-      if (a !== p.prefs3[0]) return ban('prefs');
+      if (p.prefs && a !== p.prefs[k]) return ban('prefs');
+      sfx.play('tick');
+    }
+    if (p.who !== undefined) {
       say('okami', 'prefsW2');
       const b = yield* choose('w2', limit);
       if (b < 0) return ban('slow');
-      if (b !== p.prefs3[1]) return ban('who');
-    } else {
-      const qs = ['q1', 'q2', 'q3'];
-      for (let k = 0; k < 3; k++) {
-        say('okami', 'prefsQ' + (k + 1));
-        S.expect = { choice: qs[k], ans: p.prefs ? p.prefs[k] : 1 };
-        const a = yield* choose(qs[k], limit);
-        if (a < 0) return ban('slow');
-        if (p.prefs && a !== p.prefs[k]) return ban('prefs');
-        sfx.play('tick');
-      }
+      if (b !== p.who) return ban('who');
     }
     say('okami', 'hai');
     yield* wait(0.6);
@@ -350,14 +428,15 @@ export function createGame(o) {
 
   // 6. pour your own water, then wait without peeking into the kitchen
   STEP.wait = function* () {
-    snap(seatStation(S.seat)); S.watch.daruma = true;
+    snap(seatStation(S.seat)); S.watch.daruma = !!P().daruma;
     hint('wait');
     R.water.scl(0.034, 0.001, 0.034); S.meters.water = 0;
-    if (S.bowl !== 3) {
+    const pmax = P().pourMax || 1.0, enough = Math.min(0.62, pmax - 0.2);
+    {
       say(null, 'pour', { narr: true });
       setTargets([T_('pitcher', () => add(R.pitcher.pos, [0, 0.12, 0]), 0.1, TG.pitcher[li()])]); S.expect = { target: 'pitcher' };
       yield* pick(['pitcher']);
-      setTargets([T_('cup', () => add(R.cup.pos, [0, 0.05, 0]), 0.08, TG.cup[li()])]); S.expect = { hold: 'cup', upTo: 0.82 };
+      setTargets([T_('cup', () => add(R.cup.pos, [0, 0.05, 0]), 0.08, TG.cup[li()])]); S.expect = { hold: 'cup', upTo: Math.min(0.82, pmax - 0.08) };
       let level = 0;
       for (;;) {
         const dt = yield;
@@ -366,11 +445,12 @@ export function createGame(o) {
         R.water.scl(0.034, Math.max(0.001, level * 0.095), 0.034);
         ui.meter('water', level);
         if (level > 1.0) { sfx.pour(false); ui.meter('water', null); return ban('spill'); }
-        if (!pouring && level > 0.62) break;
+        if (level > pmax && pmax < 1) { sfx.pour(false); ui.meter('water', null); return ban('halfCup'); }
+        if (!pouring && level > enough) break;
       }
       sfx.pour(false); ui.meter('water', null); setTargets([]);
     }
-    S.watch.peek = true;
+    S.watch.peek = !!P().peek;
     S.expect = { wait: true, avoid: 'kitchen' };
     say(null, 'wait', { narr: true });
     let t = 0;
@@ -386,7 +466,7 @@ export function createGame(o) {
   // 7. the bowl comes; take it down; photo or not; soup first; garlic by the rule
   STEP.serve = function* () {
     const p = P();
-    snap(seatStation(S.seat)); S.watch.daruma = true;
+    snap(seatStation(S.seat)); S.watch.daruma = !!P().daruma;
     resetPlace();
     R.bowl.root.show = true; R.bowl.root.at(0, 1.2, -1.02);
     R.master.root.local.x = SEATS[S.seat][0];
@@ -419,17 +499,17 @@ export function createGame(o) {
       const id = S.aim.id; S.inp.use = false;
       if (id === 'phone') { if (p.photo === 'ban') { S.flash = 1; sfx.play('shutter'); return ban('photoBan'); } photo = true; S.flash = 1; sfx.play('shutter'); say(null, 'photo', { narr: true }); setTargets(list()); S.expect = { target: 'renge' }; continue; }
       if (p.photo === 'must' && !photo && id !== 'phone') return ban('photoMust');
-      if (id === 'renge') { soup = true; sfx.play('sip'); S.dip = 1; S.meters.soup = 0.96; say('you', 'sip'); S.expect = p.garlic === 'must' ? { target: 'garlic' } : { target: 'noodles' }; continue; }
+      if (id === 'renge') { soup = true; sfx.play('sip'); S.dip = 1; S.meters.soup = 0.96; say('you', 'sip'); S.expect = p.garlicMust ? { target: 'garlic' } : { target: 'noodles' }; continue; }
       if (id === 'garlic') {
         if (!soup) return ban('soupFirst');
-        if (p.garlic === 'no') return ban('garlicNo');
+        if (p.garlicMax === 0) return ban('garlicNo');
         garlic++; R.bowl.garlic.show = true; sfx.play('garlic');
-        if (p.garlic === 'one' && garlic > 1) return ban('garlic2');
+        if (garlic > p.garlicMax) return ban('garlic2');
         say(null, 'garlic', { narr: true }); S.expect = { target: 'noodles' }; continue;
       }
       if (id === 'noodles') {
         if (!soup) return ban('soupFirst');
-        if (p.garlic === 'must' && !garlic) return ban('garlicMust');
+        if (p.garlicMust && !garlic) return ban('garlicMust');
         break;
       }
     }
@@ -438,7 +518,7 @@ export function createGame(o) {
   // 8. slurp in time with the regulars; freeze when the bell rings; chopsticks laid across the bowl
   STEP.eat = function* () {
     const p = P();
-    snap(seatStation(S.seat)); S.watch.daruma = true;
+    snap(seatStation(S.seat)); S.watch.daruma = !!P().daruma;
     hint('eat');
     S.soggyOn = true; if (S.meters.noodles === undefined) S.meters.noodles = 1;
     S.meters.noodles = 1; R.bowl.root.show = true; R.bowl.root.at(0, 0.985, -0.62);
@@ -490,7 +570,7 @@ export function createGame(o) {
 
   // 9. soup to the last drop, bowl up on the shelf, wipe the counter
   STEP.finish = function* () {
-    snap(seatStation(S.seat)); S.watch.daruma = true;
+    snap(seatStation(S.seat)); S.watch.daruma = !!P().daruma;
     hint('finish');
     S.meters.noodles = 0; R.bowl.root.show = true; R.bowl.root.at(0, 0.985, -0.62);
     if (!(S.meters.soup > 0)) S.meters.soup = 0.95;
@@ -501,11 +581,12 @@ export function createGame(o) {
       : [...(S.meters.soup > 0 ? [T_('drink', bowlT, 0.13, TG.drink[li()])] : []), T_('bowlUp', () => add(R.place.pos, [0, 1.29, -1.02]), 0.16, TG.bowlUp[li()])];
     setTargets(list());
     S.expect = { hold: 'drink' };
-    let lift = 0;
+    let lift = 0, lastDrink = 9;
     for (;;) {
       const dt = yield;
       if (!up) {
         const drinking = S.inp.hold && S.meters.soup > 0 && ((S.aim && S.aim.id === 'drink') || lift > 0.2);
+        if (drinking) lastDrink = 0; else lastDrink += dt;
         lift = clamp01(lift + (drinking ? dt * 3 : -dt * 3));
         S.lift = lift;
         if (drinking && lift > 0.7) { S.meters.soup -= dt / 4.2; sfx.gulp(true); } else sfx.gulp(false);
@@ -516,7 +597,7 @@ export function createGame(o) {
           setTargets(list());
           S.expect = { target: 'bowlUp' };
         }
-        if (S.inp.use && S.aim && S.aim.id === 'bowlUp' && lift < 0.3) {
+        if (S.inp.use && S.aim && S.aim.id === 'bowlUp' && lift < 0.3 && lastDrink > 0.6) {
           S.inp.use = false;
           if (S.meters.soup > 0.001) { ui.meter('soup', null); return ban('soupLeft'); }
           up = true; sfx.play('bowl'); R.bowl.root.at(0, 1.2, -1.02); say(null, 'bowlUp', { narr: true });
@@ -550,24 +631,22 @@ export function createGame(o) {
     say('okami', 'arigato');
     S.watch = {};
     if (p.uraEnd) { yield* uraEnding(); return; }
-    // stand up and walk to the door; a voice behind you
-    yield* move(station([SEATS[S.seat][0], 1.62, 0.7], Math.PI, -0.05, [-2.6, 2.6], [-0.6, 0.4]), 0.9);
-    const door = station([-3.8, 1.62, 2.55], Math.PI, -0.05, [-2.6, 2.6], [-0.6, 0.4]);
-    const from = S.cam.pos.slice(), dist = Math.hypot(door.pos[0] - from[0], door.pos[2] - from[2]);
-    const yawTo = Math.atan2(-(door.pos[0] - from[0]), -(door.pos[2] - from[2]));
-    S.station = station(from, yawTo, -0.05, [-2.6, 2.6], [-0.6, 0.4]);
-    S.expect = { noTurn: true };
+    // stand up and walk to the door yourself; a voice behind you
+    yield* move(station([SEATS[S.seat][0], 1.62, 0.75], Math.PI, -0.05), 0.9);
+    walkOn('in', S.cam.pos, yawToXZ(S.cam.pos, -3.8, 2.7));
+    const start = distXZ(-3.8, 2.7);
+    setTargets([go('go_door', -3.8, 2.7, TG.doorOut[li()])]);
+    S.expect = { target: 'go_door', noTurn: true };
     let t = 0, said = false;
-    const dur = Math.max(2.8, dist / 1.3);
     for (;;) {
       const dt = yield; t += dt;
-      const k = clamp01(t / dur);
-      S.station.pos = vlerp(from, door.pos, ease(k));
-      S.cam.pos = S.station.pos.slice(); S.walkBob = (S.walkBob || 0) + dt;
-      if (!said && t > dur * 0.45) { said = true; say('taisho', S.bowl === 1 ? 'oi' : S.bowl === 2 ? 'oi2' : 'oi3'); sfx.play('creak'); }
-      if (said && Math.abs(S.look.y) > 1.25) return ban('turned');
-      if (k >= 1) break;
+      const d = distXZ(-3.8, 2.7);
+      if (!said && (d < start * 0.55 || t > 4.5)) { said = true; say('taisho', S.bowl === 1 ? 'oi' : S.bowl === 2 ? 'oi2' : 'oi3'); sfx.play('creak'); }
+      if (said && Math.abs(angDiff(S.cam.yaw, yawToXZ(S.cam.pos, -3.8, 3.4))) > 1.75) return ban('turned');
+      if (p.passDaruma && S.cam.pos[0] > 4.4) return ban('darumaPass');
+      if (d < 0.35 || (S.cam.pos[2] > 2.6 && S.cam.pos[0] > -4.6 && S.cam.pos[0] < -3.0)) break;
     }
+    walkOff();
     S.doorOpen = 1; sfx.play('doorchime');
     yield* move(station([-3.8, 1.62, 4.3], Math.PI, 0, [-0.4, 0.4]), 1.0);
     S.doorOpen = 0;
@@ -669,8 +748,8 @@ export function createGame(o) {
   // --------------------------------------------------------------- flow
   function startStep() {
     S.stepId = S.steps[S.si];
-    S.ban = null; S.choice = null; ui.choose(null); S.freeze = false; S.bellUp = 0; S.endless = 0; S.slurping = false;
-    S.attach.forEach((a) => { a.node.show = false; }); S.attach = [];
+    S.ban = null; S.choice = null; ui.choose(null); S.freeze = false; walkOff(); S.stepT = 0; S.bellUp = 0; S.endless = 0; S.slurping = false;
+    S.attach.forEach((a) => { a.node.show = false; }); S.attach = []; R.handNote.show = false; R.wallet.show = false;
     timers = [];
     S.gen = STEP[S.stepId]();
     S.gen.next();
@@ -717,6 +796,7 @@ export function createGame(o) {
     S.inp.dYaw = inp.dYaw || 0; S.inp.dPitch = inp.dPitch || 0;
     if (inp.use) S.inp.use = true;
     S.inp.hold = !!inp.hold;
+    S.ndc = inp.ndc || null; S.aspect = inp.aspect || 16 / 9;
     for (const tm of timers) { tm.t -= dt; if (tm.t <= 0) { tm.f(); tm.done = true; } }
     timers = timers.filter((tm) => !tm.done);
 
@@ -730,11 +810,15 @@ export function createGame(o) {
     // look around (the station limits how far)
     if (S.mode === 'play' || S.mode === 'ending') {
       const st = S.station;
-      S.look.y = clamp(S.look.y - S.inp.dYaw, st.ylim[0], st.ylim[1]);
+      S.look.y = st.free ? S.look.y - S.inp.dYaw : clamp(S.look.y - S.inp.dYaw, st.ylim[0], st.ylim[1]);
       S.look.p = clamp(S.look.p - S.inp.dPitch, st.plim[0], st.plim[1]);
     }
     if (S.mode === 'play') {
       S.time += dt;
+      S.stepT = (S.stepT || 0) + dt;
+      if (S.stepT < 0.35) S.inp.use = false; // a click left over from the step before doesn't count
+      walkStep(dt, inp.move);
+      if (S.inp.use && S.aim && S.aim.go && S.walk) { S.auto = { to: S.aim.via && distXZ(...S.aim.go) > 2.2 ? S.aim.via : S.aim.go, then: S.aim.go }; S.inp.use = false; sfx.play('tap'); }
       const r = S.gen.next(dt);
       if (S.ban) startBan();
       else if (r.done && S.mode === 'play') nextStep();
@@ -802,6 +886,7 @@ export function createGame(o) {
     } else {
       if (S.follow) S.station.pos = S.follow();
       c.pos = S.station.pos.slice();
+      if (S.walk) c.pos[1] += Math.sin((S.walkBob || 0) * 4.2) * 0.018;
       c.yaw = S.station.yaw + S.look.y;
       c.pitch = clamp(S.station.pitch + S.look.p, -1.45, 1.45);
     }
@@ -814,13 +899,21 @@ export function createGame(o) {
   }
 
   function aim() {
-    const d = camDir(), o = S.cam.pos;
+    let d = camDir(); const o = S.cam.pos;
+    if (S.ndc) {
+      const f = d, r = norm(cross(f, [0, 1, 0])), u = cross(r, f), th = Math.tan(S.cam.fov * Math.PI / 360);
+      d = norm(add(f, add(scale(r, S.ndc[0] * th * S.aspect), scale(u, S.ndc[1] * th))));
+    }
     let best = null, bt = Infinity;
     if (S.mode === 'play') for (const tg of S.targets) {
       if (tg.any) { best = tg; break; }
       const p = typeof tg.p === 'function' ? tg.p() : tg.p;
+      if (tg.reach && Math.hypot(p[0] - o[0], p[1] - o[1], p[2] - o[2]) > tg.reach) continue;
       const tt = raySphere(o, d, p, tg.r);
-      if (tt < bt && tt < 30) { bt = tt; best = tg; }
+      if (!(tt < 30)) continue;
+      // among the things the ray touches, take the one it passes closest to the middle of
+      const v = sub(p, o), along = dot(v, d), perp = Math.sqrt(Math.max(0, dot(v, v) - along * along)) / tg.r + along * 0.01;
+      if (perp < bt) { bt = perp; best = tg; }
     }
     S.aim = best;
     ui.prompt(best ? best.label : null, best && S.inp.hold ? 'hold' : '');
@@ -849,8 +942,10 @@ export function createGame(o) {
         r.head.local.ry = lerp(r.head.local.ry, 0, dt * 6);
         r.head.local.rx = 0.35 * dip + (S.bowl === 3 ? Math.sin(t * 7 + i) * 0.05 : 0);
       }
+      if (S.nod > 0) { const k = Math.sin((1 - S.nod) * Math.PI); r.head.local.rx += 0.4 * k; if (i === S.nodWho) { const [yy] = yawPitchTo(r.head.pos, S.cam.pos); r.head.local.ry = lerp(r.head.local.ry, clamp(angDiff(r.root.local.ry, yy), -1.6, 1.6), Math.min(1, dt * 6)); } }
       r.head.local.y = 1.29 - 0.05 * dip;
     });
+    if (S.nod > 0) S.nod = Math.max(0, S.nod - dt * 0.9);
     // the master: reaching with the bowl, ringing the bell, thrusting the 出禁 plaque
     const M = R.master;
     const inside = camInside();
@@ -919,6 +1014,12 @@ export function createGame(o) {
     R.bowl.noodles.show = nm > 0.02; R.bowl.noodles.scl(0.4 + nm * 0.6, 1, 0.4 + nm * 0.6);
     R.bowl.toppings.show = nm > 0.35;
     R.bowl.soup.show = sm > 0.01; R.bowl.soup.local.y = 0.03 + 0.09 * sm; R.bowl.soup.scl(0.12 + 0.07 * sm, 1, 0.12 + 0.07 * sm);
+    // floor markers where a click walks you
+    const gos = S.walk && S.mode === 'play' ? S.targets.filter((tg) => tg.go) : [];
+    R.marks.forEach((m, i) => {
+      const tg = gos[i]; m.show = !!tg;
+      if (tg) { const k = 1 + Math.sin(t * 4 + i) * 0.08; m.at(tg.go[0], 0.035, tg.go[1], t * 0.6); m.scl(k, 1, k); m.alpha = S.aim === tg ? 0.95 : 0.45 + Math.sin(t * 4) * 0.15; }
+    });
     // particles
     particles(dt, inside);
     // the environment: inside or outside, bowl, dawn
@@ -996,8 +1097,9 @@ export function createGame(o) {
   }
 
   const debug = {
+    R,
     targets: () => S.targets.map((tg) => ({ id: tg.id, p: typeof tg.p === 'function' ? tg.p() : tg.p })),
-    aimAt(p) { const [yy, pp] = yawPitchTo(S.cam.pos, p); S.look.y = clamp(angDiff(S.station.yaw, yy), S.station.ylim[0], S.station.ylim[1]); S.look.p = clamp(pp - S.station.pitch, S.station.plim[0], S.station.plim[1]); camera(0); aim(); },
+    aimAt(p) { S.ndc = null; const [yy, pp] = yawPitchTo(S.cam.pos, p); S.look.y = S.station.free ? angDiff(S.station.yaw, yy) : clamp(angDiff(S.station.yaw, yy), S.station.ylim[0], S.station.ylim[1]); S.look.p = clamp(pp - S.station.pitch, S.station.plim[0], S.station.plim[1]); camera(0); aim(); },
     expect: () => S.expect, P, rulesFor,
   };
 

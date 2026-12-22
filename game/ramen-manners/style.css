@@ -103,15 +103,20 @@ body.touch.portrait #meters { top: 40%; right: 10px; }
 @keyframes fadein { from { opacity: 0; transform: scale(1.1); } }
 
 /* the house rules sheet */
-#rulesSheet, #settings, #pause { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.55); }
-#rulesSheet.show, #settings.show, #pause.show { display: flex; }
+#rulesSheet, #settings { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.55); }
+#rulesSheet.show, #settings.show { display: flex; }
+#pause { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); display: none; pointer-events: none; z-index: 5; }
+#pause.show { display: block; }
 #rulesSheet .paper { width: min(92vw, 520px); max-height: 88vh; overflow: auto; padding: 22px 26px 18px; background: #f1e6c8; color: var(--ink); border-radius: 4px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7); transform: rotate(-1deg); }
 #rulesSheet h3 { margin: 0 0 10px; text-align: center; font-family: var(--hand); font-weight: 400; font-size: 34px; color: #b01a12; border-bottom: 3px solid #b01a12; padding-bottom: 6px; }
 #rulesList { list-style: none; margin: 0 0 14px; padding: 0; font-family: var(--hand); font-size: 18px; line-height: 1.55; }
 #rulesList li { padding: 2px 0; }
 #rulesSheet button { display: block; margin: 0 auto; }
-#pause { cursor: pointer; }
-#pauseText { font-size: 18px; font-weight: 700; padding: 12px 22px; background: rgba(10, 8, 6, 0.8); border-radius: 12px; }
+#pauseText { font-size: 12px; font-weight: 700; padding: 4px 12px; background: rgba(10, 8, 6, 0.6); color: rgba(255, 240, 220, 0.8); border-radius: 999px; white-space: nowrap; }
+body.free #cross { display: none; }
+body.free #prompt { transform: translate(14px, -4px); }
+.rulesNew { color: #ff6a52; font-weight: 900; }
+.rulesNew::before { content: 'NEW '; font-size: 10px; letter-spacing: 0.06em; vertical-align: 2px; background: #c4231b; color: #fff; padding: 1px 4px; border-radius: 4px; margin-right: 3px; }
 #settings .panel { width: min(90vw, 360px); padding: 18px; background: #1c1510; border: 1px solid rgba(255, 220, 150, 0.3); border-radius: 14px; }
 #settings h3 { margin: 0 0 12px; }
 #settings label { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; gap: 12px; }
@@ -150,3 +155,6 @@ body.en .logo { font-size: clamp(36px, 8vw, 84px); }
 
 #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--sign); font-size: 28px; color: var(--yel); background: #0c0a08; transition: opacity .6s; }
 #loading.gone { opacity: 0; pointer-events: none; }
+
+#rulesBtn.ping { animation: ping 0.9s ease-in-out 5; }
+@keyframes ping { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 90, 60, 0); } 50% { box-shadow: 0 0 0 6px rgba(255, 90, 60, 0.55); background: rgba(196, 35, 27, 0.6); } }

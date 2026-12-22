@@ -97,6 +97,8 @@ export class Sfx {
     const T = this;
     switch (name) {
       case 'tap': T.tone(1200, 'sine', 0.04, 0.05); break;
+      case 'step': T.noise(0.07, 500, 0.09, 0, 'lowpass', 1); T.tone(95, 'sine', 0.06, 0.06); break;
+      case 'stepIn': T.noise(0.05, 1400, 0.07, 0, 'bandpass', 2); T.tone(140, 'sine', 0.05, 0.05); break;
       case 'click': T.noise(0.03, 3000, 0.12, 0, 'highpass', 1); T.tone(800, 'square', 0.02, 0.04); break;
       case 'choice': T.tone(880, 'triangle', 0.08, 0.08); T.tone(1320, 'triangle', 0.1, 0.06, 0.06); break;
       case 'telop': T.tone(1568, 'sine', 0.07, 0.06); T.tone(2093, 'sine', 0.09, 0.05, 0.05); break;

@@ -1,6 +1,6 @@
 // Build low-poly flat-shaded meshes out of coloured primitives. Each mesh is plain arrays
 // (positions, normals, colours, uvs) that the WebGL renderer and the software renderer both read.
-import { compose, xform, xdir, norm, sub, cross, rgb } from './math.js';
+import { compose, xform, xdir, norm, sub, cross, rgb } from './math.js?v=2';
 
 const units = {};
 function ngon(n) { const a = []; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; a.push([Math.cos(t), Math.sin(t)]); } return a; }

@@ -1,11 +1,11 @@
 // RAMEN MANNERS: the browser shell. WebGL2 renderer, the TV-style telop at the bottom, choices, the house
 // rules sheet, the 出禁 card, meters, the certificate, and input (mouse, keyboard, touch).
-import { Renderer } from './gl.js';
-import { buildWorld } from './world.js';
-import { createGame } from './game.js';
-import { UI, WHO } from './i18n.js';
-import { Sfx } from './audio.js';
-import * as T from './tex.js';
+import { Renderer } from './gl.js?v=2';
+import { buildWorld } from './world.js?v=2';
+import { createGame } from './game.js?v=2';
+import { UI, WHO } from './i18n.js?v=2';
+import { Sfx } from './audio.js?v=2';
+import * as T from './tex.js?v=2';
 
 const SERIES = { label: 'NIGHT DIORAMA', no: '11' };
 const AUTHOR = 'Wonderloom';
@@ -105,7 +105,8 @@ const ui = {
     $('#tutLook').textContent = U().tutLook[k]; $('#tutUse').textContent = U().tutUse[k];
     el.classList.add('show');
   },
-  rules(lines) { rulesLines = lines; renderRules(); },
+  rules(lines, bowl) { rulesLines = lines; rulesBowl = bowl || 1; renderRules(); },
+  rulesPing() { const b = $('#rulesBtn'); b.classList.remove('ping'); void b.offsetWidth; b.classList.add('ping'); },
   end: (st) => setTimeout(() => showEnd(st), 300),
   text: (k, i) => U()[k][i],
 };
@@ -119,10 +120,14 @@ function pickChoice(i) {
 }
 
 // ------------------------------------------------------------- the house rules sheet
-let rulesLines = [];
+let rulesLines = [], rulesBowl = 1;
 function renderRules() {
   const ul = $('#rulesList'); ul.innerHTML = '';
-  rulesLines.forEach((l) => { const li = document.createElement('li'); li.textContent = l; ul.appendChild(li); });
+  rulesLines.forEach((l) => {
+    const li = document.createElement('li');
+    (Array.isArray(l) ? l : [{ t: l, b: 1 }]).forEach((p) => { const sp = document.createElement('span'); sp.textContent = p.t; if (p.b === rulesBowl && rulesBowl > 1) sp.className = 'rulesNew'; li.appendChild(sp); });
+    ul.appendChild(li);
+  });
   $('#rulesTitle').textContent = lang === 'ja' ? 'お店の掟' : 'HOUSE RULES';
   $('#rulesClose').textContent = U().close;
 }
@@ -215,17 +220,24 @@ function applyLang() {
 }
 
 // ------------------------------------------------------------- input
+// PC: the mouse is locked to the view once you start (click = use at the centre). Press Esc and it is free:
+// drag to look, click on a thing to use it, double-click to lock again. Nothing ever pauses the game.
 const keys = new Set();
 const inp = { dYaw: 0, dPitch: 0, use: false };
 let mouseHold = false, keyHold = false, btnHold = false;
-let playing = false, paused = false;
+let playing = false;
+const paused = false;
+const mouse = { down: false, drag: 0, x: -1, y: -1, t: 0, over: false };
 const setOpen = () => $('#settings').classList.contains('show');
 const overlayOpen = () => rulesOpen() || setOpen() || !!choiceCb;
+const locked = () => document.pointerLockElement === canvas;
+const MOVE_KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+function moveVec() { let x = 0, z = 0; for (const k of keys) { const m = MOVE_KEYS[k]; if (m) { x += m[0]; z += m[1]; } } return x || z ? [Math.sign(x), Math.sign(z)] : null; }
 
 window.addEventListener('keydown', (e) => {
   if (!playing) return;
   const k = e.code;
-  if (['Space', 'Tab', 'ArrowUp', 'ArrowDown'].includes(k)) e.preventDefault();
+  if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) e.preventDefault();
   if (choiceCb) { const n = parseInt(e.key, 10); if (n >= 1 && n <= $('#choices').querySelectorAll('button').length) pickChoice(n - 1); return; }
   if (k === 'KeyR' || k === 'Tab') { if (!e.repeat) toggleRules(); return; }
   if (rulesOpen()) { if (k === 'Escape' || k === 'Enter' || k === 'Space' || k === 'KeyE') toggleRules(false); return; }
@@ -234,38 +246,56 @@ window.addEventListener('keydown', (e) => {
   keys.add(k);
 });
 window.addEventListener('keyup', (e) => { keys.delete(e.code); if (['Space', 'KeyE', 'Enter'].includes(e.code)) keyHold = false; });
-window.addEventListener('blur', () => { keys.clear(); keyHold = false; mouseHold = false; btnHold = false; });
+window.addEventListener('blur', () => { keys.clear(); keyHold = false; mouseHold = false; btnHold = false; mouse.down = false; });
 
 const lookScale = () => 0.0022 * settings.sens;
-let lockFailed = !('requestPointerLock' in canvas), lockedOnce = false;
+let lockFailed = !('requestPointerLock' in canvas);
 document.addEventListener('mousemove', (e) => {
+  mouse.x = e.clientX; mouse.y = e.clientY;
   if (!playing || overlayOpen()) return;
-  if (document.pointerLockElement !== canvas && !(lockFailed && e.buttons)) return;
-  inp.dYaw += e.movementX * lookScale(); inp.dPitch += e.movementY * lookScale();
+  if (locked()) { inp.dYaw += e.movementX * lookScale(); inp.dPitch += e.movementY * lookScale(); return; }
+  if (mouse.down) {
+    mouse.drag += Math.abs(e.movementX) + Math.abs(e.movementY);
+    if (mouse.drag > 6) { inp.dYaw += e.movementX * lookScale() * 1.6; inp.dPitch += e.movementY * lookScale() * 1.6; }
+  }
 });
-document.addEventListener('pointerlockerror', () => {
-  if (!lockedOnce) { lockFailed = true; paused = false; $('#pause').classList.remove('show'); return; }
-  paused = playing && !overlayOpen(); $('#pause').classList.toggle('show', paused);
-});
+canvas.addEventListener('mouseenter', () => { mouse.over = true; });
+canvas.addEventListener('mouseleave', () => { mouse.over = false; });
+document.addEventListener('pointerlockerror', () => { lockFailed = true; freeMouse(); });
 canvas.addEventListener('mousedown', (e) => {
-  if (!playing || isTouch) return;
-  if (document.pointerLockElement !== canvas && !lockFailed) { lockPointer(); return; }
-  if (e.button === 0) { inp.use = true; mouseHold = true; }
+  if (!playing || isTouch || e.button !== 0) return;
+  mouse.over = true;
+  if (locked()) { inp.use = true; mouseHold = true; return; }
+  mouse.down = true; mouse.drag = 0; mouse.t = performance.now(); mouse.dx = e.clientX ?? mouse.x; mouse.dy = e.clientY ?? mouse.y;
 });
-window.addEventListener('mouseup', (e) => { if (e.button === 0) mouseHold = false; });
+window.addEventListener('mouseup', (e) => {
+  if (e.button !== 0) return;
+  mouseHold = false;
+  if (mouse.down) {
+    if (mouse.drag <= 6 && performance.now() - mouse.t < 400 && playing && !overlayOpen()) { inp.use = true; mouse.clickAt = [mouse.dx, mouse.dy]; }
+    mouse.down = false;
+  }
+});
+canvas.addEventListener('dblclick', () => { if (playing && !locked()) { lockFailed = false; lockPointer(); } });
 canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); if (playing) toggleRules(); });
 function lockPointer() {
   if (isTouch || lockFailed || !playing || overlayOpen()) return;
-  try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* ignore */ }
+  try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { lockFailed = true; freeMouse(); }); } catch (e) { lockFailed = true; }
 }
-document.addEventListener('pointerlockchange', () => {
-  if (isTouch) return;
-  if (document.pointerLockElement === canvas) lockedOnce = true;
-  paused = playing && !lockFailed && document.pointerLockElement !== canvas && !overlayOpen();
-  $('#pause').classList.toggle('show', paused);
-  if (paused) { keys.clear(); mouseHold = false; keyHold = false; }
-});
-$('#pause').addEventListener('click', () => { paused = false; $('#pause').classList.remove('show'); lockPointer(); });
+function freeMouse() {
+  const free = playing && !isTouch && !locked();
+  document.body.classList.toggle('free', free);
+  $('#pause').classList.toggle('show', free && !overlayOpen());
+}
+document.addEventListener('pointerlockchange', () => { if (!isTouch) { keys.clear(); mouseHold = false; keyHold = false; freeMouse(); } });
+// where the cursor points, when the mouse is free (null = the centre of the view)
+function cursorNdc() {
+  if (isTouch || locked() || !mouse.over || mouse.x < 0) return null;
+  const r = canvas.getBoundingClientRect();
+  // a click uses what was under the cursor when the button went down
+  const [x, y] = mouse.clickAt || [mouse.x, mouse.y]; mouse.clickAt = null;
+  return [((x - r.left) / r.width) * 2 - 1, -(((y - r.top) / r.height) * 2 - 1)];
+}
 
 // touch: dragging anywhere turns the view; the one button uses (and holds)
 const looks = new Map();
@@ -313,7 +343,7 @@ $('#sndBtn').addEventListener('click', toggleSound);
 const openSet = () => { if (document.pointerLockElement) document.exitPointerLock(); $('#settings').classList.add('show'); $('#pause').classList.remove('show'); };
 $('#setBtn').addEventListener('click', (e) => { e.stopPropagation(); openSet(); });
 $('#tSet').addEventListener('click', openSet);
-$('#closeSet').addEventListener('click', () => { $('#settings').classList.remove('show'); if (playing) { paused = false; lockPointer(); } });
+$('#closeSet').addEventListener('click', () => { $('#settings').classList.remove('show'); if (playing) lockPointer(); });
 $('#sens').value = settings.sens;
 $('#sens').addEventListener('input', (e) => { settings.sens = +e.target.value; saveSettings(); });
 $('#qBtn').addEventListener('click', () => { settings.quality = settings.quality === 'high' ? 'low' : 'high'; saveSettings(); resize(); applyLang(); });
@@ -342,9 +372,12 @@ function loop(now) {
   if (choiceCb && choiceLimit) { choiceT += dt; const bar = $('#choices .bar i'); if (bar) bar.style.width = Math.max(0, 100 - choiceT / choiceLimit * 100) + '%'; }
   if (!playing || game.S.mode === 'title') game.titleView(dt);
   else if (!paused && !rulesOpen() && !setOpen()) {
-    game.step(dt, { dYaw: inp.dYaw, dPitch: inp.dPitch, use: inp.use, hold: mouseHold || keyHold || btnHold });
+    const ndc = cursorNdc();
+    game.step(dt, { dYaw: inp.dYaw, dPitch: inp.dPitch, use: inp.use, hold: mouseHold || keyHold || btnHold || (mouse.down && (mouse.drag <= 6 || game.S.wiping)), move: moveVec(), ndc, aspect: canvas.width / canvas.height });
+    if (ndc && !locked()) { const p = $('#prompt'); p.style.left = mouse.x + 'px'; p.style.top = mouse.y + 'px'; } else { const p = $('#prompt'); p.style.left = ''; p.style.top = ''; }
   }
   inp.dYaw = 0; inp.dPitch = 0; inp.use = false;
+  freeMouse();
   sfx.update(game.S, dt);
   world.update();
   syncGPU();

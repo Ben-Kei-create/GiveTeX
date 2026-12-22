@@ -2,9 +2,9 @@
 // the lonely グンマー sign out in the field, and inside: the counter, the kitchen behind a noren, the rules on the wall,
 // a shelf of one-eyed daruma, the regulars, the okami and the master's arms. Everything is plain mesh data
 // (positions, normals, colours) so the WebGL renderer and the Node software renderer can both draw it.
-import { Geo, texQuad } from './geo.js';
-import { compose, mul, rgb, rng } from './math.js';
-import * as T from './tex.js';
+import { Geo, texQuad } from './geo.js?v=2';
+import { compose, mul, rgb, rng } from './math.js?v=2';
+import * as T from './tex.js?v=2';
 
 // --------------------------------------------------------------- scene nodes
 export class Node {
@@ -257,6 +257,18 @@ export function buildWorld(opt = {}) {
     W.refs.interior = add(g);
     const tubes = new Geo(); for (let i = 0; i < 4; i++) tubes.box(-4.2 + i * 2.8, 3.0, 0.4, 1.2, 0.04, 0.05, 0xf4f8ff);
     add(tubes, { emis: 1 });
+    // pendant lamps over the counter (warm shades), a calendar and a fan on the wall
+    const pend = new Geo(), shade = new Geo();
+    for (const x of [-3.3, -1.1, 1.1, 3.3]) {
+      pend.box(x, 2.85, -0.55, 0.012, 0.3, 0.012, 0x1a1a1a);
+      lathe(pend, [[0.03, 0.12], [0.2, 0.0]], 10, 0x8a1a12, x, 2.58, -0.55);
+      lathe(pend, [[0.2, 0.0], [0.03, 0.12]], 10, 0xffe2a0, x, 2.575, -0.55);
+      shade.shape('sphere6', x, 2.6, -0.55, 0.06, 0.04, 0.06, 0xfff0c8);
+    }
+    add(pend); add(shade, { emis: 1 });
+    const cal = new Geo(); cal.box(-6.38, 1.95, -0.2, 0.02, 0.5, 0.36, 0xf4f0e4); cal.box(-6.37, 2.12, -0.2, 0.02, 0.1, 0.36, 0xc4231b); cal.box(-6.37, 1.88, -0.2, 0.02, 0.16, 0.2, 0x2a2a2a);
+    const fan = new Geo(); fan.box(6.3, 2.55, 1.6, 0.1, 0.16, 0.16, 0x3a3a3a); fan.shape('cyl10', 6.18, 2.55, 1.6, 0.22, 0.04, 0.22, 0xd8d8d0, [0, 0, Math.PI / 2]);
+    add(cal); W.refs.fan = add(fan);
     W.refs.inLights = [light(-3.2, 2.7, 0.2, 0xfff6e8, 2.1, 7), light(0.6, 2.7, 0.2, 0xfff6e8, 2.3, 7), light(4.0, 2.7, 0.4, 0xfff6e8, 2.0, 7),
       light(0.4, 2.2, -3.6, 0xffe8c8, 1.8, 6), light(-4.6, 2.4, 2.0, 0xfff0e0, 1.4, 5)];
     // the noren over the kitchen: dark indigo, white crest
@@ -268,7 +280,7 @@ export function buildWorld(opt = {}) {
     });
     W.refs.kitNoren = texNode(nc, 9.4, 0.78, { twoSide: true }).at(0.4, 2.23, -1.27);
     // the house rules on the pillar (the game redraws this canvas for each bowl)
-    W.refs.rules = texNode(T.rulesPoster(['…']), 0.64, 0.96).at(-4.2, 1.9, -0.81);
+    W.refs.rules = texNode(T.rulesPoster([[{ t: '…', b: 1 }]]), 0.64, 0.96).at(-4.2, 1.9, -0.81);
     // notices all over the walls
     const notes = ['大声禁止', '長居無用', '写真は手早く', 'スープは飲み干せ', '私語厳禁', '替え玉なし', 'のぞくな', '振り返るな', '水はセルフ', '食券は先に', 'だるま注意', '鈴が鳴ったら', '丼は台の上へ', '常連優先', 'ごちそうさまを忘れずに', '携帯は伏せて'];
     let k = 0;
@@ -515,6 +527,14 @@ export function buildWorld(opt = {}) {
     lathe(g, [[10, -0.4], [22, 1.0], [34, 8], [38, 13], [38.5, 13.4]], 28, (k, i) => (k === 3 && i % 2 ? 0xb8241c : 0xf0ead8));
     lathe(g, [[37.6, 13.2], [33, 8.2], [21, 1.4], [15, 0.62]], 28, (k, i) => (k === 0 && i % 4 === 0 ? 0xc8301e : 0xe8e0cc));
     W.refs.giantBowl = add(g).at(2, -0.6, 6); W.refs.giantBowl.show = false;
+  }
+
+  // ------------------------------------------------------------- floor markers: where you can walk to (pulse; the game places them)
+  {
+    const g = new Geo();
+    lathe(g, [[0.24, 0], [0.32, 0]], 16, 0xffd24a);
+    lathe(g, [[0.0, 0], [0.07, 0]], 10, 0xffd24a);
+    W.refs.marks = [0, 1, 2].map(() => { const n = add(g, { emis: 1, blend: 'add', alpha: 0.6, twoSide: true }); n.show = false; return n; });
   }
 
   // ------------------------------------------------------------- the sun for the morning

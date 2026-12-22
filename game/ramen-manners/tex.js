@@ -1,6 +1,6 @@
 // Everything with letters on it is drawn into canvases: the shop sign, the noren, the lonely グンマー sign,
 // the house rules on the wall, the ticket machine, the waiting board, the money, the TV and the 出禁 plaque.
-import { rng } from './math.js';
+import { rng } from './math.js?v=2';
 
 export const FONT = {
   sign: '"Rampart One", "Zen Kaku Gothic New", "IPAGothic", sans-serif',
@@ -78,23 +78,40 @@ export function gunmaSign(variant = 0) {
 }
 
 // the house rules on the wall. lines: array of strings (each starts with the kanji number)
-export function rulesPoster(lines, title = 'お店の掟', mess = 0) {
+// lines: [[{t, b}, ...], ...] (b = the bowl that added the part); the current bowl's parts are red
+export function rulesPoster(lines, title = 'お店の掟', mess = 0, bowl = 1) {
   return canvas(512, 768, (g, w, h) => {
     g.fillStyle = '#f1e6c8'; g.fillRect(0, 0, w, h);
     const gr = g.createRadialGradient(w / 2, h / 2, 100, w / 2, h / 2, 520); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(90,60,20,0.35)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#b01a12'; g.font = `64px ${FONT.hand}`; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(title, w / 2, 26);
-    g.fillRect(60, 104, w - 120, 4);
-    g.textAlign = 'left'; g.fillStyle = '#1a1410';
+    g.fillStyle = '#b01a12'; g.font = `60px ${FONT.hand}`; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(title, w / 2, 22);
+    g.fillRect(60, 96, w - 120, 4);
+    g.textAlign = 'left';
     const R = rng(13 + Math.round(mess * 10));
-    let y = 128;
-    g.font = `27px ${FONT.hand}`;
-    for (const l of lines) {
-      const ws = wrapLines(g, l, w - 70);
-      for (const s of ws) {
-        g.save(); g.translate(36 + (R() - 0.5) * 6 * mess, y); g.rotate((R() - 0.5) * 0.06 * (1 + mess * 3));
-        g.fillText(s, 0, 0); g.restore(); y += 36;
+    const toks = (line) => line.flatMap((p) => (/[a-zA-Z]{3}/.test(p.t) ? p.t.split(/(\s+)/) : [...p.t]).filter((x) => x).map((x) => ({ x, b: p.b })));
+    const layout = (fs) => {
+      g.font = `${fs}px ${FONT.hand}`;
+      const rows = [];
+      for (const line of lines) {
+        let cur = [], wsum = 0;
+        for (const tk of toks(line)) {
+          const tw = g.measureText(tk.x).width;
+          if (wsum + tw > w - 66 && cur.length && tk.x.trim()) { rows.push(cur); cur = []; wsum = 0; if (!tk.x.trim()) continue; }
+          cur.push({ ...tk, w: tw }); wsum += tw;
+        }
+        if (cur.length) rows.push(cur);
+        rows.push(null);
       }
-      y += 8;
+      return rows;
+    };
+    let fs = 27, rows = layout(fs);
+    while (fs > 13 && rows.filter((r) => r).length * fs * 1.3 + rows.filter((r) => !r).length * fs * 0.3 > h - 130) { fs -= 1; rows = layout(fs); }
+    let y = 116;
+    for (const row of rows) {
+      if (!row) { y += fs * 0.3; continue; }
+      g.save(); g.translate(33 + (R() - 0.5) * 6 * mess, y); g.rotate((R() - 0.5) * 0.05 * (1 + mess * 3));
+      let x = 0;
+      for (const tk of row) { g.fillStyle = tk.b === bowl && bowl > 1 ? '#b8140e' : '#1a1410'; g.fillText(tk.x, x, 0); x += tk.w; }
+      g.restore(); y += fs * 1.3;
     }
     // tape
     g.fillStyle = 'rgba(240,240,220,0.7)'; g.fillRect(20, 6, 80, 26); g.fillRect(w - 100, 6, 80, 26);

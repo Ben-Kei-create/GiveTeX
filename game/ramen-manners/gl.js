@@ -1,7 +1,7 @@
 // A small WebGL2 renderer for flat-shaded low-poly scenes: vertex-coloured meshes, canvas textures,
 // point lights, a sky/ground light, fog, soft points (steam, fat snow), then bloom and a lens pass
 // that does the psychedelic warping, colour drift, vignette and grain.
-import { mul, perspective, viewFrom } from './math.js';
+import { mul, perspective, viewFrom } from './math.js?v=2';
 
 export const MAX_LIGHTS = 12;
 
