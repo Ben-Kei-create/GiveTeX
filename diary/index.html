@@ -1,0 +1,952 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="ja">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta http-equiv="Content-Style-Type" content="text/css">
+<meta http-equiv="Content-Script-Type" content="text/javascript">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000080">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&amp;family=Titan+One&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" type="text/css" href="/assets/retro.css">
+<script type="text/javascript" src="/assets/retro.js"></script>
+<script src="/assets/retro-extras.js" defer></script>
+<script src="/assets/img-fallback.js"></script>
+<script src="/assets/ga.js" defer></script>
+<title>開発日記 | GiveTex</title>
+<meta name="description" content="GiveTexの開発日記。学習アプリのリリース、サイト更新、Kindle出版、オカルトブース「どろん」など、つくる過程の記録です。">
+<meta property="og:title" content="開発日記 | GiveTex">
+<meta property="og:description" content="GiveTexの開発日記。学習アプリのリリース、サイト更新、Kindle出版、オカルトブース「どろん」など、つくる過程の記録です。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<link rel="canonical" href="https://www.givetex.org/diary/">
+<!-- seo -->
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="/assets/icon/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest?v=2">
+<meta property="og:url" content="https://www.givetex.org/diary/">
+<meta property="og:site_name" content="GiveTex">
+<meta property="og:image" content="https://www.givetex.org/assets/og/p/diary.jpg?v=25bd5554">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="開発日記 | GiveTex">
+<meta name="twitter:description" content="GiveTexの開発日記。学習アプリのリリース、サイト更新、Kindle出版、オカルトブース「どろん」など、つくる過程の記録です。">
+<meta name="twitter:image" content="https://www.givetex.org/assets/og/p/diary.jpg?v=25bd5554">
+<link rel="alternate" type="application/rss+xml" title="GiveTex 開発日記" href="/diary/feed.xml">
+<script src="/assets/a8.js" defer></script>
+<link rel="stylesheet" href="/assets/gt-fx.css">
+<script src="/assets/gt-fx.js" defer></script>
+<script src="/assets/gt-phrase.js" defer></script>
+<script src="/assets/vfx.js" defer></script>
+<link rel="stylesheet" href="/assets/gt-ui.css">
+<script src="/assets/gt-ui.js" defer></script>
+<!-- /seo -->
+</head>
+<body>
+
+<a name="top" id="top"></a>
+<div class="r-head" role="banner">
+<a class="r-logo-link" href="/"><span class="r-logo">GiveTex</span></a>
+<div class="r-sub">～ <b class="give">GIVE教育！</b> <b>教育</b> × <b>IT</b> の ホームページ ～</div>
+<marquee class="r-news" scrollamount="5" scrolldelay="60">★☆★ ようこそ GiveTex のホームページへ！ ★☆★　<a href="/guestbook/">ゲストブック</a>に足あとを残してね！　◆　キリ番をふんだら名前をのこそう　◆　右のゲームコーナーで、じゃんけん勝負！　◆　今日のおみくじ、もう引いた？　◆　<a href="/movie/">映画ブース</a>の感想ノート「みんなの C-Log」もよろしく　◆　このホームページはリンクフリーです　★☆★</marquee>
+<div class="r-nav" role="navigation" aria-label="メニュー"><div class="r-nav-row r-nav-a"><div class="r-nav-track"><span class="r-nav-set"><a href="/">HOME</a><a href="/apps/">アプリ</a><a href="/mycon/">MyCon</a><a href="/books/">ドパ読！</a><a href="/doron/">どろん</a><a href="/note/">note</a><a href="/stamp/">スタンプ</a><a href="/game/">ゲーム</a><a href="/museum/">美術館</a><a href="/ramen/">食</a></span><span class="r-nav-set r-nav-clone" aria-hidden="true"><a href="/" tabindex="-1">HOME</a><a href="/apps/" tabindex="-1">アプリ</a><a href="/mycon/" tabindex="-1">MyCon</a><a href="/books/" tabindex="-1">ドパ読！</a><a href="/doron/" tabindex="-1">どろん</a><a href="/note/" tabindex="-1">note</a><a href="/stamp/" tabindex="-1">スタンプ</a><a href="/game/" tabindex="-1">ゲーム</a><a href="/museum/" tabindex="-1">美術館</a><a href="/ramen/" tabindex="-1">食</a></span></div></div><div class="r-nav-row r-nav-b"><div class="r-nav-track"><span class="r-nav-set"><a href="/socafe/">素カフェ</a><a href="/gakko/">Gakko</a><a href="/manga/">マンガ</a><a href="/movie/">映画</a><a href="/#booths">ブース</a><a href="/diary/" aria-current="page">開発日記</a><a href="/#articles">記事</a><a href="/about.html">管理人</a><a href="/contact/">お問い合わせ</a></span><span class="r-nav-set r-nav-clone" aria-hidden="true"><a href="/socafe/" tabindex="-1">素カフェ</a><a href="/gakko/" tabindex="-1">Gakko</a><a href="/manga/" tabindex="-1">マンガ</a><a href="/movie/" tabindex="-1">映画</a><a href="/#booths" tabindex="-1">ブース</a><a href="/diary/" tabindex="-1">開発日記</a><a href="/#articles" tabindex="-1">記事</a><a href="/about.html" tabindex="-1">管理人</a><a href="/contact/" tabindex="-1">お問い合わせ</a></span></div></div></div>
+</div>
+<h1 class="r-vh">開発日記</h1>
+<div class="r-page" role="main">
+<div class="win ">
+<div class="win-t"><span class="ico">📝</span><span class="ttl">開発日記 - メモ帳</span><button class="bt bt-min" type="button" aria-label="最小化（たたむ）">_</button><button class="bt bt-max" type="button" aria-label="元の大きさにもどす">□</button><button class="bt bt-x" type="button" aria-label="閉じる（ページを開き直すと元にもどります）">×</button></div>
+<div class="win-menu"><span><u>F</u>ファイル</span><span><u>E</u>編集</span><span><u>V</u>表示</span><span><u>H</u>ヘルプ</span></div><div class="win-b ">
+<p>何をつくって、何を直して、何をリリースしたか。</p><p class="r-jump"><b>2026</b>　<a href="#m202612">12月</a> <a href="#m202611">11月</a> <a href="#m202610">10月</a> <a href="#m202609">9月</a> <a href="#m202608">8月</a> <a href="#m202607">7月</a> <a href="#m202606">6月</a> <a href="#m202605">5月</a> <a href="#m202604">4月</a> <a href="#m202603">3月</a> <a href="#m202602">2月</a> <a href="#m202601">1月</a><br><b>2025</b>　<a href="#m202512">12月</a> <a href="#m202511">11月</a> <a href="#m202509">9月</a> <a href="#m202508">8月</a> <a href="#m202507">7月</a> <a href="#m202506">6月</a> <a href="#m202504">4月</a> <a href="#m202503">3月</a> <a href="#m202501">1月</a><br><b>2024</b>　<a href="#m202411">11月</a> <a href="#m202410">10月</a> <a href="#m202409">9月</a> <a href="#m202403">3月</a><br><b>2023</b>　<a href="#m202305">5月</a> <a href="#m202304">4月</a><br><b>2022</b>　<a href="#m202212">12月</a> <a href="#m202211">11月</a> <a href="#m202210">10月</a> <a href="#m202209">9月</a></p><hr class="r-hr"><a name="m202612" id="m202612"></a><h2 class="r-h">2026年12月</h2><div class="r-diary-entry">
+<div class="d">■ 2026/12/14(月)　[サイト]</div>
+<h3>ラーメンブースが「食ブース」に／ことばの途中で改行しないように</h3>
+<p>2つ直しました。</p><ul class="r-list"><li><a href="/ramen/">ラーメンブース</a>を「食ブース」に。これからはラーメンだけでなく、定食やおやつなど、食べたものをなんでも食券にして並べます。しぼりこみは「ラーメン・ほうとう・そば」のような大きな分け方と、ラーメンを選ぶと出てくる「しょうゆ・みそ…」の2段に。写真は食券の幅の 2/3 にして、すっきりさせました。麺は、これまでどおりのびます</li><li>サイト全体で、「ブー／ス」「スタン／プ」のように、短いことばの途中で改行しないようにしました。Chrome はブラウザの機能で、iPhone の Safari では Google の BudouX（文節で区切るしくみ）を使って、ことばのまとまりで折り返します。見出しは行の長さもそろえています</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/12/10(木)　[サイト]</div>
+<h3>定期メンテ：マンガのページが紙みたいにめくれる／リンクの画像をページごとに</h3>
+<p>3日に1回の定期メンテ。全ブースをスマホと PC で見回りました（ゲームの新作もぜんぶ）。今回は大きいのが2つ。</p><ul class="r-list"><li><a href="/manga/">マンガブース</a>のリーダー：ページのはしを指でつかむと、紙がその場所から折れてめくれ上がるように。折り目は指の位置で決まり、めくれた裏には次のページ、下のページには影が落ちます。はなすと、勢いと位置で「めくり切る」か「もどる」かが決まって、ばねのように少しはねて止まります。タップや矢印キーでめくるときも同じ紙の動き。プログラムは、紙を折り目で鏡にうつす計算からぜんぶ自作です</li><li>リンクを貼ったときに出る画像を、ページごとに、そのページ自身の画面に。ゲーム1本ずつ・アプリ1本ずつ・ブース・記事の56ページ。定期メンテのたびに撮りなおします</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/12/07(月)　[サイト]</div>
+<h3>定期メンテ：note に「読んだ」の印、素カフェはスマホで2列に</h3>
+<p>3日に1回の定期メンテ。全ブースをスマホと PC で見回りました（ゲームブースの新作3本も）。エラー・画像切れ・はみ出しはありませんでした。</p><ul class="r-list"><li><a href="/note/">note ブース</a>：400本もあると、どこまで読んだかわからなくなるので、ひらいた記事に「✓ 読んだ」の印がつくように。「🎲 まだ読んでない記事から1本」のボタンで、読んでいない記事をランダムにひらけます（記録はこのブラウザの中だけ）</li><li><a href="/socafe/">素カフェ</a>：スマホだと、ひと皿で1画面になってとても長かったので、2列のコンパクトなメニューに</li><li>ホームの「開発アクティビティ」：数を取ってくる処理のまちがいを直して、最新の数に</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/12/07(月)　[サイト]</div>
+<h3>映画ブースに「とっておきの20本」</h3>
+<p><a href="/movie/#best">映画ブース</a>に「とっておきの20本」をつくりました。「雨の日曜日」「眠れない夜」みたいなテーマを決めて、観たい映画を20本えらぶと、1枚の画像や PDF にして保存できます。</p><ul class="r-list"><li>映画のタイトルで検索して、ポスターを押すだけで追加。順位は ‹ › で入れかえ（PC はドラッグでも）</li><li>画像：20本のポスターが順位つきで並んだ1枚（そのまま SNS に）。PDF：ポスターの表と、題名の一覧の2ページ</li><li>登録はいりません。このブラウザに自動で保存されて、ページのリンクにもリストがまるごと入っています。リンクを送れば、相手も同じ20本を見られます</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/12/04(金)　[サイト]</div>
+<h3>定期メンテ：スタンプブースを「スタンプ帖」に、ゲームの棚を1列に</h3>
+<p>3日に1回の定期メンテ。全ブースをスマホと PC で見回って、エラー・画像切れ・はみ出しがないことを確かめました（新しいマンガブースも見回りに入れました）。</p><ul class="r-list"><li><a href="/stamp/">スタンプブース</a>：実在のトークアプリに似すぎていた見た目を、オリジナルの「スタンプ帖」に。紙の手帳の色に、朱肉の赤。ふきだしは墨の線で縁どり、「今日」などの印は、はんこのような枠にしました。送ってためす仕組みはそのまま</li><li><a href="/game/">ゲームブース</a>：unityroom の5作品が、広い画面で1列にきれいに並ぶように</li><li>ホームの「開発アクティビティ」に、新しいリポジトリを1つ足して数えなおし</li><li>広告のリンクを点検。提携が切れていた1つを外し、<a href="/manga/">マンガブース</a>に小さな PR を1つ</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/12/01(火)　[サイト]</div>
+<h3>新ブース「マンガ」：電子書籍みたいにめくって読める本棚</h3>
+<p>新しいブース「<a href="/manga/">マンガ</a>」をつくりました。GiveTex のオリジナルマンガを、電子書籍アプリのようにページをめくって読めます。</p><ul class="r-list"><li>めくる：左右をタップ・スワイプ・矢印キー。日本のマンガは右から左へ進みます（横読みの作品は左から右）</li><li>見開き：横に広い画面では2ページずつ。まん中に本のとじ目の影</li><li>ズーム：まん中をダブルタップで大きく、ドラッグで動かせます</li><li>しおり：とちゅうでやめても、本棚の「続きから読む」で戻れます。読み終わった本には READ! の印</li></ul><p>いまは使い方を紹介するサンプル（オリジナルキャラクターのテックスが出てくる6ページ）が1冊。これから作品を足していきます。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/12/01(火)　[サイト]</div>
+<h3>定期メンテ：特設ステージに幕があき、頭の中ブースはアイデアカードに</h3>
+<p>3日に1回の定期メンテ。全ブースをスマホと PC で見回りました。今回は、地下の2つのページを作りこみました。</p><ul class="r-list"><li><a href="/stage/">特設ステージ</a>：来ると赤い幕が左右にひらく劇場に。看板の電球がまわり、スポットライトがカーソルを追いかけます。3つの扉は押すと本当にひらいてから先へ。来た回数と「どの入口から入ったか」を記録する入場券と、日がわりの「本日の演目」もつけました</li><li><a href="/head/">頭の中ブース</a>：昔のつぶやきサービス風だった見た目を、方眼ノートにアイデアカードを並べるオリジナルのデザインに。年ごとに並べて、ぜんぶ／中の人／ゲストでしぼりこめます。「ひらめきガチャ」を押すと、ランダムに1まいが光ります。文字数は輪っかのメーターで</li><li>広告のリンクを点検して、提携が切れていた2つを外しました</li></ul>
+
+</div><a name="m202611" id="m202611"></a><h2 class="r-h">2026年11月</h2><div class="r-diary-entry">
+<div class="d">■ 2026/11/29(日)　[アプリ]</div>
+<h3>ドパリカ！のApp Store申請が完了</h3>
+<p>理科の学習アプリ「<a href="/apps/doparika/">ドパリカ！</a>」のApp Store申請が完了しました。承認・配信開始はまだ確認していません。</p><p>更新版1.1では地球・宇宙・深海をめぐりながら、理科の2択問題に取り組めます。図表を読む問題と、回答を見返すコレクション、分野別の正誤グラフも用意しています。紹介ページとサポートを更新し、地球と本を組み合わせた新しいアイコンを掲載しました。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/28(土)　[サイト]</div>
+<h3>定期メンテ：HIP HOP ブースを作りなおし、美術館の所蔵品をギャラリーに</h3>
+<p>3日に1回の定期メンテ。全ブースをスマホと PC で見回って、エラー・画像切れ・はみ出しがないことを確かめました。今回のクオリティアップは2つ。</p><ul class="r-list"><li><a href="/hiphop/">HIP HOP ブース</a>を作りなおしました。夜の街のポスターみたいな見た目に、指でこするとスクラッチの音が出るターンテーブル。年表は「世界／日本」でしぼりこめて、教科書は8トラックのトラックリストに（読んだ章に ✓）。新しく「ビートラボ」を作り、ブーンバップとトラップを、ブラウザで合成したドラムとベースで聴きくらべられるようにしました。キック・スネア・ハイハット・ベースを消したり足したりできます</li><li><a href="/museum/">美術館</a>の所蔵品を、すっきりした白いカードのギャラリーに。「本日の9点」「すべて」「本の表紙」「LINE スタンプ」「ゲーム」の丸ボタンでしぼりこめて、「もっと見る」で120点ぜんぶ見られます。来館の記録の金の額縁は、そのまま</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/28(土)　[サイト]</div>
+<h3>新ブース「Gakko」：先生と生徒の道具箱</h3>
+<p>新しいブース「<a href="/gakko/">Gakko</a>」をつくりました。黒板の下のスイッチで「先生」と「生徒」を切りかえると、使える道具と教材が入れかわります。ぜんぶブラウザだけで動いて、無料・登録なしです。</p><ul class="r-list"><li>先生：指名ルーレット、班分けメーカー、授業タイマー（大きく映せて、最後にチャイム）、計算プリントメーカー（毎回ちがう問題を答えつきで印刷）、席がえくじ</li><li>生徒：計算タイムアタック（九九〜一次方程式・ベスト記録つき）、元素記号クイズ、県庁所在地クイズ、英単語クイズ、勉強タイマー（25分集中・5分休けい）</li><li>教材：素カフェの教材プリント（PDF）と、授業の題材になる学習キット</li></ul><p>名前を入れて使う道具もありますが、入れた名前は画面の中だけで使い、保存も送信もしません。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/28(土)　[サイト]</div>
+<h3>さわって気持ちいい部品と、ドパ読！の本棚</h3>
+<p>動く部品をあつめたサイトや、デザインのギャラリーサイトを見て、ホーム以外のブースに「さわると気持ちいい」小さな部品を入れました。ぜんぶ GiveTex 用に自分で作ったものです。</p><ul class="r-list"><li>タブやしぼりこみを押すと、光るわくが前の場所から「すーっ」とすべってくる</li><li>ボタンは、押すとばねのように縮んで戻る</li><li>カードの上では、カーソルのまわりがふわっと明るくなり、右下に ↗ が出る</li><li>「96冊」「18品」などの数字が、見えたときに数えあがる</li><li>素カフェのダウンロードは、ボタンの中をバーが走って「✓ 保存しました」に変わり、下からお知らせが出る（横にスワイプで消せる）</li><li>ドパ読！は、いつもの表紙のならびの下に<b>背表紙の本棚</b>を置きました。背表紙の色は表紙の絵から。ふれると本が引きだされて表紙が見える</li><li>ラーメンブースは、広い画面だと食券を左右2列にして、麺がそのあいだを通るように。ページの長さが半分になりました</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/28(土)　[サイト]</div>
+<h3>ブースごとに「顔」になる文字を</h3>
+<p>有名な映画やゲームのロゴに使われている書体を、無料で使える近いフォントといっしょに紹介しているサイトを見て、ブースごとの見出しの文字を選びなおしました。</p><ul class="r-list"><li>ホーム：ロゴの GiveTex を、ワードアートっぽい丸くて太い字に</li><li>ゲーム：小さい文字は、読みやすいドット体に</li><li>映画：細長い映画ポスター風の字</li><li>素カフェ：カフェの看板みたいな筆記体</li><li>ラーメン：ポップな太い字（数字も）</li><li>美術館：石に彫ったようなローマン体</li><li>どろん：英字はおどろおどろしい字</li><li>note：ブランド名を飾り文字に</li><li>ドパ読！：英字のラベルをマンガの描き文字風に</li></ul><p>日本語の部分はこれまでどおりなので、読みやすさはそのままです。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/28(土)　[サイト]</div>
+<h3>アイコンを一新した</h3>
+<p>サイトのアイコンを新しくしました。藍から紫へのグラデーションの角丸に、金色の太い「G」。G の口のところには、ひらめきの星がひとつ光っています。</p><p>ブラウザのタブ、スマホのホーム画面に追加したとき、それからホームの起動画面（光の粒が集まってロゴになるところ）も、このアイコンになりました。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/27(金)　[サイト]</div>
+<h3>ボタンに「作画」の演出。ドン！ポン！カチッ</h3>
+<p>ホーム以外のブースで、ボタンを押すと、アニメの見せ場みたいな演出が出るようにしました。衝撃のギザギザ、もくもくの煙、キラッ、それに描き文字の「ドン！」「ポン！」「カチッ」「シュッ」。</p><ul class="r-list"><li><a href="/game/">ゲームブース</a>の PRESS START はドン！ ボードゲームで勝ってもドン！</li><li><a href="/socafe/">素カフェ</a>のダウンロードはカチッ。</li><li><a href="/movie/">映画ブース</a>の感想を書きこむとドン！ タブはズザッ。</li><li><a href="/ramen/">ラーメン</a>・<a href="/books/">ドパ読！</a>・<a href="/museum/">美術館</a>・どろん・スタンプ・note にも。色はブースごとにちがいます。</li></ul><p>演出の描き方は、オープンソースの sakuga-vfx（MIT ライセンス）を使わせてもらいました。動きを減らす設定にしている人には出ません。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/26(木)　[サイト]</div>
+<h3>定期メンテ：日記のしぼりこみ、地下のブースにメニュー</h3>
+<p>これから3日に1回、サイト全体を見まわって、ブースを少しずつよくしていくことにしました。その1回目です。</p><ul class="r-list"><li><a href="/diary/">開発日記</a>に、種類（サイト・アプリ・Kindle…）でしぼりこむボタンをつけました。150件をこえて長くなったので、読みたいものだけ出せます。</li><li>地下の<a href="/stage/">特設ステージ</a>・頭の中ブース・HipHop ブースにも、スマホのメニュー（ホームへもどる）をつけました。</li><li>頭の中ブースのロゴを、オリジナルの「tsubuyaki」マークにかえました。</li><li>90年代風のページに、読み上げ・検索のための見出しを足しました（見た目はそのまま）。</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/22(日)　[美術館]</div>
+<h3>原宿で、葛飾応為の夜景を見てきた</h3>
+<p>原宿の太田記念美術館で「葛飾応為『吉原格子先之図』― 夜景の系譜」を見てきました。3年ぶりに公開された応為の代表作です。</p><p>はじめは黒でぬられていた浮世絵の夜空が、プルシアンブルー（ベロ藍）を取り入れて新しい表現になり、そこから青い色の浮世絵が生まれていった――という流れが、いちばん印象に残りました。</p><p><a href="/museum/">美術館ブース</a>に、はじめての来館記録として飾りました。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/22(日)　[サイト]</div>
+<h3>名刺が家に届いた</h3>
+<p>注文していた名刺が、家に届きました。表は真鍮の窓から珊瑚の海をながめる二人、裏はウミガメ。サイトのホームの「名刺」ボタンから見られるのと同じデザインです。裏の QR を読みとると、このホームページに来られます。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/21(土)　[サイト]</div>
+<h3>イルカを、ドット絵の立体につくりなおした</h3>
+<p>ホーム右下のイルカを「スプライトスタッキング」でつくりなおしました。小さなブロックでイルカを組み立てて、それを高さごとに輪切りにし、少しずつずらして重ねて描く方法です。ドット絵なのに立体に見えて、くるっと向きを変えられます。</p><p>しっぽをふって、まばたきして、ときどきジャンプ（一回転）。3D の重いしくみを使わないので、どの端末でも出るようになりました。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/21(土)　[ブース]</div>
+<h3>素カフェ（素材カフェ）をオープン</h3>
+<p>新しいブース「<a href="/socafe/">素カフェ</a>」をつくりました。このサイトのために作った素材を、カフェのメニューのように並べています。</p><ul class="r-list"><li>無料：88×31 バナー、ドット絵アイコン、背景パターン、ファミコン風の効果音（その場で試聴できます）、壁紙、レトロな窓とふきだし。学習キットも。</li><li>教材・プリント：数学Ⅰの一次不等式のスライド、データの分析の問題集、数学Ⅰ・A 基礎テスト（問題と解説）、フェルマーの最終定理 第1部、高校物理「原子」の授業プリント（PDF）。</li><li>むかしのホームページ素材：点滅する NEW!、区切り線、ボタン、カウンターの数字。</li><li>有料：LINE スタンプ（LINE STORE へ）。</li></ul><p>無料の素材は、個人でもお仕事でも使えます。素材そのものを配ったり売ったりするのだけ、NG です。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/21(土)　[ブース]</div>
+<h3>映画ブースに「管理人の鑑賞記録」</h3>
+<p><a href="/movie/">映画ブース</a>を見ごたえのある形にしました。いちばん上に、いま話題の映画が大きな背景で切りかわるスライド。話題の映画の列には、1〜10位の順位がつきました。</p><p>それから「管理人の鑑賞記録」をはじめました。洋画と邦画のタブがあって、観た映画のポスターが並びます。新作・旧作・最近観た順でしぼりこめます。候補は洋画118本・邦画95本。これから少しずつチェックしていきます。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/19(木)　[サイト]</div>
+<h3>AI が入った。うしろの宇宙も 3D に</h3>
+<p>さくらインターネットの「さくらのAI Engine」（月3,000回まで無料）を使って、サイトに AI を入れました。</p><ul class="r-list"><li>ホーム右下のイルカに「質問する」から、サイトのことを聞けます。</li><li><a href="/books/">ドパ読！</a>に「本えらびコンシェルジュ」。いまの気分を書くと、96冊から3冊えらびます。</li><li><a href="/stamp/">スタンプブース</a>の fumi が、AI で返事をするようになりました。</li><li>ゲストブックや感想ノートの書きこみを、AI がそっと見張ります。</li></ul><p>無料の回数をこえないように、1日の回数を決めてあって、使えないときは今までの動きにもどります。</p><p>それから、ホームのうしろの宇宙を 3D にしました。星がゆらーり回って、流れ星がシュン。ロケットが飛んでいって、UFO がふわふわ。どちらもタップすると、煙を出して落ちていきます（ちゃんと立てなおして、また飛びます）。窓の裏にかくれている階段・扉・土管も 3D になって、さわると、ぷにっと手ごたえがあります。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/19(木)　[サイト]</div>
+<h3>ページの中の移動を、ぬるっと優しく</h3>
+<p>「ブース」「記事」「▲ ページの先頭へ」など、同じページの中へ飛ぶリンクを押したとき、一瞬でパッと飛ぶのをやめました。動きはじめと止まるところをゆっくりにして、ぬるっと流れるように移動します（遠いほど、少しだけ長く）。</p><p>上にメニューが貼りついているページでは、メニューにかくれない位置でちゃんと止まります。とちゅうで指やホイールを動かすと、そこで止まります。全部のブースで同じ動きです。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/19(木)　[サイト]</div>
+<h3>ホームに 3D の UFO キャッチャーと、イルカ</h3>
+<p>ホームの左上に、小さな 3D の UFO キャッチャーを置きました。アームが勝手にゆっくり動いて、くま・うさぎ・ねこのぬいぐるみをつかみにいきます。たまに取れて、たまに落とします。</p><p>右下には、3D のイルカがいます。ぷかぷか浮いて、ときどきくるっとジャンプ。押すと、サイトの小ネタをしゃべります。「またね」を押すと、そのあいだは帰っていきます。どちらも Three.js というしくみで、ブラウザの中で立体を描いています。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/19(木)　[アプリ]</div>
+<h3>GitHub の棚卸し。つくりかけのアプリを洗い出した</h3>
+<p>今年さわったリポジトリを、まとめて点検しました。README のチェックリスト、TODO、最後のコミットの日付から「いまどこで止まっているか」を見ています（App Store での実際の状況までは確かめていません）。</p><ul class="r-list"><li><b>申請の直前で止まっている</b>：9本</li><li><b>開発の途中で止まっている</b>：20本ほど</li><li><b>中身がほぼ空（はじめのコミットだけ）</b>：13本</li><li><b>いま動いていて、ほぼ完成</b>：6本</li></ul><p>審査の直前まで来ているのは、この4本でした。</p><ul class="r-list"><li><a href="/apps/awstady-saa/">AWSSTUDY(SAA)</a>：チェックリストは「未完了」のままでしたが、実際には昨日公開できています。リストのほうを直さないと。</li><li><a href="/apps/kuragoyomi/">蔵ごよみ</a>：のこりはスクリーンショットの確認など7項目。</li><li><a href="/apps/terra/">TERRA</a>（Mac 版）：申請のための入力項目がまだ17個。</li><li>鬼単（OniTan）のリポジトリ：申請に使う説明文や画像、広告・課金まわりの方針の整理がこれから。</li></ul><p>ほかにも、同じ系統のアプリを何回もつくり直していて（グラフの学習アプリや、ジャンプのゲームなど）、どれを本線にするか決めないといけないことがわかりました。中身が空のリポジトリも、そろそろ片づけます。</p><p>まずは、のこりの作業が少ないものから順に申請していきます。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/18(水)　[アプリ]</div>
+<h3>AWSSTUDY(SAA)が App Store で公開開始。ビール雑学のアイコンも新しく</h3>
+<p><a href="/apps/awstady-saa/">AWSSTUDY(SAA)</a>が App Store の審査を通過し、公開が始まりました（11月17日）。これで公開中のアプリは9本になりました。<a href="https://apps.apple.com/jp/app/id6829979446">App Storeで見る</a></p><p>あわせて、<a href="/apps/beerquiz/">ビール雑学クイズ</a>のアプリアイコンを、現在のストア版（ビールのグラスと泡のデザイン）に差し替えました。サイト側が古いアイコンのままでした。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/17(火)　[サイト]</div>
+<h3>落書きの壁は、窓の裏へ引っ越した。🔑つき</h3>
+<p>「落書きの壁」は、特設ステージからホームの窓の裏（階段の下）へ引っ越しました。リンクをたどるのではなく、窓を動かして見つける場所です。</p><ul class="r-list"><li>壁の道具に 🔑 が増えました。数字4桁のコードを入れると、ページを開いている間だけ消しゴムが「完全消し」に変わります</li><li>コードは裏口（backstage）の上のほうに書いてあります。誰でも見つけたら使えます</li><li>コードなしの消しゴムは今までどおり、字は消えても汚れが残ります</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/17(火)　[サイト]</div>
+<h3>階段の下に、落書きの壁ができた</h3>
+<p><a href="/stage/">特設ステージ</a>の階段の下に、大きな黒板の「落書きの壁」を作りました。チョーク（白・ピンク・黄色・水色）と消しゴムが置いてあります。</p><ul class="r-list"><li>チョークで描いたものは消えません（みんなの描いたものが、そのまま残ります）</li><li>消しゴムで消すと、字は消えても描いた汚れが必ず残ります。消せば消すほど、壁は味わい深くなります</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/17(火)　[サイト]</div>
+<h3>頭の中ブースで、その場でつぶやけるようになった</h3>
+<p><a href="/head/">頭の中ブース</a>の投稿欄が使えるようになりました。つぶやくときに「管理人（パスワード）」か「ゲスト」かを選べます。ゲストのつぶやきには印がつき、通報が3件集まると非表示になります。</p><p>管理人のパスワードは、ハッシュ（SHA-256）だけをサーバーに置く方式なので、パスワードそのものはサイトのどこにも書かれていません。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/17(火)　[サイト]</div>
+<h3>お助けツールの右下に、😌が増えた</h3>
+<p>ホーム左下の「お助けツール」を開くと、右下のすみに小さな正方形の 😌 ボタンがあります。押すと、昔の Windows 版を再現した本格マインスイーパーが開きます。</p><ul class="r-list"><li>初級 9×9（地雷10）・中級 16×16（地雷40）・上級 30×16（地雷99）</li><li>最初のクリックは必ず安全。右クリックで旗（🚩→？→なし）、開いた数字のクリックでまわりを一括オープン</li><li>残り地雷とタイマーは赤い LED 表示。顔は通常 😌、押している間 😮、負けると 😵、勝つと 😎</li><li>ベストタイムはブラウザに保存されます。スマホは長押し or 旗モードで旗が立てられます</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/17(火)　[サイト]</div>
+<h3>地下に特設ステージ。HipHopブースと頭の中ブースができた</h3>
+<p>ホームのどこかに、地下へつながる入口を3つ隠しました。ヒントは「窓は、青いタイトルバーをつかむと動かせる」です。見つけた先には<a href="/stage/">特設ステージ</a>があります。</p><ul class="r-list"><li><b><a href="/hiphop/">HipHopブース</a></b>：ヒップホップの歴史をポップに学べるブース。1973年のブロンクスから日本のシーンまで、「教科書」として読める形にまとめました。海外・日本のリンク集つき</li><li><b><a href="/head/">頭の中ブース</a></b>：管理人の、まだ企画段階のつぶやき置き場。昔の Twitter の画面を再現しました。投稿できるのは管理人だけです</li><li>もうひとつの出口は YouTube「なぜゲー」へのリンクです</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/17(火)　[マンガ]</div>
+<h3>『トレンチャードの最終定理』P1・P2が完成。活動一覧もはじめた</h3>
+<p>数学の女の子が主人公のマンガ『トレンチャードの最終定理』第1話を、コマごとに作る方式で制作しています。今日の進み具合はこんな感じです。</p><ul class="r-list"><li><b>制作方式を固定</b>：モノクロのラフネーム → コマ単位の原画 → ページに組み立て → セリフと数式は組版で載せる（数式は検証したものだけ）</li><li><b>P1（1ページ目）の清書版が完成</b>し、レビュー91点で承認</li><li><b>P2も完成</b>し、レビュー92点で承認。P3はネームを直して、試作版まで進みました</li><li>マンガ『島の灯台と猫』第1話の原画20枚を再検証（破損なし。第2話は脚本の確認待ち）</li><li>note のアーカイブ記事を1本公開し、次の10本（11/26〜12/05 分）を予約</li><li>このサイトに「<a href="/activities/">活動一覧</a>」のページを新しく作りました。今日やったことも、そちらに時刻つきで載せています</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/17(火)　[サイト]</div>
+<h3>バナーの壁と、学習用のダウンロード</h3>
+<p>ページのいちばん下に、88×31 のバナーをずらっと並べました。ミニゲーム、ボドゲ、美術館、ラーメン、名刺、キリ番……どれも点滅するドット絵で、新しくつくったものです。ウインドウは、青いタイトルバーをつかむと動かせるようになりました。</p><p><a href="/bookmarks/">裏口（backstage）</a>では、学習用の教材を zip で配りはじめました。<code>download</code> と打つと一覧が出ます。ボードゲーム AI のソース集、ミニゲーム4本、90年代ホームページの作り方キット、ファミコン風の音の出し方、AI と作る開発ノートの5本です。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/16(月)　[サイト]</div>
+<h3>ページの切りかえと、起動画面</h3>
+<p>ページを移動するとき、ブラウン管テレビのチャンネルを変えるように、画面がいちど消えてから点くようにしました（対応しているブラウザだけ）。リンクにふれた時点で先に読みこむので、押すとすぐ開きます。</p><p>ほかにも、読み進みがわかる虹色のバー、スクロールするとウィンドウが開くように出てくる動き、マウスについてくる星、ドパ読！の表紙がかたむく動きを入れています。ホームの起動画面は、光の粒が集まってロゴになる演出につくりなおしました。動きを減らす設定にしている人には出ません。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/16(月)　[サイト]</div>
+<h3>ブースめぐりと、こまかい手直し</h3>
+<p>ブースを見てまわるのが楽しくなるように、「ブースめぐり」をつくりました。各ブースのいちばん下に、まわったブースのしるしと「つぎのブース」への道しるべが出ます。9つ全部まわると制覇です（記録はその端末の中だけに残ります）。</p><p><a href="/doron/">どろん</a>には百物語のろうそくを100本ならべました。1本消すたびに、ひとことだけ話が出ます。<a href="/museum/">美術館</a>は所蔵品を先頭にして、「かけかえる」ボタンで別の9点に入れかえられるようにしました。<a href="/ramen/">ラーメン</a>は、麺とお品書きが重なっていたのを直しています。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/16(月)　[サイト]</div>
+<h3>名刺を置きました</h3>
+<p>ホームのメニューに「名刺」ボタンをつけました。ここだけは90年代風ではなく、黒い背景で名刺を大きく見せます。タップで裏返ります。スマホでは縦向きで大きく出ます。QR は2つあって、ひとつはこのサイトへ、もうひとつは名刺の画像（表・裏）を保存できるページへつながります。</p><p>ついでに、右のゲームコーナーで遊んでいるあいだは、ファミコン風のオリジナル BGM が流れるようにしました（「♪ 音楽」ボタンで消せます）。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/16(月)　[ブース]</div>
+<h3>ラーメンブースに14杯、美術館に所蔵品</h3>
+<p><a href="/ramen/">ラーメンブース</a>に、これまで食べた14杯（ほうとう・そばの番外編もふくむ）をならべました。しょうゆ・みそ・とんこつ・家系・二郎系などの味でしぼりこめます。写真は軽くするために小さめです。</p><p><a href="/museum/">美術館ブース</a>には「所蔵品」の部屋をつくりました。ドパ読！の表紙、LINE スタンプ、unityroom のゲームの絵から、毎日9点が入れかわって飾られます。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/16(月)　[ゲーム]</div>
+<h3>CPU と遊べるボードゲームを9種つくった</h3>
+<p><a href="/game/board/">ゲームブースのボードゲームの部屋</a>に、CPU とたいせんできるゲームを9種類置きました。</p><ul class="r-list"><li>日本：将棋（持ち駒・成り・二歩・打ち歩詰めもちゃんと判定）、囲碁（9路盤）、麻雀（CPU と2人打ち）、五目ならべ</li><li>世界：チェス、リバーシ、四目ならべ、チェッカー、マンカラ</li></ul><p>CPU の強さは3段階。将棋とチェスは、決まった手の数を正しく数えられるかで、ルールの作りを確かめました。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/16(月)　[サイト]</div>
+<h3>クリック音と、お助けツール</h3>
+<p>90年代風のページで、さわると昔のマウスみたいな「カチッ」という音が鳴るようにしました（右上でオン・オフ）。ホームには、右下に「▲TOP」、左下に「お助けツール」（手書きメモと電卓）も。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/16(月)　[サイト]</div>
+<h3>昔のホームページっぽい機能を、どーんと追加</h3>
+<p>90年代〜2000年代の個人ホームページにあったものを、いろいろ入れました。</p><ul class="r-list"><li><a href="/guestbook/">ゲストブック</a>（足あと帳）、<a href="/links/">リンク集</a>（88×31 のバナー）、<a href="/sitemap/">サイトマップ</a></li><li>本物のアクセスカウンター（今日・昨日の人数、キリ番をふんだら名前をのこせる）</li><li>右のメニューに、ゲームコーナー（ブロックおとし・うちゅうげきたい・クレーンゲーム・メダルゲーム風じゃんけん）、BGM、今日のおみくじ、Web拍手</li><li>ホームの起動画面には、こっそり起動音も</li></ul><p>ほかに、<a href="/books/">ドパ読！</a>の本1冊ずつのページ、新しい記事2本、アプリのページに開発日記が出るようにもしました。どこかに<b>隠しコマンド</b>もあります……。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/16(月)　[ふりかえり]</div>
+<h3>2022年からの歩みを、開発日記にまとめた</h3>
+<p>これまでの活動を、この開発日記にまとめて移しました。時期ごとの中心はこんな感じです。</p><ul class="r-list"><li><b>2022〜2024年</b>：プログラミングの勉強と、Web・ゲームの個人制作</li><li><b>2025年前半</b>：Java 系の技術、Web 開発、動画の研究</li><li><b>2025年後半</b>：iPhone アプリ、教育ツール、AI に手伝ってもらう制作</li><li><b>2026年1〜6月</b>：アプリをたくさん出すこと、続けるための仕組み、教育サービスの研究</li><li><b>2026年7〜9月</b>：Kindle・Apple Books の出版と、制作工程の自動化</li><li><b>2026年10月</b>：過去の作品の棚卸しと、ゲーム・アプリのつくり直し</li><li><b>2026年11月</b>：AI エージェント、研究用の AI、作業の自動化</li></ul><p>流れでいうと、<b>「技術を学ぶ」→「作品をつくる」→「作品を届ける」→「つくる・届けるを仕組みにする」</b>。</p><p class="r-small">※構想・設計の段階のものもふくみます。完成や公開を確認できたものだけ、リンクを付けています。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/15(日)　[教材]</div>
+<h3>高校物理「原子」の授業プリント</h3>
+<p>高校物理の「原子」の授業プリント（全27ページ）を確認しました。基礎から共通テストのレベルまで。授業中に書きこむ穴埋め、例題、むずかしさ別の演習を組み合わせた構成です。</p><ul class="r-list"><li>第1章 電子と光：光電効果、X線、コンプトン効果、物質波</li><li>第2章 原子の構造とスペクトル：原子模型、ボーアの理論、エネルギー準位</li><li>第3章 原子核と素粒子：放射性崩壊、半減期、質量欠損、核反応</li><li>巻末：公式まとめ、穴埋め90項目の答え、演習の解説</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/15(日)　[企画]</div>
+<h3>著作権の切れた名作をゲームに／ここ1年のふりかえり</h3>
+<ul class="r-list"><li>著作権の保護期間が終わった映画や小説を、ゲーム体験に変える企画を検討</li></ul><p>2025年12月からの開発メモを、この日記にまとめて移しました。ふりかえると……</p><ul class="r-list"><li><b>10月は設計と実装の準備が中心</b>：Toiret、ドパリカ！、PageMint、Safe Eye、C-Log など、アプリとして形にするための仕様づくりと分担決め</li><li><b>11月は新しい遊びの発明が増えた</b>：ヒンジで折る折り紙、韻でとぶゴルフ、彗星の RPG、自分でしゃべる AI キャラなど</li><li><b>つくり方は AI との分業</b>：実装は Claude、レビューは Codex、企画・仕様・デザインの判断は自分</li></ul><p class="r-small">※構想・設計の段階のものもふくみます。公開ずみのものだけ、アプリのページにリンクしています。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/15(日)　[コミケ]</div>
+<h3>コミケで配るシールのロゴをつくりはじめた</h3>
+<p>コミケで配る、オリジナルのシールづくりをはじめました。まずはロゴから。</p><ul class="r-list"><li>注文は「正方形・ポップ・ちょっと悪ガキっぽい」</li><li>最初にできた案がよかったので、そのまま<b>採用</b></li><li>もう1つ、もっとダークで悪そうな雰囲気のバージョンも制作中。明るいポップ版と、ダークな攻めた版を見くらべる段階です</li></ul><p>次は、どちらの案でいくか決めて、シールとしての印刷の仕様（サイズ・紙・枚数など）を固めること。印刷データと発注はまだこれからです。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/15(日)　[Muse]</div>
+<h3>Muse の現在地と、これからの順番</h3>
+<p>11/10〜15 に考えた Muse の設計を、ここで一度まとめました。いまは設計と指示書ができた段階で、新しい機能の実装はこれからです。</p><ul class="r-list"><li><b>できているもの</b>：これまでの作業支援の機能と、それを管理するアプリ</li><li><b>今回つくった設計</b>：Muse Worker 2.0 のアップデート方針、下書き → 本人リライトの書き方、案件管理・作業ログ・収益分析、Muse Seller の指示書と専用アプリの構想、アプリを分けて将来つなぐ方針</li></ul><p>これからの順番：</p><ol class="r-ol"><li>今ある Muse の受注まわりの機能をひろげる</li><li>下書き・リライト・修正履歴の保存をつくる</li><li>Muse Seller の専用アプリをつくる</li><li>最初の商品をつくって、売れるか確かめる</li><li>必要になったら、事業ごとの収益をつなげる</li></ol><p>基本の考え方は、<b>今ある機能はこわさずに、受注の「すぐ入る収入」と、商品販売の「積み上がる収入」を並行して育てる</b>こと。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/15(日)　[Muse]</div>
+<h3>アプリは用途ごとに分ける。いずれ「Muse Manager」でまとめる</h3>
+<p>受注用（Worker）、販売用（Seller）、それとは別のスペースアプリは、それぞれ独立したアプリとしてつくることにしました。</p><ul class="r-list"><li>Seller には専用の管理アプリを新しくつくる。画面は、商品管理・販売状況・収益分析・AI の作業キュー</li><li>いずれ受注と販売の収益をつなげる「Muse Manager」も考える</li><li>ただし当面は、それぞれのアプリを完成させるのが先。つなぐのは必要になってから</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/15(日)　[Muse]</div>
+<h3>「仕事をする AI」と「売る AI」を分ける ― Muse Seller の構想</h3>
+<p>頼まれた仕事をこなす Muse とは別に、<b>自分の商品を売る役</b>として「Muse Seller」を考えました。</p><ul class="r-list"><li>Seller の担当：市場調査、商品の企画、制作の手伝い、販売の準備、売上の分析</li><li>売るもの：デジタル商品、電子書籍、アプリ、テンプレートなど</li><li>一度つくった商品が売れ続ける「積み上がる」収益を大事にする</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/15(日)　[Muse]</div>
+<h3>Muse Worker 2.0 の設計と、アップデート指示書</h3>
+<p>今の Muse を「作業の手伝い」から「収益につながる仕事を手伝う AI」に育てるため、Muse Worker 2.0 を設計しました。</p><ul class="r-list"><li>案件さがし → もうかるかの評価 → 作業 → 品質チェック → 収益の分析、までを受け持つ</li><li>案件は、報酬だけでなく手数料と作業時間もふくめた「実質の時給」で比べる</li><li>文章の校正、リサーチ、資料づくり、データ整理などにも対応する</li><li>作業の記録をためて、次の仕事に使い回す</li></ul><p>文章の仕事は、<b>Muse が構成と初稿を先につくり、最後に自分がリライトして仕上げる</b>形に。初稿と完成稿の差を保存して、直し方のくせから自分の文体を学ばせ、次の下書きをよくしていきます。</p><p>これらは「Muse 2.0 アップデート指示書」にまとめました。新しく作り直すのではなく、<b>今ある画面・記録・データはそのまま残して機能を足す</b>方針です。段階ごとの実装計画と、完成の条件も決めました。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/15(日)　[ゲーム]</div>
+<h3>unityroom のゲームを、ゲームブースにならべました</h3>
+<p>unityroom に出している6本のゲームを「<a href="/game/">ゲームブース</a>」に置きました。イチオシは、雨の中で二人が傘を回して障害物をよける「<a href="https://unityroom.com/games/umbrella_lovers" target="_blank" rel="noopener">umbrella lovers</a>」（unity1week 参加作）。ブラウザですぐ遊べます。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/15(日)　[ブース]</div>
+<h3>ブースを5つ一気に開設</h3>
+<p>「<a href="/game/">ゲーム</a>」「<a href="/museum/">美術館</a>」「<a href="/ramen/">ラーメン</a>」「<a href="/movie/">映画（C-Log Web）</a>」、それからサイトの裏側の「<a href="/bookmarks/">ブックマーク</a>」ブースを作りました。ゲームはコインあつめ、ラーメンはスクロールで麺がのびます。中身はこれから少しずつ。note ブースには TALES の連載『島の灯台と猫』も並べました。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/15(日)　[スタンプ]</div>
+<h3>スタンプブースをつくりました</h3>
+<p>つくった LINE スタンプを紹介する「<a href="/stamp/">スタンプブース</a>」を作りました。グループトークの中に入ったような画面で、スタンプを選んで送ってためせます（送ったものは画面の中だけで、どこにも送信されません）。fumi のLINEスタンプ18セット・248種類を並べました。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/15(日)　[note]</div>
+<h3>note の過去記事を349本、まるごと移植</h3>
+<p>2021年から note に書いてきた記事349本を、<a href="/note/">note ブース</a>に移しました。年ごとの目次、タグ、検索から読めます。Java の勉強記録などはコードも読みやすく整えました。有料記事（30本）は無料部分だけをのせて、続きは note へご案内しています。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/15(日)　[note]</div>
+<h3>note ブースをはじめました</h3>
+<p>NingentteWinner の名前で note に5年ほど書いてきた創作を、こちらにも置いていくための「<a href="/note/">note ブース</a>」を作りました。とにかく読みやすさ優先で、背景（白・セピア・黒）、文字の大きさ、明朝／ゴシックを切り替えられます。記事はこれから少しずつ移していきます。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/15(日)　[アプリ]</div>
+<h3>アプリのページを、すっきりしたデザインに</h3>
+<p><a href="/apps/">アプリのページ</a>だけ、白と黒を切り替えられるシンプルなデザインにしました。各アプリのサポート・プライバシーのページも同じ見た目です。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/15(日)　[どろん]</div>
+<h3>Cサークルの新企画「十人奇談」、準備中</h3>
+<p>オカルトブース「<a href="/doron/#c-circle">どろん</a>」のCサークルで、「十人奇談」という企画を考えています。前半・後半の札と、「怪談」「奇談」「雑談」の題名カードを作りました。くわしい内容は決まりしだい、ここと Cサークルのページでお知らせします。</p>
+<div><a class="r-photo" href="/doron/img/jyunin-kidan-fuda.webp" target="_blank" rel="noopener"><img src="/doron/img/jyunin-kidan-fuda.webp" width="989" height="1400" alt="十人奇談 前半・後半の札" loading="lazy">十人奇談 前半・後半の札</a><a class="r-photo" href="/doron/img/jyunin-kidan-cards.webp" target="_blank" rel="noopener"><img src="/doron/img/jyunin-kidan-cards.webp" width="1400" height="822" alt="怪談・奇談・雑談 の題名カード" loading="lazy">怪談・奇談・雑談 の題名カード</a></div>
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/15(日)　[サイト]</div>
+<h3>Kindle本は「ドパ読！」に。オカルトブース「どろん」も開設</h3>
+<p>Kindle電子書籍のコーナーを「<a href="/books/">ドパ読！</a>」と名付け、「30秒で読む」シリーズ全96冊を6ジャンルの本棚に。あわせて、座談会「relics」・心霊スポット巡り「霊界案内所」・巡って発表する「Cサークル」の記録を置くオカルトブース「<a href="/doron/">どろん</a>」を作りました。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/13(金)　[Kindle]</div>
+<h3>Kindle の画像づくり、ここまでのまとめ</h3>
+<p>新しいプロンプトのファイルで、また1枚目から画像づくりを再開。8月からの流れをまとめると、こんな感じです。</p><ul class="r-list"><li><b>本づくり</b>：「30秒で読む」シリーズ（<a href="/books/">ドパ読！</a>）を中心に、文学・神話・人物伝の表紙・目次・背景・アイコン・挿絵を、決まった構成で生成</li><li><b>画像づくりのルール化</b>：1プロンプトにつき1枚。コラージュはつくらない</li><li><b>出版作業の自動化</b>：KDP への登録を CSV と Playwright で自動化中。説明文やカテゴリの入力にはまだ課題あり</li><li><b>これから</b>：Wonderloom での漫画・紙の本の制作フローを検討中</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/13(金)　[アプリ]</div>
+<h3>いつも最前面のシール型 Mac アプリ</h3>
+<ul class="r-list"><li>ほかのアプリに切りかえても最前面に出たままの「シール」アプリを構想。株価チャートの上に目印を置く使い方を想定</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/13(金)　[サイト]</div>
+<h3>GiveTexをリニューアル。「教育 × IT」の看板へ</h3>
+<p>ブログ中心だったサイトを作り直しました。アプリ、Kindle本、開発日記、記事をひとつのトップにまとめ、太い線とビビッドな色のポップなデザインに。この日記のページもここから始まります。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/10(火)　[Muse]</div>
+<h3>Muse を「収益を育てる AI」にしたい</h3>
+<p>作業を手伝ってくれている自作の AI「Muse」について、これからの方向を考えはじめました。一回きりの報酬だけでなく、<b>続けるほど収益が積み上がる形</b>にしたい。受注の仕事、継続の契約、デジタル商品の販売などを比べて、Muse を「作業の手伝い」から「収益づくりを手伝う AI」へ育てる方針にしました。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026年11月上旬　[学習]</div>
+<h3>AWS の基礎資格を取得、次の資格へ</h3>
+<ul class="r-list"><li>AWS の基礎資格を取得。Global Accelerator・NLB・UDP などを問題で勉強しながら、次の資格へ</li><li>生成 AI 関連の資格の勉強も検討</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/08(日)　[ゲーム]</div>
+<h3>Pyxel のゲームを App Store に</h3>
+<ul class="r-list"><li>Pyxel（Python のレトロゲームエンジン）でつくったゲームを App Store で売る方法を調査。Swift との組み合わせ方やアプリ化できるかを確認</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/07(土)　[企画]</div>
+<h3>Muse でつくる、収益化できるアプリ</h3>
+<ul class="r-list"><li>自作 AI「Muse」でアプリをつくる前提で、収益化できそうな新しいアプリを企画</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/06(金)　[AI]</div>
+<h3>自分でしゃべる AI VTuber</h3>
+<ul class="r-list"><li>自律して会話する AI キャラクターを構想。ゲーム画面の右下にいて、自分から話しかける最初の機能を検討</li><li>ローカルで動く AI（Ollama など）も調べる対象に</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/06(金)　[AWS]</div>
+<h3>「AWSTUDY SAA 設計道場」のページを公開</h3>
+<p>要件が変わると答えも変わる——AWSの設計判断を鍛えるトレーナー。10問ずつ何度でも解ける形にしました。<a href="/apps/aws-saa-dojo/">アプリページ</a></p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/05(木)　[ゲーム]</div>
+<h3>折り紙アプリ「GetOffGod」と、韻でとぶゴルフ</h3>
+<ul class="r-list"><li>GetOffGod：折りたたみスマホのヒンジを使う折り紙アプリ。紙の回転・裏返し・折り目・折り込みの操作と、物理演算をふくむ詳細設計</li><li>ライムゴルフ：韻のふみ具合でボールの飛距離が決まるゲーム。ラッパー風のゴルファーをデザインし、AI に頼らない韻の判定とスコア計算の詳細設計を依頼（GitHub の <a href="https://github.com/Ben-Kei-create/rhymegolf" target="_blank" rel="noopener">rhymegolf</a>）</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/05(木)　[ゲーム]</div>
+<h3>ミニゲーム集「MiniGamer」</h3>
+<p>本棚から選んですぐ遊べるミニゲーム集のページを追加。唐揚げ、宇宙までのジャンプ、会話で日本語など6本入り。「蔵ごよみ」にはSNSシェア用の画像とOGPを設定しました。<a href="/apps/minigamer/">アプリページ</a></p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/04(水)　[アプリ]</div>
+<h3>「ひとひら」の素材と、macOS ベータの検討</h3>
+<ul class="r-list"><li>紙の質感がベースのアプリ「ひとひら」の画像素材の仕様を整理。生成り色とテラコッタの背景・アイコン</li><li>開発用の Mac に macOS のベータ版を入れるか、安定性の面から検討</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/04(水)　[日本酒]</div>
+<h3>日本酒を毎日ひとつ学ぶ「蔵ごよみ」</h3>
+<p>約60日で日本酒を学べる無料の仕込み帳。公開前にリマインダーとふりがな設定を追加しました。<a href="/apps/kuragoyomi/">アプリページ</a></p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/03(火)　[アプリ]</div>
+<h3>蔵ごよみのアイコンと、App Store 申請の効率化</h3>
+<ul class="r-list"><li>日本酒アプリ（sakeQuiz／<a href="/apps/kuragoyomi/">蔵ごよみ</a>）のアイコンを制作。日本酒の器と富士山を彫刻風に</li><li>配達員風キャラクターのドット絵素材（顔・正面・背面・横）を依頼</li><li>App Store Connect への入力を楽にする申請テンプレートを改訂。初回公開とアップデートの両方で使えるように</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/03(火)　[ラッシュ]</div>
+<h3>4本分のページを一気に整備</h3>
+<ul>
+        <li><a href="/apps/ionstep/">イオンステップ</a>（高校化学の電気分解・酸化還元）の紹介ページ</li>
+        <li><a href="/apps/onitan/">OniTan</a>（漢検準1級）のページ</li>
+        <li>毒舌キャラの電卓 <a href="/apps/uzacal/">UzaCal</a></li>
+        <li><a href="/apps/awstady-saa/">AWSSTUDY(SAA)</a>：ブランド名を統一し、スクリーンショットを撮り直し。広告の初期設定（非パーソナライズ）もポリシーに明記</li>
+      </ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026年11月上旬　[AI]</div>
+<h3>数学を研究する AI キャラ「トレンチャード」</h3>
+<ul class="r-list"><li>数学の研究をする AI キャラクター「トレンチャード」の運用方針を整理</li><li>生成 AI で数学を研究し、論文や動画で発信する方法を研究</li><li>11/15 には、研究用に複数の PC を使う構成も検討</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/02(月)　[ゲーム]</div>
+<h3>唐揚げを揚げまくるゲーム「Karrage」</h3>
+<ul class="r-list"><li>唐揚げを大量に揚げる、ポップなタップゲーム。ギャグ中心のゲームの仕組みを検討</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/02(月)　[Mac]</div>
+<h3>ワイン雑学クイズ と Mac向け「Zayping」</h3>
+<p>ぶどう品種・産地・醸造を学ぶ125問の<a href="/apps/winequiz/">ワイン雑学クイズ</a>と、雑学の一文をタイプするMac向けタイピングゲーム<a href="/apps/zayping/">Zayping</a>のページを用意。Zaypingは翌日アイコンを新デザインに。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026年11月　[GitHub]</div>
+<h3>GitHub の記録（2026年11月）：awsstudy_saa・MiniGamer・siritoriesほか</h3>
+<p>この月に GitHub でつくりはじめたもの（8個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/awsstudy_saa" target="_blank" rel="noopener">awsstudy_saa</a>：AWS SAA の3択クイズ</li><li><a href="https://github.com/Ben-Kei-create/minigamer" target="_blank" rel="noopener">minigamer</a>：ミニゲーム集「MiniGamer」</li><li><a href="https://github.com/Ben-Kei-create/siritories" target="_blank" rel="noopener">siritories</a>：しりとりアプリの試作</li><li><a href="https://github.com/Ben-Kei-create/wine_quiz_seller" target="_blank" rel="noopener">wine_quiz_seller</a>：ワイン雑学クイズ</li><li><a href="https://github.com/Ben-Kei-create/sakeQuiz" target="_blank" rel="noopener">sakeQuiz</a>：日本酒アプリ「蔵ごよみ」</li><li><a href="https://github.com/Ben-Kei-create/dev_format" target="_blank" rel="noopener">dev_format</a>：新しいアプリをつくるときの開発フォーマット集</li><li><a href="https://github.com/Ben-Kei-create/rhymegolf" target="_blank" rel="noopener">rhymegolf</a>：韻でとぶゴルフ「ライムゴルフ」</li><li><a href="https://github.com/Ben-Kei-create/AoOniTan" target="_blank" rel="noopener">AoOniTan</a>：OniTan の新シリーズの準備</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/01(日)　[ゲーム]</div>
+<h3>彗星の上の RPG</h3>
+<ul class="r-list"><li>こわれかけた巨大な彗星の上で暮らす人々の RPG を構想。村から世界へ広がる物語、キャラクターの名前、世界観</li><li>Godot や Blender でのマップ・キャラクターづくり、歩くアニメーションも検討</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/11/01(日)　[5本同時]</div>
+<h3>アプリページを5本まとめて追加</h3>
+<ul>
+        <li>紙を引き出して読む物語アプリ <a href="/apps/paperstory/">PaperStory</a></li>
+        <li><a href="/apps/beerquiz/">ビール雑学クイズ</a></li>
+        <li>世界の7人の選択をたどるMac向け物語ゲーム <a href="/apps/terra/">TERRA</a></li>
+        <li>名作文学を感情で読む <a href="/apps/yomuemo/">よむエモ</a>（AdMob導入にあわせてポリシー更新）</li>
+        <li>ドラムの合図で読み上げる <a href="/apps/heydrum/">ヘイドラム</a></li>
+      </ul>
+
+</div><a name="m202610" id="m202610"></a><h2 class="r-h">2026年10月</h2><div class="r-diary-entry">
+<div class="d">■ 2026年10月末　[企画]</div>
+<h3>AI がゲームを遊ぶ映像に、実況と編集を付ける</h3>
+<ul class="r-list"><li>AI が遊んだゲームの映像に、実況と編集を自動で付ける案を検討</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/29(木)　[ゲーム]</div>
+<h3>横画面の探索ゲームを設計</h3>
+<ul class="r-list"><li>横画面・固定カメラ・片手で遊べる脱出／探索ゲーム。スワイプやタップでの移動、アイテムのストックなど操作を検討</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/27(火)　[企画]</div>
+<h3>GitHub の過去作品を棚卸し</h3>
+<ul class="r-list"><li>これまで GitHub に置いてきたものを調べて、使い回せる作品を分類（<a href="/bookmarks/">ブックマークブース</a>の github コマンドで概要が見られます）</li></ul><p>新しくつくるだけでなく、<b>これまでつくったものを見直して生かす</b>方針に切りかわった日。C-Log の復活もこの日に決めました。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/27(火)　[アプリ]</div>
+<h3>C-Log、復活へ</h3>
+<ul class="r-list"><li>2022〜2023年につくった映画レビューサイト「C-Log」を、iPhone アプリとしてつくり直す企画をスタート（Web 版は<a href="/movie/">映画ブース</a>）</li><li>ホーム画面のデザイン案をいくつか出して方向を決定。実装は Claude、レビューと画像は Codex</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/27(火)　[リリース]</div>
+<h3>「HeyDrum！」がApp Storeで公開</h3>
+<p>「音を鳴らす」と「文字を読み上げる」だけに絞った、とてもシンプルなアプリ。同じ日、<a href="/apps/linatex/">LinaTeX</a>のサイトページと app-ads.txt も整備しました。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/25(日)　[アプリ]</div>
+<h3>Safe Eye と PageMint の設計</h3>
+<ul class="r-list"><li>Safe Eye：Mac のカメラを iPhone から見られるアプリを設計。QR で登録、PIN、Face ID、使える端末の制限</li><li>料金は Basic・Pro のサブスク案と、見られる時間の上限を整理。通信の費用は WebRTC で抑える案</li><li>PageMint：画像を固定レイアウトの電子書籍（EPUB）にする Mac アプリ。SwiftUI で画面デザインをつくり、取りこみ・並べかえ・最適化・EPUB 書き出しの詳細設計書を依頼</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/25(日)　[サイト]</div>
+<h3>/apps/ を新設。最初の1本は「ドパリカ！」</h3>
+<p>アプリ紹介・サポート・プライバシーポリシーをまとめる場所をサイト内に作りました。中学理科の2択クイズ<a href="/apps/doparika/">ドパリカ！</a>はスクショやランク画像を圧縮して約0.9MBに。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/19(月)　[アプリ]</div>
+<h3>ヘイドラムと rhythmCoding の企画</h3>
+<ul class="r-list"><li><a href="/apps/heydrum/">ヘイドラム</a>：ドラム・金属音・ロボット風の女性の声を鳴らす、シンプルな iPhone アプリを企画</li><li>Swift での実装を前提に、くわしい設計と処理の流れを整理。実装は Claude、レビューは Codex の分担</li><li>rhythmCoding：コードを操作して音楽をつくる DJ アプリを構想。片手操作、画面分割、音のデータの見せ方を検討</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/17(土)　[ドパリカ！]</div>
+<h3>本番用の山の背景10枚を制作。10枚で1本の巨大な地層世界に</h3>
+<p><a href="/apps/doparika/">ドパリカ！</a>の本番用の山の背景を、画像生成で10枚つくりました。最初の版は「地中なのに突然空がある」「上下の地層がつながらない」などの問題があったので、方針から作り直しました。</p><ul class="r-list"><li>10枚を縦に並べると、1本の巨大な世界になる（ファイルは10枚のまま）</li><li>上端と下端の岩の質・色・地層を、次の画像へ自然につなげる</li><li>空が見えるのは最上部だけ。地下に入ったら空は出さない</li><li>表土 → 砂礫 → 地層 → 化石 → 褶曲 → 断層 → 火成岩 → 溶岩 → 巨大岩盤 と進んでいく</li><li>スマホの横幅に合わせて、できるだけ縦長に</li></ul><p>これでドパリカ！は、ただの理科の4択アプリではなく、<b>「問題を解く → XP が増える → 背景の世界を進む → 新しい問題を集める」</b>という3本柱が固まりました。最初のリリースは「山・地層／Lv.1〜30／2択」。次は、背景10枚の差し替え → 縦の世界の実装確認 → レビュー・QA → 修正、と進めます。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/17(土)　[ドパリカ！]</div>
+<h3>背景の進み方を作り直す（XP・レベルと連動）</h3>
+<p>最初は「1問正解 → 次の背景へ」という作りでした。でもこれだと、5問全問正解で5つ進み、次に始めるとレベルの位置に戻ってしまう問題が出てきました。そこで仕様を変更しました。</p><ul class="r-list"><li>背景の位置を、累積 XP・レベルと同期させる</li><li>「本当に到達した位置」と「演出上の今の位置」を分けて持つ</li><li>考えている間・不正解・時間切れでは、演出上の位置だけ後ろに下がる（XP は減らない）</li><li>正解すると XP が増えて、本当の到達位置まで勢いよく上昇</li><li>10枚の画像は「10問分」ではなく、Lv.1〜30を通して進む1本の地層世界としてあつかう</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/17(土)　[ドパリカ！]</div>
+<h3>山の背景を実際の画像に差し替え</h3>
+<p>山ステージの背景10枚を、実際の画像に差し替えました。</p><ul class="r-list"><li>section_01〜section_10 として管理</li><li>Swift のコードを変えずに、画像だけ入れかえられる作り</li><li>画像がないときは、コードで描いた背景に切りかわる</li><li>クイズ画面の後ろで地層の背景が動くことを Simulator で確認</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/17(土)　[ドパリカ！]</div>
+<h3>画面と背景の演出を具体化。AI 3人体制で開発スタート</h3>
+<p>問題パネルの後ろで、背景が縦にスクロールする方式にしました。参考にしたのは、アトラクションの「垂直に加速する感じ」。ただし怖い演出は使いません。</p><ul class="r-list"><li>正解すると、ゆっくり → 急加速 → 減速、と上昇</li><li>不正解だと背景が後退</li><li>考えている間も、時間とともに少しずつ後退（制限時間つき）</li><li>山＝地層、空＝大気圏から宇宙、海＝海面から深海。それぞれ長い縦の世界にする</li><li>各ステージに10種類くらいの背景を用意する</li></ul><p>開発の分担も決めました。<b>ChatGPT</b>＝仕様・設計・指示、<b>Claude Code</b>＝Swift／SwiftUI の実装、<b>Codex</b>＝レビュー・QA。さっそく仮の画像で、アプリアイコン・ホーム背景・山の背景10枚を組みこみました。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/16(金)　[ドパリカ！]</div>
+<h3>ドパリカ！の基本の仕様を固めた</h3>
+<p>中学理科アプリの名前を「<a href="/apps/doparika/">ドパリカ！</a>」に決定。iPhone 専用・SwiftUI でつくります。ねらいは高校入試の「大問1」対策です。</p><ul class="r-list"><li>Lv.1〜30＝山（2択）、Lv.31〜60＝空（3択）、Lv.61〜100＝海（4択）</li><li>レベルは「ステージ」ではなく、自分の累積 XP のレベル。自分では選べない</li><li>1セット5問。復習でも XP がもらえる</li><li>前のレベルで間違えた問題を優先して出す。間違いがなくても、最低2問は復習を混ぜる</li><li>問題の総数は見せない</li><li>最初のリリースは Lv.1〜30（山）まで</li><li>Lv.31以降は、山のランダム復習もできる（XP は半分）</li><li>「問題蒐集」：山・空・海のタブ。まだ出会っていない問題は「????」、一度解いた問題は問題文と答えを見られる</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/15(木)　[アプリ]</div>
+<h3>理科の Web サイトを iPhone アプリに</h3>
+<ul class="r-list"><li>既存の理科サイト「RikaRikaStudy」を、Swift の iPhone アプリにする方針を決めた。リポジトリと基本設計書を整理</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/15(木)　[リリース]</div>
+<h3>「AWSTUDY(CLF)」がApp Storeで公開</h3>
+<p>AWSの基礎を学ぶシンプルな2択クイズ。3ステージ×20問、回答ごとにポイント解説。<a href="https://apps.apple.com/jp/app/id6819971113" target="_blank" rel="noopener">App Store</a></p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/14(水)　[ゲーム]</div>
+<h3>Toiret の画像素材と、ドパリカ！の最初の設計</h3>
+<ul class="r-list"><li>3D脱出ゲーム「Toiret」の素材づくり：ジャズのレコード、お酒のラベル、部屋の飾りなど</li><li>素材を GitHub に追加。回帰テスト22件が通ったことを確認</li><li><a href="/apps/doparika/">ドパリカ！</a>（中学理科・高校入試対策）の基本の仕様とデザインを検討。紙の質感、選択問題、学び方の流れ</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/14(水)　[リリース]</div>
+<h3>「イオンステップ」がApp Storeで公開</h3>
+<p>反応前と反応後の物質を選び、係数と電子を加えて反応式を組み立てる、高校化学の学習アプリ。<a href="/apps/ionstep/">アプリページ</a></p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/12(月)　[開発環境]</div>
+<h3>Gemini CLI を入れてみた</h3>
+<ul class="r-list"><li>インストールしたものの「command not found」が出て、原因を確認中</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/07〜09　[企画]</div>
+<h3>出版・動画・教育・アプリをどう組み合わせるか</h3>
+<ul class="r-list"><li>電子出版・動画・教育コンテンツを組み合わせた成長の作戦をつくった</li><li>AI・コンテンツ制作・アプリ開発をあわせた方針を整理</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/09(金)　[Kindle]</div>
+<h3>4冊ぶんの画像を一気に。Wonderloom の作戦も</h3>
+<ul class="r-list"><li>『30秒で読む ギルガメッシュ 第一部』：最初の10枚から順に生成</li><li>『30秒で読む ニルスのふしぎな旅』：挿絵と目次の画像</li><li>『30秒で読む 良い意味でヤバいチバ』：23点を少しずつ制作</li><li>『30秒で読む 地底旅行』：11枚目以降も順に生成</li><li>ブランド「Wonderloom」で、漫画づくりと紙の本づくりの流れについて作戦を考えはじめた</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/08(木)　[Kindle]</div>
+<h3>『30秒で読む 海底二万里』の画像</h3>
+<ul class="r-list"><li>表紙・背景・アイコン・全面イラストなどを制作</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026年10月　[GitHub]</div>
+<h3>GitHub の記録（2026年10月）：justtodo・awssyudy・reactionEquationほか</h3>
+<p>この月に GitHub でつくりはじめたもの（9個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/justtodo" target="_blank" rel="noopener">justtodo</a>：シンプルな ToDo アプリ</li><li><a href="https://github.com/Ben-Kei-create/awssyudy" target="_blank" rel="noopener">awssyudy</a>：AWS の2択クイズ</li><li><a href="https://github.com/Ben-Kei-create/reactionEquation" target="_blank" rel="noopener">reactionEquation</a>：化学反応式のアプリの試作</li><li><a href="https://github.com/Ben-Kei-create/toireshelter" target="_blank" rel="noopener">toireshelter</a>：ユニットバスから脱出する3Dゲーム「Toiret」（Godot）</li><li><a href="https://github.com/Ben-Kei-create/rikarikastudy_app" target="_blank" rel="noopener">rikarikastudy_app</a>：理科クイズアプリ「ドパリカ！」</li><li><a href="https://github.com/Ben-Kei-create/heydrum" target="_blank" rel="noopener">heydrum</a>：「HeyDrum！」</li><li><a href="https://github.com/Ben-Kei-create/heydrum-site" target="_blank" rel="noopener">heydrum-site</a>：HeyDrum！の紹介ページ</li><li><a href="https://github.com/Ben-Kei-create/Pageminit" target="_blank" rel="noopener">Pageminit</a>：電子書籍づくりツール「PageMint」</li><li><a href="https://github.com/Ben-Kei-create/toirestory" target="_blank" rel="noopener">toirestory</a>：巻紙で『走れメロス』を読む「PaperStory」</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/04(日)　[Kindle]</div>
+<h3>水滸伝と鏡の国のアリス。「1プロンプト＝1枚」を徹底</h3>
+<ul class="r-list"><li>『30秒で読む 水滸伝』の画像を制作</li><li>いくつもの場面を1枚にまとめず、<b>1つの場面を1枚の画像</b>にするルールを徹底（本に組みこみやすくするため）</li><li>『鏡の国のアリス』の YouTube サムネイル用に、チェス盤がモチーフの画像を制作</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/04(日)　[開発環境]</div>
+<h3>Mac で VOICEVOX を起動する</h3>
+<ul class="r-list"><li>macOS の安全機能（Gatekeeper）で起動が止められる件と、ターミナルからの起動方法を調べた</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/10/03(土)　[Kindle]</div>
+<h3>『30秒で読む オズの魔法使い』の挿絵</h3>
+<ul class="r-list"><li>11枚目からの挿絵の生成を続けた</li></ul>
+
+</div><a name="m202609" id="m202609"></a><h2 class="r-h">2026年9月</h2><div class="r-diary-entry">
+<div class="d">■ 2026/09/29(火)　[画像]</div>
+<h3>水彩の「半透明ハイキング」コレクション</h3>
+<ul class="r-list"><li>Etsy 向けに、水彩画風の幻想的なハイキングの絵を生成</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/09/28(月)　[Kindle]</div>
+<h3>『30秒で読む フランケンシュタイン』の画像</h3>
+<ul class="r-list"><li>日本語版・海外版の表紙をふくむ、全27点の生成を指示</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/09/26(土)　[Kindle]</div>
+<h3>ゴッホとラーマーヤナの画像</h3>
+<ul class="r-list"><li>『ゴッホ、ローヌ川に星を描く』『ラーマーヤナ 第二部・第三部』の表紙・目次・背景・挿絵を制作</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/09/25(金)　[Kindle]</div>
+<h3>塗り絵の本「A Witch's Year」</h3>
+<ul class="r-list"><li>魔女の世界がテーマの塗り絵。表紙・裏表紙・タイトルとサブタイトルのデザインをつくり、中の絵を順に生成</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/09/23(水)　[画像]</div>
+<h3>海外向けの画像作品「Ruined World Girl」</h3>
+<ul class="r-list"><li>Etsy 向けの画像シリーズを、プロンプトを使って生成</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026年9月中旬　[Kindle]</div>
+<h3>本を YouTube Shorts・note・BOOTH にも</h3>
+<ul class="r-list"><li>電子書籍に加えて、YouTube Shorts・<a href="/note/">note</a>・BOOTH へ広げる準備</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/09/13(日)　[Kindle]</div>
+<h3>KDP 自動入力のハンズオン資料</h3>
+<ul class="r-list"><li>KDP 自動入力ツールの解説と、手を動かして学べる資料を制作</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/09/03〜08　[Kindle]</div>
+<h3>Kindle 以外の売り場を広げる</h3>
+<ul class="r-list"><li>Kindle 以外で売る方法を研究</li><li>EPUB 形式と、KDP セレクト（独占）の条件を調査</li><li>Apple Books で有料の本を配信できるよう手続き</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026年9月　[GitHub]</div>
+<h3>GitHub の記録（2026年9月）：makebook</h3>
+<p>この月に GitHub でつくりはじめたもの（1個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/makebook" target="_blank" rel="noopener">makebook</a>：電子書籍（EPUB）を自動で組み立てるツール</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/09/02(水)　[Kindle]</div>
+<h3>KDP 自動入力が、原稿と表紙のアップロードに対応</h3>
+<ul class="r-list"><li>KDP 自動入力ツールを改良して、原稿と表紙のアップロードまでできるように</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/09/01(火)　[Kindle]</div>
+<h3>KDP 自動入力ツールを改良</h3>
+<ul class="r-list"><li>CSV の項目、AI 生成の申告、シリーズの巻数、カテゴリ選択などの処理を調整</li></ul>
+
+</div><a name="m202608" id="m202608"></a><h2 class="r-h">2026年8月</h2><div class="r-diary-entry">
+<div class="d">■ 2026年8月末　[学習]</div>
+<h3>AWS の勉強</h3>
+<ul class="r-list"><li>AWS のクラウドサービスと資格試験の勉強をはじめた</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/08/26(水)　[企画]</div>
+<h3>つくったものを日記とポートフォリオに集める</h3>
+<ul class="r-list"><li>これまでの開発・制作を、日記やポートフォリオにまとめる仕組みを構想（この開発日記につながっています）</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/08/24(月)　[Kindle]</div>
+<h3>画像のファイル名を CSV で一括管理</h3>
+<ul class="r-list"><li>本に使う画像のファイル名を、CSV でまとめて管理するツールを試作</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/08/24(月)　[Kindle]</div>
+<h3>KDP の入力を自動化するツールをつくりはじめた</h3>
+<ul class="r-list"><li>Kindle 本の情報を CSV にまとめて、KDP の画面に一括で入力する仕組みを Python と Playwright で検討</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/08/12(水)　[Kindle]</div>
+<h3>著作権の切れた文学作品を電子書籍に</h3>
+<ul class="r-list"><li>パブリックドメインの文学作品を、翻訳して電子書籍にする方法を研究</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026年8月　[GitHub]</div>
+<h3>GitHub の記録（2026年8月）：Luze・FUMIBRO</h3>
+<p>この月に GitHub でつくりはじめたもの（2個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/luze" target="_blank" rel="noopener">luze</a>：個人事業主の経理準備アプリ「Luze」（Mac）</li><li><a href="https://github.com/Ben-Kei-create/fumibro" target="_blank" rel="noopener">fumibro</a>：作品をまとめるサイト「FUMIBRO」</li></ul>
+
+</div><a name="m202607" id="m202607"></a><h2 class="r-h">2026年7月</h2><div class="r-diary-entry">
+<div class="d">■ 2026年7月　[GitHub]</div>
+<h3>GitHub の記録（2026年7月）：moneytimes・Poco</h3>
+<p>この月に GitHub でつくりはじめたもの（2個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/moneytimes" target="_blank" rel="noopener">moneytimes</a>：Wonderloom の展開を管理するダッシュボード</li><li><a href="https://github.com/Ben-Kei-create/Pocket" target="_blank" rel="noopener">Pocket</a>：感想をフキダシで届けるアプリ「Poco」</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/07/19(日)　[画像]</div>
+<h3>画像の二次利用と、ストック素材の研究</h3>
+<ul class="r-list"><li>画像の二次利用・クレジット・売り方を検討</li><li>Adobe Stock で AI 生成画像を売るための条件を調査</li><li>ほかのアプリを使いながら答えられる、ミニ調査アプリを構想</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/07/05(日)　[Kindle]</div>
+<h3>アプリ量産の作戦と、Kindle 出版のはじまり</h3>
+<ul class="r-list"><li>SwiftUI のアプリを短い期間でたくさん出す作戦を研究</li><li>市場の大きさ・競合・利益率で、つくる候補を選ぶ方法を設計</li><li>Kindle Create で電子書籍づくりに着手。『30秒で読む イソップ物語』の KDP 登録を進めた（いまの<a href="/books/">ドパ読！</a>のはじまり）</li></ul>
+
+</div><a name="m202606" id="m202606"></a><h2 class="r-h">2026年6月</h2><div class="r-diary-entry">
+<div class="d">■ 2026/06/16(火)　[リリース]</div>
+<h3>「PokePhysics」と「LinaTeX」を同日公開</h3>
+<p>高校物理の公式をすばやく確認できる<a href="https://apps.apple.com/jp/app/id6778082145" target="_blank" rel="noopener">PokePhysics</a>と、Linuxコマンドを楽しく学べる<a href="/apps/linatex/">LinaTeX</a>。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026/06/07(日)　[リリース]</div>
+<h3>漢検準1級アプリ「OniTan」を公開</h3>
+<p>10ジャンルの問題で漢字検定準1級の合格をめざす本格学習アプリ。<a href="/apps/onitan/">アプリページ</a></p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026年6月　[GitHub]</div>
+<h3>GitHub の記録（2026年6月）：TERRA・pythonsta・よむエモほか</h3>
+<p>この月に GitHub でつくりはじめたもの（4個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/changetheworld" target="_blank" rel="noopener">changetheworld</a>：6人の物語を生きるパズル「TERRA」（Mac）</li><li><a href="https://github.com/Ben-Kei-create/pythonsta" target="_blank" rel="noopener">pythonsta</a>：Python の学習アプリ</li><li><a href="https://github.com/Ben-Kei-create/emoyomi" target="_blank" rel="noopener">emoyomi</a>：読書アプリ「よむエモ」</li><li><a href="https://github.com/Ben-Kei-create/zayping" target="_blank" rel="noopener">zayping</a>：タイピングアプリ「Zayping」</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026年6月　[Web]</div>
+<h3>家計簿の Web ツール</h3>
+<ul class="r-list"><li>Web で使える家計簿ツールを検討</li></ul>
+
+</div><a name="m202605" id="m202605"></a><h2 class="r-h">2026年5月</h2><div class="r-diary-entry">
+<div class="d">■ 2026/05/30(土)　[初リリース]</div>
+<h3>はじめてのApp Storeリリース「beerQuiz」</h3>
+<p>注ぎ方・スタイル・醸造方法を初級〜上級の125問で学ぶビール雑学クイズ。ここからアプリづくりが加速しました。</p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026年5月　[GitHub]</div>
+<h3>GitHub の記録（2026年5月）：Git_Study・bookmark・MARUBATUほか</h3>
+<p>この月に GitHub でつくりはじめたもの（7個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/Git_Study" target="_blank" rel="noopener">Git_Study</a>：Git の勉強</li><li><a href="https://github.com/Ben-Kei-create/bookmark" target="_blank" rel="noopener">bookmark</a>：ブックマーク管理の iPhone アプリ</li><li><a href="https://github.com/Ben-Kei-create/MARUBATU" target="_blank" rel="noopener">MARUBATU</a>：○×クイズアプリ</li><li><a href="https://github.com/Ben-Kei-create/psqlsta" target="_blank" rel="noopener">psqlsta</a>：PostgreSQL の学習アプリ</li><li><a href="https://github.com/Ben-Kei-create/todayRakugo" target="_blank" rel="noopener">todayRakugo</a>：今日の落語アプリ</li><li><a href="https://github.com/Ben-Kei-create/springsta" target="_blank" rel="noopener">springsta</a>：Spring の学習アプリ「springsta」</li><li><a href="https://github.com/Ben-Kei-create/PokePhysics" target="_blank" rel="noopener">PokePhysics</a>：物理パズルアプリ「PokePhysics」</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026年5月　[アプリ]</div>
+<h3>落語の紙芝居アプリと springsta</h3>
+<ul class="r-list"><li>落語を紙芝居のように紹介するアプリを企画</li><li>Spring の学習アプリ「springsta」を制作</li></ul>
+
+</div><a name="m202604" id="m202604"></a><h2 class="r-h">2026年4月</h2><div class="r-diary-entry">
+<div class="d">■ 2026年4月　[GitHub]</div>
+<h3>GitHub の記録（2026年4月）：study-LLLM・TaxSuite・javastaほか</h3>
+<p>この月に GitHub でつくりはじめたもの（11個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/study-LLLM" target="_blank" rel="noopener">study-LLLM</a>：LLM の勉強</li><li><a href="https://github.com/Ben-Kei-create/TaxSuite" target="_blank" rel="noopener">TaxSuite</a>：税金の試算ツール</li><li><a href="https://github.com/Ben-Kei-create/javasta" target="_blank" rel="noopener">javasta</a>：Java の学習アプリ「javasta」</li><li><a href="https://github.com/Ben-Kei-create/LinaTeX" target="_blank" rel="noopener">LinaTeX</a>：Linux コマンド学習アプリ「LinaTeX」</li><li><a href="https://github.com/Ben-Kei-create/OhClock" target="_blank" rel="noopener">OhClock</a>：時間の単位を変えられる時計アプリ</li><li><a href="https://github.com/Ben-Kei-create/redsheet" target="_blank" rel="noopener">redsheet</a>：赤シート暗記アプリ</li><li><a href="https://github.com/Ben-Kei-create/janmori" target="_blank" rel="noopener">janmori</a>：麻雀の練習アプリの試作</li><li><a href="https://github.com/Ben-Kei-create/GitSTAR" target="_blank" rel="noopener">GitSTAR</a>：Git を学ぶアプリ</li><li><a href="https://github.com/Ben-Kei-create/Eureka-s-Love" target="_blank" rel="noopener">Eureka-s-Love</a>：ノベルゲームの試作</li><li><a href="https://github.com/Ben-Kei-create/Electromagnetism-for-High-School-Students" target="_blank" rel="noopener">Electromagnetism-for-High-School-Students</a>：高校生のための電磁気アプリ</li><li><a href="https://github.com/Ben-Kei-create/mathprocess" target="_blank" rel="noopener">mathprocess</a>：中学数学アプリ「解け√ルート」</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026年4月　[アプリ]</div>
+<h3>LinaTeX のビルド成功、日本語学習アプリの研究</h3>
+<ul class="r-list"><li>「<a href="/apps/linatex/">LinaTeX</a>」の開発が進み、ビルドに成功</li><li>外国人向けの日本語学習アプリで、どう差をつけるか研究</li><li>Swift で 3D ゲームや 2D ドット絵 RPG がつくれるか調査</li><li>税金の試算ツール「TaxSuite」を検討</li></ul>
+
+</div><a name="m202603" id="m202603"></a><h2 class="r-h">2026年3月</h2><div class="r-diary-entry">
+<div class="d">■ 2026/03/22(日)　[はじまり]</div>
+<h3>GiveTex 開設。記事6本を公開</h3>
+<p>AIチャットボット比較、理科×AI、プログラミング学習の選び方、AI画像生成、ブログ収益化、AI議事録ツール。<a href="/#articles">記事一覧</a></p>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026年3月　[GitHub]</div>
+<h3>GitHub の記録（2026年3月）：SenseiBase・Cocktail-Notes・rikarikastudyほか</h3>
+<p>この月に GitHub でつくりはじめたもの（9個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/SenseiBase" target="_blank" rel="noopener">SenseiBase</a>：先生向けサイトの試作（Next.js）</li><li><a href="https://github.com/Ben-Kei-create/Cocktail-Notes" target="_blank" rel="noopener">Cocktail-Notes</a>：カクテルのメモ帳</li><li><a href="https://github.com/Ben-Kei-create/rikarikastudy" target="_blank" rel="noopener">rikarikastudy</a>：中学理科の一問一答サイト。のちのドパリカ！のもと</li><li><a href="https://github.com/Ben-Kei-create/Mumumu" target="_blank" rel="noopener">Mumumu</a>：Next.js の試作</li><li><a href="https://github.com/Ben-Kei-create/ButuButu" target="_blank" rel="noopener">ButuButu</a>：高校物理の学習サイトの土台</li><li><a href="https://github.com/Ben-Kei-create/7-77" target="_blank" rel="noopener">7-77</a>：数字だけでつながる SNS の試作「7:77」</li><li><a href="https://github.com/Ben-Kei-create/ButugiriButuri" target="_blank" rel="noopener">ButugiriButuri</a>：教科書みたいに読める物理学サイト</li><li><a href="https://github.com/Ben-Kei-create/GunmaEscapeVer2" target="_blank" rel="noopener">GunmaEscapeVer2</a>：ピクセルアート RPG「群馬県からの脱出」</li><li><a href="https://github.com/Ben-Kei-create/GiveTeX" target="_blank" rel="noopener">GiveTeX</a>：このサイト GiveTex</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026年3月　[企画]</div>
+<h3>漢字アプリのデザインと、自動でまわる仕組みの比較</h3>
+<ul class="r-list"><li>漢字学習アプリのアイコンや商品デザインを研究</li><li>Kindle・アプリ・動画・オンライン教材を、自動化しやすさで比べた</li></ul>
+
+</div><a name="m202602" id="m202602"></a><h2 class="r-h">2026年2月</h2><div class="r-diary-entry">
+<div class="d">■ 2026年2月　[GitHub]</div>
+<h3>GitHub の記録（2026年2月）：beer_Server・beer_Server_Sift・jumponほか</h3>
+<p>この月に GitHub でつくりはじめたもの（13個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/beer_Server" target="_blank" rel="noopener">beer_Server</a>：ビール雑学クイズ</li><li><a href="https://github.com/Ben-Kei-create/beer_Server_Sift" target="_blank" rel="noopener">beer_Server_Sift</a>：ビール雑学クイズ（SwiftUI 版）</li><li><a href="https://github.com/Ben-Kei-create/jumpon" target="_blank" rel="noopener">jumpon</a>：ジャンプアクションの試作</li><li><a href="https://github.com/Ben-Kei-create/Project-FUTTO" target="_blank" rel="noopener">Project-FUTTO</a>：Swift の試作「FUTTO」</li><li><a href="https://github.com/Ben-Kei-create/MathGraphLab" target="_blank" rel="noopener">MathGraphLab</a>：数学のグラフを動かして学ぶアプリ</li><li><a href="https://github.com/Ben-Kei-create/MathGraphLab2" target="_blank" rel="noopener">MathGraphLab2</a>：MathGraphLab の作り直し</li><li><a href="https://github.com/Ben-Kei-create/soloMeet" target="_blank" rel="noopener">soloMeet</a>：自分との作戦会議アプリ「ソロ会議」</li><li><a href="https://github.com/Ben-Kei-create/uzaoCalculator" target="_blank" rel="noopener">uzaoCalculator</a>：計算機アプリ「UzaCal」の試作</li><li><a href="https://github.com/Ben-Kei-create/NeoOthello" target="_blank" rel="noopener">NeoOthello</a>：オセロ風ゲームの試作</li><li><a href="https://github.com/Ben-Kei-create/jumponVer2" target="_blank" rel="noopener">jumponVer2</a>：ジャンプアクション Ver.2</li><li><a href="https://github.com/Ben-Kei-create/BookFlow" target="_blank" rel="noopener">BookFlow</a>：読書記録アプリの試作</li><li><a href="https://github.com/Ben-Kei-create/MathGraphLabVer2.0" target="_blank" rel="noopener">MathGraphLabVer2.0</a>：MathGraphLab Ver.2.0</li><li><a href="https://github.com/Ben-Kei-create/GUNMABOND" target="_blank" rel="noopener">GUNMABOND</a>：Flutter で群馬のアプリ</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026年2月　[企画]</div>
+<h3>ショートカットキーのゲームと、理数系アプリ</h3>
+<ul class="r-list"><li>Mac・Windows のショートカットキーを覚えるゲームを設計</li><li>物理・数学の学習アプリを構想</li></ul>
+
+</div><a name="m202601" id="m202601"></a><h2 class="r-h">2026年1月</h2><div class="r-diary-entry">
+<div class="d">■ 2026/01/02(金)　[ゲーム]</div>
+<h3>Unity のサイコロゲームと、AI でつくるゲーム開発</h3>
+<ul class="r-list"><li>Unity でサイコロゲームを企画。コードやオブジェクトを AI につくらせて、手作業を減らす方法を考えた</li><li>Unity 以外のエンジンも候補に入れて、プロンプト中心でゲームをつくって売るまでの流れを検討</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026年1月　[GitHub]</div>
+<h3>GitHub の記録（2026年1月）：積み立てNISAN・GunmaEscape・OniTan</h3>
+<p>この月に GitHub でつくりはじめたもの（3個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/tumitatenisa" target="_blank" rel="noopener">tumitatenisa</a>：AI に全部つくらせる落ち物ゲーム「積み立てNISAN」</li><li><a href="https://github.com/Ben-Kei-create/GunmaEscape" target="_blank" rel="noopener">GunmaEscape</a>：群馬県からの脱出（React＋Phaser 版）</li><li><a href="https://github.com/Ben-Kei-create/OniTan" target="_blank" rel="noopener">OniTan</a>：漢検準一級アプリ「OniTan」。242回コミット</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2026年1月　[企画]</div>
+<h3>個人開発でどう続けるか</h3>
+<ul class="r-list"><li>Web と iOS アプリで、つくる手間や費用を比べた</li><li><b>実装は AI にまかせて、自分は企画と判断をする</b>体制を考えはじめた</li></ul>
+
+</div><a name="m202512" id="m202512"></a><h2 class="r-h">2025年12月</h2><div class="r-diary-entry">
+<div class="d">■ 2025/12/24(水)　[企画]</div>
+<h3>偉人カードゲームの構想</h3>
+<ul class="r-list"><li>偉人の知識が読める読み物と、「アルゴ」のような頭脳戦を組み合わせたカードゲーム</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2025年12月　[GitHub]</div>
+<h3>GitHub の記録（2025年12月）：idoleCards</h3>
+<p>この月に GitHub でつくりはじめたもの（1個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/idoleCards" target="_blank" rel="noopener">idoleCards</a>：架空アイドルのカードアプリ</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2025/12/15(月)　[企画]</div>
+<h3>架空アイドルのカードアプリを考えた</h3>
+<ul class="r-list"><li>1日1枚、ランダムにカードが出る</li><li>広告を見るともう1回引ける</li><li>集めたカードは保存できる（10枚まで。課金で20枚に、いらないカードは削除）</li></ul>
+
+</div><a name="m202511" id="m202511"></a><h2 class="r-h">2025年11月</h2><div class="r-diary-entry">
+<div class="d">■ 2025年11月　[GitHub]</div>
+<h3>GitHub の記録（2025年11月）：MakeShorts・MakeShorts_Zap1</h3>
+<p>この月に GitHub でつくりはじめたもの（2個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/MakeShorts" target="_blank" rel="noopener">MakeShorts</a>：偉人シリーズのショート動画を自動生成</li><li><a href="https://github.com/Ben-Kei-create/MakeShorts_Zap1" target="_blank" rel="noopener">MakeShorts_Zap1</a>：ショート動画づくりの自動化の実験</li></ul>
+
+</div><a name="m202509" id="m202509"></a><h2 class="r-h">2025年9月</h2><div class="r-diary-entry">
+<div class="d">■ 2025年9月ごろ　[企画]</div>
+<h3>返信や文章づくりを手伝う AI ツール</h3>
+<ul class="r-list"><li>AI で返信や文章をつくるツールを構想</li></ul>
+
+</div><a name="m202508" id="m202508"></a><h2 class="r-h">2025年8月</h2><div class="r-diary-entry">
+<div class="d">■ 2025年8月　[GitHub]</div>
+<h3>GitHub の記録（2025年8月）：エンドロールからの脱出・Guunn・pixcel_quest_academiaほか</h3>
+<p>この月に GitHub でつくりはじめたもの（12個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/Escape-from-the-End-Credits" target="_blank" rel="noopener">Escape-from-the-End-Credits</a>：「エンドロールからの脱出」ゲームの試作</li><li><a href="https://github.com/Ben-Kei-create/Guunn" target="_blank" rel="noopener">Guunn</a>：Unity のガンアクションの試作</li><li><a href="https://github.com/Ben-Kei-create/pixcel_quest_academia" target="_blank" rel="noopener">pixcel_quest_academia</a>：Unity のドット絵 RPG の試作</li><li><a href="https://github.com/Ben-Kei-create/PythonStudy" target="_blank" rel="noopener">PythonStudy</a>：Python の勉強</li><li><a href="https://github.com/Ben-Kei-create/sqlStudy" target="_blank" rel="noopener">sqlStudy</a>：SQL の勉強</li><li><a href="https://github.com/Ben-Kei-create/C-study" target="_blank" rel="noopener">C-study</a>：C# の勉強（つづき）</li><li><a href="https://github.com/Ben-Kei-create/Physics-site-article-creation" target="_blank" rel="noopener">Physics-site-article-creation</a>：物理サイトの記事づくり</li><li><a href="https://github.com/Ben-Kei-create/altuber" target="_blank" rel="noopener">altuber</a>：AI が配信でしゃべる AITuber</li><li><a href="https://github.com/Ben-Kei-create/short-news-edu-automation" target="_blank" rel="noopener">short-news-edu-automation</a>：ニュースから教育ショート動画を自動でつくる仕組み</li><li><a href="https://github.com/Ben-Kei-create/ClassroomAI" target="_blank" rel="noopener">ClassroomAI</a>：教室で使う AI アプリの試作</li><li><a href="https://github.com/Ben-Kei-create/oni-tan-app-info" target="_blank" rel="noopener">oni-tan-app-info</a>：OniTan の紹介ページ</li><li><a href="https://github.com/Ben-Kei-create/TeachClear" target="_blank" rel="noopener">TeachClear</a>：授業を手伝うアプリの試作</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2025年8月　[アプリ]</div>
+<h3>OniTan の設計と、AI で教育を手伝う仕組み</h3>
+<ul class="r-list"><li>漢字学習アプリ「<a href="/apps/onitan/">OniTan</a>」を設計して GitHub で管理</li><li>デジタル断捨離を手伝う iPhone アプリを企画・設計</li><li>スマホから AI 開発ツールを使う方法を調査</li><li>AI で教育ニュースの動画を自動でつくる仕組みを試作</li><li>チャット・復習・進み具合の管理ができる教育 AI を企画</li></ul>
+
+</div><a name="m202507" id="m202507"></a><h2 class="r-h">2025年7月</h2><div class="r-diary-entry">
+<div class="d">■ 2025年7月　[GitHub]</div>
+<h3>GitHub の記録（2025年7月）：Myblog・ainikki・Millほか</h3>
+<p>この月に GitHub でつくりはじめたもの（5個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/Myblog" target="_blank" rel="noopener">Myblog</a>：PHP でブログ</li><li><a href="https://github.com/Ben-Kei-create/ainikki" target="_blank" rel="noopener">ainikki</a>：PHP の AI 日記の試作</li><li><a href="https://github.com/Ben-Kei-create/Mill" target="_blank" rel="noopener">Mill</a>：Swift のはじめての試作</li><li><a href="https://github.com/Ben-Kei-create/CalculateSales" target="_blank" rel="noopener">CalculateSales</a>：Java の売上集計プログラム</li><li><a href="https://github.com/Ben-Kei-create/updateForum" target="_blank" rel="noopener">updateForum</a>：Java の掲示板アプリ</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2025年7月　[企画]</div>
+<h3>ネガティブな文をポジティブにする AI メモ帳</h3>
+<ul class="r-list"><li>Python で、書いた文章を前向きな言い方に変える AI メモ帳を企画</li></ul>
+
+</div><a name="m202506" id="m202506"></a><h2 class="r-h">2025年6月</h2><div class="r-diary-entry">
+<div class="d">■ 2025年6月　[GitHub]</div>
+<h3>GitHub の記録（2025年6月）：game</h3>
+<p>この月に GitHub でつくりはじめたもの（1個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/game" target="_blank" rel="noopener">game</a>：ゲームの試作</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2025年6月　[企画]</div>
+<h3>ゲーム実況の YouTube 研究と、開発者ブログの企画</h3>
+<ul class="r-list"><li>YouTube 向けのタイトル・検索対策・サムネイルを研究</li><li>ゲーム開発者向けのブログサイトを企画</li></ul>
+
+</div><a name="m202504" id="m202504"></a><h2 class="r-h">2025年4月</h2><div class="r-diary-entry">
+<div class="d">■ 2025年4月　[GitHub]</div>
+<h3>GitHub の記録（2025年4月）：umbrella lovers</h3>
+<p>この月に GitHub でつくりはじめたもの（1個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/umbrella_lovers" target="_blank" rel="noopener">umbrella_lovers</a>：unity1week 参加作「umbrella lovers」</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2025年4月　[ゲーム]</div>
+<h3>umbrella lovers の素材づくり</h3>
+<ul class="r-list"><li>Unity のゲーム「umbrella lovers」の素材を制作（いまの<a href="/game/">ゲームブース</a>のイチオシ）</li></ul>
+
+</div><a name="m202503" id="m202503"></a><h2 class="r-h">2025年3月</h2><div class="r-diary-entry">
+<div class="d">■ 2025年3月　[GitHub]</div>
+<h3>GitHub の記録（2025年3月）：teacherShareSkills・teachingSharePoint</h3>
+<p>この月に GitHub でつくりはじめたもの（2個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/teacherShareSkills" target="_blank" rel="noopener">teacherShareSkills</a>：先生どうしでスキルを共有するツールの構想</li><li><a href="https://github.com/Ben-Kei-create/teachingSharePoint" target="_blank" rel="noopener">teachingSharePoint</a>：教師向けの共有ツール（Java）</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2025年3月　[Web]</div>
+<h3>Java と React／Vue で Web サイト</h3>
+<ul class="r-list"><li>Java のサーバーと React／Vue の画面を組み合わせたサイトづくりに着手</li></ul>
+
+</div><a name="m202501" id="m202501"></a><h2 class="r-h">2025年1月</h2><div class="r-diary-entry">
+<div class="d">■ 2025年1月　[学習]</div>
+<h3>Java（Spring Boot・MyBatis）を学ぶ</h3>
+<ul class="r-list"><li>Spring Boot、MyBatis、API、DI などを勉強</li><li>Ruby／Sinatra でログイン・ログアウトの仕組みを試作</li></ul>
+
+</div><a name="m202411" id="m202411"></a><h2 class="r-h">2024年11月</h2><div class="r-diary-entry">
+<div class="d">■ 2024年11月　[GitHub]</div>
+<h3>GitHub の記録（2024年11月）：3d-golf-game・accumulation_game</h3>
+<p>この月に GitHub でつくりはじめたもの（2個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/3d-golf-game" target="_blank" rel="noopener">3d-golf-game</a>：Unity の3Dゴルフ</li><li><a href="https://github.com/Ben-Kei-create/accumulation_game" target="_blank" rel="noopener">accumulation_game</a>：Unity「accumulation_game」</li></ul>
+
+</div><a name="m202410" id="m202410"></a><h2 class="r-h">2024年10月</h2><div class="r-diary-entry">
+<div class="d">■ 2024年10月　[GitHub]</div>
+<h3>GitHub の記録（2024年10月）：KdpImg_1・ballune paddle・html-studyほか</h3>
+<p>この月に GitHub でつくりはじめたもの（7個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/KdpImg_1" target="_blank" rel="noopener">KdpImg_1</a>：Kindle 本の画像づくりの実験</li><li><a href="https://github.com/Ben-Kei-create/ballune-paddle-game" target="_blank" rel="noopener">ballune-paddle-game</a>：Unity「ballune paddle」</li><li><a href="https://github.com/Ben-Kei-create/html-study" target="_blank" rel="noopener">html-study</a>：HTML の勉強</li><li><a href="https://github.com/Ben-Kei-create/2d-shooting-game" target="_blank" rel="noopener">2d-shooting-game</a>：Unity の2Dシューティング</li><li><a href="https://github.com/Ben-Kei-create/javaScript-study" target="_blank" rel="noopener">javaScript-study</a>：JavaScript の勉強（1年ほどつづく）</li><li><a href="https://github.com/Ben-Kei-create/java-study" target="_blank" rel="noopener">java-study</a>：Java の勉強ノート（1年ほどつづく）</li><li><a href="https://github.com/Ben-Kei-create/CSharp_study" target="_blank" rel="noopener">CSharp_study</a>：C# の勉強</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2024年10〜11月　[ゲーム]</div>
+<h3>Unity でゲームづくりをはじめた</h3>
+<ul class="r-list"><li>2D シューティング（<a href="https://github.com/Ben-Kei-create/2d-shooting-game" target="_blank" rel="noopener">2d-shooting-game</a>）</li><li>3D ゴルフ（<a href="https://github.com/Ben-Kei-create/3d-golf-game" target="_blank" rel="noopener">3d-golf-game</a>）</li><li>11月には「accumulation_game」（<a href="https://github.com/Ben-Kei-create/accumulation_game" target="_blank" rel="noopener">accumulation_game</a>）</li></ul>
+
+</div><a name="m202409" id="m202409"></a><h2 class="r-h">2024年9月</h2><div class="r-diary-entry">
+<div class="d">■ 2024年9月　[GitHub]</div>
+<h3>GitHub の記録（2024年9月）：fly-bird・しぶやのかいだん・くりっくするだけ</h3>
+<p>この月に GitHub でつくりはじめたもの（3個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/fly-bird" target="_blank" rel="noopener">fly-bird</a>：Unity で鳥をとばすゲーム</li><li><a href="https://github.com/Ben-Kei-create/shibuya-stairs" target="_blank" rel="noopener">shibuya-stairs</a>：Unity「しぶやのかいだん」</li><li><a href="https://github.com/Ben-Kei-create/youtube-sub-clicker" target="_blank" rel="noopener">youtube-sub-clicker</a>：クリックで登録者がふえるゲーム（unityroom「くりっくするだけ」）</li></ul>
+
+</div><a name="m202403" id="m202403"></a><h2 class="r-h">2024年3月</h2><div class="r-diary-entry">
+<div class="d">■ 2024年3月　[GitHub]</div>
+<h3>GitHub の記録（2024年3月）：music-player</h3>
+<p>この月に GitHub でつくりはじめたもの（1個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/music-player" target="_blank" rel="noopener">music-player</a>：HTML の音楽プレイヤー</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2024年3月　[調査]</div>
+<h3>Ruby のゲームと、iPhone アプリのつくり方</h3>
+<ul class="r-list"><li>Ruby で小さなゲームをつくる構想</li><li>iPhone アプリをかんたんにつくる方法を調べた</li></ul>
+
+</div><a name="m202305" id="m202305"></a><h2 class="r-h">2023年5月</h2><div class="r-diary-entry">
+<div class="d">■ 2023年5月　[GitHub]</div>
+<h3>GitHub の記録（2023年5月）：gunma.github.io</h3>
+<p>この月に GitHub でつくりはじめたもの（1個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/gunma.github.io" target="_blank" rel="noopener">gunma.github.io</a>：GitHub Pages で群馬のページ</li></ul>
+
+</div><a name="m202304" id="m202304"></a><h2 class="r-h">2023年4月</h2><div class="r-diary-entry">
+<div class="d">■ 2023年4月　[GitHub]</div>
+<h3>GitHub の記録（2023年4月）：awesome_events</h3>
+<p>この月に GitHub でつくりはじめたもの（1個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/awesome_events" target="_blank" rel="noopener">awesome_events</a>：イベント告知サイトを Rails で</li></ul>
+
+</div><a name="m202212" id="m202212"></a><h2 class="r-h">2022年12月</h2><div class="r-diary-entry">
+<div class="d">■ 2022年12月　[GitHub]</div>
+<h3>GitHub の記録（2022年12月）：C-Log（CINEMA-LOG）</h3>
+<p>この月に GitHub でつくりはじめたもの（1個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/C-Log" target="_blank" rel="noopener">C-Log</a>：映画レビューサイト「C-Log（CINEMA-LOG）」。95回コミットした、はじめての本格作品</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2022年12月　[Web]</div>
+<h3>Ruby on Rails で映画レビューサイト「C-Log」</h3>
+<ul class="r-list"><li>映画レビューサイト「C-Log（CINEMA-LOG）」を Rails で開発（<a href="https://github.com/Ben-Kei-create/C-Log" target="_blank" rel="noopener">C-Log</a>）。のちの iPhone 版と、<a href="/movie/">映画ブース</a>のもと</li></ul>
+
+</div><a name="m202211" id="m202211"></a><h2 class="r-h">2022年11月</h2><div class="r-diary-entry">
+<div class="d">■ 2022年11月　[GitHub]</div>
+<h3>GitHub の記録（2022年11月）：nagano_cake</h3>
+<p>この月に GitHub でつくりはじめたもの（1個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/nagano_cake" target="_blank" rel="noopener">nagano_cake</a>：ケーキ屋さんの通販サイト（チームでつくる EC サイト）</li></ul>
+
+</div><a name="m202210" id="m202210"></a><h2 class="r-h">2022年10月</h2><div class="r-diary-entry">
+<div class="d">■ 2022年10月　[GitHub]</div>
+<h3>GitHub の記録（2022年10月）：bookers2-2・solid-quickstart</h3>
+<p>この月に GitHub でつくりはじめたもの（2個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/bookers2-2" target="_blank" rel="noopener">bookers2-2</a>：Bookers2 の仕上げ（半年かけて手直し）</li><li><a href="https://github.com/Ben-Kei-create/solid-quickstart" target="_blank" rel="noopener">solid-quickstart</a>：SolidJS をさわってみた</li></ul>
+
+</div><a name="m202209" id="m202209"></a><h2 class="r-h">2022年9月</h2><div class="r-diary-entry">
+<div class="d">■ 2022年9月　[GitHub]</div>
+<h3>GitHub の記録（2022年9月）：HTML-practice・carvan・git-practiceほか</h3>
+<p>この月に GitHub でつくりはじめたもの（14個）。</p><ul class="r-list"><li><a href="https://github.com/Ben-Kei-create/HTML-practice" target="_blank" rel="noopener">HTML-practice</a>：HTML・CSS・JavaScript の練習帳（このあと半年以上つづく）</li><li><a href="https://github.com/Ben-Kei-create/carvan" target="_blank" rel="noopener">carvan</a>：HTML・CSS の練習ページ</li><li><a href="https://github.com/Ben-Kei-create/git-practice" target="_blank" rel="noopener">git-practice</a>：Git の練習</li><li><a href="https://github.com/Ben-Kei-create/Bookers" target="_blank" rel="noopener">Bookers</a>：本の感想を投稿する Rails アプリ「Bookers」</li><li><a href="https://github.com/Ben-Kei-create/Ruby" target="_blank" rel="noopener">Ruby</a>：Ruby の基本の練習</li><li><a href="https://github.com/Ben-Kei-create/Assignment-1-1" target="_blank" rel="noopener">Assignment-1-1</a>：Rails の練習課題</li><li><a href="https://github.com/Ben-Kei-create/Assignment-1-2" target="_blank" rel="noopener">Assignment-1-2</a>：Rails の練習課題（つづき）</li><li><a href="https://github.com/Ben-Kei-create/Rails" target="_blank" rel="noopener">Rails</a>：Rails のはじめの一歩</li><li><a href="https://github.com/Ben-Kei-create/sample_app" target="_blank" rel="noopener">sample_app</a>：Rails のサンプルアプリ</li><li><a href="https://github.com/Ben-Kei-create/bookers1" target="_blank" rel="noopener">bookers1</a>：Bookers をもう一度つくりなおし</li><li><a href="https://github.com/Ben-Kei-create/study-Ruby1-2" target="_blank" rel="noopener">study-Ruby1-2</a>：Ruby の練習（つづき）</li><li><a href="https://github.com/Ben-Kei-create/bookers1-2" target="_blank" rel="noopener">bookers1-2</a>：Bookers の改良版</li><li><a href="https://github.com/Ben-Kei-create/Bookers2-1" target="_blank" rel="noopener">Bookers2-1</a>：ユーザー機能つきの Bookers2</li><li><a href="https://github.com/Ben-Kei-create/Meshiterro" target="_blank" rel="noopener">Meshiterro</a>：料理写真を投稿する Rails アプリ「Meshiterro」</li></ul>
+
+</div><div class="r-diary-entry">
+<div class="d">■ 2022年9月　[学習]</div>
+<h3>Web と Java の勉強をはじめた</h3>
+<ul class="r-list"><li>HTML・CSS・JavaScript・Ruby で Web 制作を練習</li><li>Java の練習用コードやサンプルを書いた</li><li>HTML と画像で電子書籍をつくる実験</li></ul>
+
+</div><hr class="r-hr"><p class="r-small">日記を読んでくれてありがとう！ よかったら拍手してね。</p><div class="r-clap" data-page="diary"><button type="button" class="r-btn">👏 拍手する</button> <b class="r-clap-n">0</b> ぱちぱち<br><input type="text" maxlength="100" placeholder="ひとこと（管理人にだけ届く・なくてOK）" aria-label="拍手にそえるひとこと"><p class="r-clap-out r-small" aria-live="polite"></p></div>
+</div><div class="win-status"><span>168 件の日記</span><span>最終更新 2026/12/14</span></div>
+</div>
+</div>
+<div class="r-foot" role="contentinfo">
+<hr class="r-hr">
+<div class="bnrs bnr-wall">
+<a href="/"><img loading="lazy" decoding="async" src="/assets/retro/bnr-givetex.gif" width="88" height="31" alt="GiveTex"></a>
+<a href="/apps/"><img loading="lazy" decoding="async" src="/assets/retro/b-apps.gif" width="88" height="31" alt="アプリ"></a>
+<a href="/books/"><img loading="lazy" decoding="async" src="/assets/retro/bnr-dopayomi.gif" width="88" height="31" alt="ドパ読！"></a>
+<a href="/doron/"><img loading="lazy" decoding="async" src="/assets/retro/bnr-doron.gif" width="88" height="31" alt="どろん"></a>
+<a href="/note/"><img loading="lazy" decoding="async" src="/assets/retro/b-note.gif" width="88" height="31" alt="note ブース（よみもの）"></a>
+<a href="/stamp/"><img loading="lazy" decoding="async" src="/assets/retro/b-stamp.gif" width="88" height="31" alt="スタンプ"></a>
+<a href="/game/"><img loading="lazy" decoding="async" src="/assets/retro/b-game.gif" width="88" height="31" alt="ゲームブース"></a>
+<a href="/#mg"><img loading="lazy" decoding="async" src="/assets/retro/b-minigame.gif" width="88" height="31" alt="ミニゲーム（ホームのゲームコーナー）"></a>
+<a href="/game/board/"><img loading="lazy" decoding="async" src="/assets/retro/b-board.gif" width="88" height="31" alt="ボードゲーム（CPU 対戦）"></a>
+<a href="/museum/"><img loading="lazy" decoding="async" src="/assets/retro/b-museum.gif" width="88" height="31" alt="美術館"></a>
+<a href="/ramen/"><img loading="lazy" decoding="async" src="/assets/retro/b-ramen.gif" width="88" height="31" alt="食"></a>
+<a href="/socafe/"><img loading="lazy" decoding="async" src="/assets/retro/b-socafe.gif" width="88" height="31" alt="素カフェ（素材カフェ）"></a>
+<a href="/gakko/"><img loading="lazy" decoding="async" src="/assets/retro/b-gakko.gif" width="88" height="31" alt="Gakko（先生と生徒の道具箱）"></a>
+<a href="/manga/"><img loading="lazy" decoding="async" src="/assets/retro/b-manga.gif" width="88" height="31" alt="マンガブース"></a>
+<a href="/movie/"><img loading="lazy" decoding="async" src="/assets/retro/b-movie.gif" width="88" height="31" alt="映画（C-Log Web）"></a>
+<a href="/diary/"><img loading="lazy" decoding="async" src="/assets/retro/b-diary.gif" width="88" height="31" alt="開発日記"></a>
+<a href="/guestbook/"><img loading="lazy" decoding="async" src="/assets/retro/b-guestbook.gif" width="88" height="31" alt="ゲストブック（足あと帳）"></a>
+<a href="/links/"><img loading="lazy" decoding="async" src="/assets/retro/b-links.gif" width="88" height="31" alt="リンク集"></a>
+<a href="/?meishi"><img loading="lazy" decoding="async" src="/assets/retro/b-meishi.gif" width="88" height="31" alt="名刺"></a>
+<a href="/bookmarks/"><img loading="lazy" decoding="async" src="/assets/retro/b-backstage.gif" width="88" height="31" alt="裏口（backstage）"></a>
+<a href="/"><img loading="lazy" decoding="async" src="/assets/retro/b-kiriban.gif" width="88" height="31" alt="キリ番"></a>
+<a href="/links/"><img loading="lazy" decoding="async" src="/assets/retro/b-linkfree.gif" width="88" height="31" alt="リンクフリー"></a>
+<a href="/about.html"><img loading="lazy" decoding="async" src="/assets/retro/b-since.gif" width="88" height="31" alt="Since 2026"></a>
+<img loading="lazy" decoding="async" src="/assets/retro/b-800x600.gif" width="88" height="31" alt="800×600 推奨">
+<img loading="lazy" decoding="async" src="/assets/retro/koujichu.gif" width="88" height="31" alt="工事中">
+</div>
+<p>当サイトは<b>リンクフリー</b>です。バナーはお持ち帰りOK！<br>推奨環境：画面サイズ 800×600 以上 ／ 文字サイズ「中」</p>
+<p><a href="/about.html">管理人について</a> ｜ <a href="/privacy.html">プライバシーポリシー</a> ｜ <a href="/contact/">お問い合わせ</a> ｜ <a href="#top">▲ ページの先頭へ</a></p>
+<address>Copyright (C) 2026 GiveTex. All Rights Reserved.<br>このホームページの文章・画像の無断転載を禁止します。</address>
+</div>
+<script src="/assets/diary-filter.js" defer></script>
+</body>
+</html>

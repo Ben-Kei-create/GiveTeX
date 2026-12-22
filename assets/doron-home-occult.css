@@ -1,0 +1,27 @@
+/* Used only by the GiveTex homepage on 2026-12-19 JST. */
+html.doron-occult-day .r-nav a[href="/doron/"] {
+  background: radial-gradient(ellipse at 76% 118%, #7e234a 0, #421632 42%, #170c24 84%);
+  color: #ffedf5 !important;
+  box-shadow: inset 0 0 0 1px #d25a86, inset 0 0 0 3px #2c1228, 0 0 6px #81003e70;
+  font-weight: 700;
+  text-shadow: 0 0 8px #de2977;
+}
+html.doron-occult-day .r-nav a[href="/doron/"]::before {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 8px;
+  margin-right: 5px;
+  vertical-align: 1px;
+  border-radius: 72% 18%;
+  transform: rotate(-11deg);
+  background: radial-gradient(circle, #18091d 0 18%, #ff8ab5 21% 37%, #f8d2eb 40% 90%);
+  box-shadow: 0 0 6px #ff579f;
+}
+html.doron-occult-day .r-nav a[href="/doron/"]:hover {
+  background: radial-gradient(ellipse at 76% 118%, #a3325a, #531e44 65%, #22122f);
+}
+html.doron-occult-day .r-nav a[href="/doron/"]:focus-visible {
+  outline: 2px solid #2c1228;
+  outline-offset: 1px;
+}

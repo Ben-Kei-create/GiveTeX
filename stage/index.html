@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>特設ステージ（地下） | GiveTex</title>
+<meta name="description" content="GiveTex の地下にある特設ステージ。HipHopブース、頭の中ブース、YouTube「なぜゲー」への入口があります。ホームの窓を動かすと入口が見つかります。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&amp;family=Zen+Old+Mincho:wght@600;900&amp;display=swap">
+<link rel="stylesheet" href="/stage/stage.css">
+<script src="/stage/stage.js" defer></script>
+<script src="/assets/gt-menu.js" defer></script>
+<!-- seo -->
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="/assets/icon/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest?v=2">
+<link rel="canonical" href="https://www.givetex.org/stage/">
+<meta property="og:title" content="特設ステージ（地下） | GiveTex">
+<meta property="og:description" content="GiveTex の地下にある特設ステージ。HipHopブース、頭の中ブース、YouTube「なぜゲー」への入口があります。ホームの窓を動かすと入口が見つかります。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.givetex.org/stage/">
+<meta property="og:site_name" content="GiveTex">
+<meta property="og:image" content="https://www.givetex.org/assets/og/p/stage.jpg?v=a185e248">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="特設ステージ（地下） | GiveTex">
+<meta name="twitter:description" content="GiveTex の地下にある特設ステージ。HipHopブース、頭の中ブース、YouTube「なぜゲー」への入口があります。ホームの窓を動かすと入口が見つかります。">
+<meta name="twitter:image" content="https://www.givetex.org/assets/og/p/stage.jpg?v=a185e248">
+<link rel="stylesheet" href="/assets/gt-fx.css">
+<script src="/assets/gt-fx.js" defer></script>
+<script src="/assets/gt-phrase.js" defer></script>
+<script src="/assets/vfx.js" defer></script>
+<link rel="stylesheet" href="/assets/gt-ui.css">
+<script src="/assets/gt-ui.js" defer></script>
+<!-- /seo -->
+</head>
+<body>
+<div class="st-curtain" aria-hidden="true"><i class="l"></i><i class="r"></i></div>
+<div class="st-valance" aria-hidden="true"></div>
+<main class="st">
+  <div class="st-sign">
+    <p class="st-en">Secret Stage</p>
+    <h1>特設ステージ</h1>
+    <p class="st-sub">― GiveTex の地下 ―</p>
+  </div>
+  <p class="st-lead">よくぞ見つけました。ここは、ホームの窓を動かした人だけが来られる場所です。</p>
+
+  <div class="st-ticket" id="st-ticket" hidden>
+    <div class="st-tk-l"><small>ADMIT ONE</small><b>入場券</b><span id="st-tk-no">No.0001</span></div>
+    <div class="st-tk-r"><small>見つけた入口</small><ul id="st-found"><li data-k="stairs">階段</li><li data-k="door">ドア</li><li data-k="pipe">土管</li></ul></div>
+  </div>
+
+  <h2 class="st-h">今夜の3つの扉</h2>
+  <div class="st-doors">
+    <a class="st-door" href="/hiphop/" data-n="1">
+      <span class="st-frame"><span class="st-in"><svg width="120" height="120" viewBox="0 0 48 48" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 44 h10 V36 h10 V28 h10 V20 h10 V44 Z" fill="#a8a8a8" stroke="#000" stroke-width="1.6"/><path d="M4 44 h10 V36 h10 V28 h10 V20 h10" fill="none" stroke="#f2f2f2" stroke-width="1.6"/><rect x="36" y="12" width="6" height="6" fill="#ffd678"/></svg></span><span class="st-panel"><em>1</em></span></span>
+      <b>階段をのぼる</b>
+      <span class="st-tx">HIP HOP ブースへ。<br>スクラッチできるレコードと、ビートラボ。</span>
+    </a>
+    <a class="st-door" href="/head/" data-n="2">
+      <span class="st-frame"><span class="st-in"><svg width="120" height="120" viewBox="0 0 48 48" shape-rendering="crispEdges" aria-hidden="true"><rect x="13" y="3" width="22" height="42" fill="#5d3319"/><rect x="16" y="6" width="16" height="39" fill="#7a4525"/><rect x="19" y="10" width="10" height="12" fill="none" stroke="#4a2612" stroke-width="2"/><rect x="19" y="26" width="10" height="14" fill="none" stroke="#4a2612" stroke-width="2"/><circle cx="29" cy="24" r="2" fill="#ffd94a" stroke="#8a6d1f"/></svg></span><span class="st-panel"><em>2</em></span></span>
+      <b>木のドア</b>
+      <span class="st-tx">頭の中ブースへ。<br>まだ企画段階のアイデアのカード。</span>
+    </a>
+    <a class="st-door" href="https://www.youtube.com/@nazege_ch" target="_blank" rel="noopener" data-n="3">
+      <span class="st-frame"><span class="st-in"><svg width="120" height="120" viewBox="0 0 48 48" shape-rendering="crispEdges" aria-hidden="true"><rect x="9" y="5" width="30" height="11" fill="#37c837" stroke="#0d6e0d" stroke-width="1.6"/><rect x="14" y="16" width="20" height="27" fill="#2db32d" stroke="#0d6e0d" stroke-width="1.6"/><rect x="17" y="5" width="5" height="38" fill="#8dff8d" opacity=".65"/></svg></span><span class="st-panel"><em>3</em></span></span>
+      <b>緑の土管</b>
+      <span class="st-tx">YouTube「なぜゲー」へ。<br>土管の先は動画の世界（外部サイト）。</span>
+    </a>
+  </div>
+
+  <div class="st-bill" id="st-bill" hidden>
+    <small>本日の演目</small>
+    <a id="st-bill-a" href="/"><b id="st-bill-t"></b><span id="st-bill-s"></span></a>
+  </div>
+
+  <p class="st-note">入口はホームのあちこちに隠れています（階段・ドア・土管の3種類）。<br>このページの場所を覚えておけば、次からは直接来られます。<br>落書きの壁は、ホームの窓の裏（階段の下）にあります。窓を動かして見つけてね。</p>
+  <p class="st-back"><a href="/">← ホームへもどる</a></p>
+</main>
+<div class="st-floor" aria-hidden="true"></div>
+</body>
+</html>

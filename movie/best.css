@@ -1,0 +1,57 @@
+/* 映画ブース「とっておきの20本」 */
+.bt-card{background:var(--card);border-radius:16px;padding:18px 18px 16px;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+.bt-l{display:block;font-size:12.5px;font-weight:700;color:var(--sub);margin-bottom:4px}
+.bt-theme-in{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bt-theme-in input{flex:1 1 220px;min-width:0;font:700 20px/1.3 var(--serif);padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
+.bt-theme-in span{font:700 18px/1 var(--serif);white-space:nowrap}
+.bt-ideas{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.bt-ideas button{appearance:none;cursor:pointer;border:1px solid #cfc7b8;background:#fff;color:var(--sub);font:500 12.5px/1 var(--sans);padding:7px 11px;border-radius:999px}
+.bt-ideas button:hover{border-color:var(--ink);color:var(--ink)}
+.bt-search input{width:100%;font:500 16px/1.3 var(--sans);padding:11px 14px;border:1px solid #cfc7b8;border-radius:12px;background:#fff}
+.bt-found{display:flex;gap:10px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:thin;min-height:8px}
+.bt-msg{margin:4px 0;font-size:13px;color:var(--sub)}
+.bt-hit{appearance:none;cursor:pointer;flex:none;width:96px;padding:0;border:0;background:none;text-align:left;color:var(--ink);position:relative}
+.bt-hit img{display:block;width:96px;height:144px;object-fit:cover;border-radius:8px;background:#ddd;box-shadow:0 4px 10px -6px rgba(0,0,0,.5);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.bt-hit img.nop,.bt-slot img.nop{background:linear-gradient(135deg,#2a2a2a,#555)}
+.bt-hit span{display:block;font-size:12px;font-weight:700;line-height:1.35;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bt-hit small{font-size:11px;color:var(--sub)}
+.bt-hit:hover img{transform:translateY(-3px)}
+.bt-hit::after{content:"＋";position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--ink);font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.bt-hit.in::after{content:"✓";background:var(--ink);color:var(--accent)}
+.bt-hit.pop img{animation:bt-pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bt-pop{40%{transform:scale(.9) rotate(-3deg)}}
+.bt-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 0 10px;border-top:2px solid var(--ink);padding-top:14px}
+.bt-head h3{margin:0;font:700 22px/1.4 var(--serif)}
+.bt-head span{font:400 22px/1 var(--en);letter-spacing:.06em;color:var(--sub)}
+.bt-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.bt-slot{position:relative;aspect-ratio:2/3;border:2px dashed #cfc7b8;border-radius:10px;background:rgba(255,255,255,.5)}
+.bt-slot.on{border:0;background:#1c1b19;box-shadow:0 6px 14px -8px rgba(0,0,0,.6)}
+.bt-slot.drag{opacity:.4}
+.bt-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:10px}
+.bt-rank{position:absolute;left:0;top:0;z-index:2;min-width:30px;height:30px;padding:0 6px;display:grid;place-items:center;font:400 20px/1 var(--en);color:#8a857c;border-radius:10px 0 10px 0}
+.bt-slot.on .bt-rank{background:var(--cream);color:var(--ink)}
+.bt-slot.on:nth-child(-n+3) .bt-rank{background:var(--accent)}
+.bt-t{position:absolute;left:0;right:0;bottom:0;padding:18px 6px 6px;font-size:11px;font-weight:700;line-height:1.35;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.85));border-radius:0 0 10px 10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bt-ctl{position:absolute;right:4px;top:4px;z-index:2;display:flex;gap:3px;opacity:0;transition:opacity .2s}
+.bt-slot:hover .bt-ctl,.bt-slot:focus-within .bt-ctl{opacity:1}
+@media (hover:none){.bt-ctl{opacity:1}}
+.bt-ctl button{appearance:none;cursor:pointer;width:24px;height:24px;border:0;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;font:700 14px/1 var(--sans)}
+.bt-ctl button:hover{background:var(--accent);color:var(--ink)}
+.bt-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.bt-acts button:disabled{opacity:.45;cursor:not-allowed}
+.bt-sub{appearance:none;cursor:pointer;border:1px solid var(--ink);background:#fff;color:var(--ink);font:700 14px/1 var(--sans);padding:11px 16px;border-radius:999px}
+.bt-clear{margin-left:auto;border-color:#cfc7b8;color:var(--sub)}
+.bt-note{margin:12px 0 0;font-size:12px;color:var(--sub);line-height:1.7}
+.bt-view-note{display:none;margin:0 0 14px;padding:10px 12px;border-radius:10px;background:var(--cream);font-size:13px;font-weight:700}
+.bt-view-note button{appearance:none;cursor:pointer;margin:6px 8px 0 0;border:1px solid var(--ink);background:#fff;font:700 12.5px/1 var(--sans);padding:8px 12px;border-radius:999px}
+.bt-view-note button:first-of-type{background:var(--accent)}
+.bt.viewing .bt-view-note{display:block}
+.bt.viewing .bt-theme,.bt.viewing .bt-ideas,.bt.viewing .bt-search,.bt.viewing .bt-found,.bt.viewing .bt-clear{display:none}
+@media (max-width:640px){
+  .bt-card{padding:14px 12px}
+  .bt-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .bt-t{font-size:10px;-webkit-line-clamp:2}
+  .bt-head h3{font-size:18px}
+  .bt-clear{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){.bt-hit.pop img{animation:none}}

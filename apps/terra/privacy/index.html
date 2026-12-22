@@ -7,25 +7,53 @@
 <meta name="description" content="TERRAのプライバシーポリシー。外部通信を行わないゲームと端末内保存について。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/apps/assets/apps.css">
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Fjalla+One&amp;family=WDXL+Lubrifont+JP+N&amp;display=swap" rel="stylesheet">
 <link rel="canonical" href="https://givetex.org/apps/terra/privacy/">
+<meta name="theme-color" content="#ffffff">
+<script>(function(){try{var t=localStorage.getItem('givetex-apps-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
+<link rel="stylesheet" href="/apps/assets/apps.css">
+<script src="/apps/assets/apps.js" defer></script>
+<script src="/assets/ga.js" defer></script>
+<script src="/assets/img-fallback.js"></script>
+<script src="/assets/gt-menu.js" defer></script>
+<!-- seo -->
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="/assets/icon/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest?v=2">
+<meta property="og:title" content="プライバシーポリシー | TERRA | GiveTex">
+<meta property="og:description" content="TERRAのプライバシーポリシー。外部通信を行わないゲームと端末内保存について。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.givetex.org/apps/terra/privacy/">
+<meta property="og:site_name" content="GiveTex">
+<meta property="og:image" content="https://www.givetex.org/assets/og/p/apps-terra.jpg?v=565259d1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="プライバシーポリシー | TERRA | GiveTex">
+<meta name="twitter:description" content="TERRAのプライバシーポリシー。外部通信を行わないゲームと端末内保存について。">
+<meta name="twitter:image" content="https://www.givetex.org/assets/og/p/apps-terra.jpg?v=565259d1">
+<link rel="stylesheet" href="/assets/gt-fx.css">
+<script src="/assets/gt-fx.js" defer></script>
+<script src="/assets/gt-phrase.js" defer></script>
+<script src="/assets/vfx.js" defer></script>
+<link rel="stylesheet" href="/assets/gt-ui.css">
+<script src="/assets/gt-ui.js" defer></script>
+<!-- /seo -->
 </head>
 <body>
-<header>
-  <div class="header-inner">
-    <a href="/" class="logo">Give<span>Tex</span></a>
-    <nav>
-      <a href="/">記事一覧</a>
-      <a href="/apps/">アプリ</a>
-      <a href="/about.html">このサイトについて</a>
-      <a href="/privacy.html">プライバシーポリシー</a>
-    </nav>
+<nav class="ax-nav" aria-label="GiveTex Apps">
+  <div class="ax-nav-in">
+    <a class="ax-brand" href="/apps/">GiveTex <span>Apps</span></a>
+    <div class="ax-links"><a href="/apps/">すべてのアプリ</a><a class="opt" href="/apps/#released">公開中</a><a href="/">GiveTex ホーム</a></div>
+    <button class="ax-theme" type="button" aria-label="表示モードを切り替え"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg></button>
   </div>
-</header>
+</nav>
+<nav class="ax-sub" aria-label="TERRA — Stories of Our World">
+  <div class="ax-sub-in"><a class="ax-sub-name" href="/apps/terra/">TERRA — Stories of Our World</a><div class="ax-sub-links"><a href="/apps/terra/">概要</a><a href="/apps/terra/support/">サポート</a><a href="/apps/terra/privacy/" aria-current="page">プライバシー</a></div></div>
+</nav>
 
 <div class="content">
-<p class="crumbs"><a href="/">GiveTex</a> › <a href="/apps/">アプリ</a> › <a href="/apps/terra/">TERRA</a> › プライバシーポリシー</p>
 <h1>TERRA プライバシーポリシー</h1><p class="meta">制定日：2026年11月1日 ／ 運営者：GiveTex</p>
 <p>「TERRA」（以下「本アプリ」）の情報の取り扱いを、次のとおりお知らせします。</p>
 <h2>1. アプリからのデータ収集と通信</h2><p>本アプリにはアカウント登録・ログイン、広告、アプリ内購入、分析SDK、外部サービスへのクラッシュ報告SDKを組み込んでいません。ゲームから運営者や第三者のサーバーへデータを送信する処理はありません。トラッキングや広告識別子（IDFA）の取得を行わず、ATTの許可を要求しません。</p>
@@ -34,12 +62,15 @@
 <h2>4. 権限と第三者サービス</h2><p>GPS、写真、連絡先、カメラ、マイクの入力を利用する機能はありません。ゲーム内の音声は端末で再生するもので、録音機能はありません。ゲームに第三者の広告・分析・ログインSDKはありません。</p>
 <h2>5. お子様のご利用について</h2><p>本アプリは社会課題を題材とした文章を含みます。年齢の入力や本人確認、保護者用の管理機能はありません。ご利用にあたっては、ストアに表示される年齢区分と作品内容をご確認ください。</p>
 <h2>6. お問い合わせ時の情報</h2><p>メールでお問い合わせいただいた場合、お客様がメールに記載した内容は運営者に届きます。アプリ内のデータが自動で添付・送信されることはありません。秘密情報や物語内の自由入力など、サポートに不要な情報は送信しないでください。</p>
-<h2>7. ポリシーの変更とお問い合わせ</h2><p>実装や情報の取り扱いを変更する場合は、このページを更新してお知らせします。</p><p><strong>contact[at]givetex.org</strong>（[at] を @ に置き換えてください）</p><p><a href="/apps/terra/support/">サポート</a> ／ <a href="/apps/terra/">アプリの紹介</a></p><p>GiveTexのウェブサイト自体の情報の取り扱いは、<a href="/privacy.html">サイトのプライバシーポリシー</a>をご確認ください。</p>
+<h2>7. ポリシーの変更とお問い合わせ</h2><p>実装や情報の取り扱いを変更する場合は、このページを更新してお知らせします。</p><p><strong>tofuodorico[at]gmail.com</strong>（[at] を @ に置き換えてください）</p><p><a href="/apps/terra/support/">サポート</a> ／ <a href="/apps/terra/">アプリの紹介</a></p><p>GiveTexのウェブサイト自体の情報の取り扱いは、<a href="/privacy.html">サイトのプライバシーポリシー</a>をご確認ください。</p>
 
 </div>
 
-<footer>
-  <p>&copy; 2026 GiveTex. All rights reserved.</p>
+<footer class="ax-foot">
+  <div class="ax-foot-in">
+    <nav aria-label="フッター"><a href="/apps/">すべてのアプリ</a><a href="/">GiveTex ホーム</a><a href="/about.html">運営者情報</a><a href="/privacy.html">サイトのプライバシーポリシー</a></nav>
+    <p>Copyright © 2026 GiveTex. All rights reserved.</p>
+  </div>
 </footer>
 </body>
 </html>
