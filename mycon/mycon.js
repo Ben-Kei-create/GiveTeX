@@ -111,7 +111,7 @@
 
   /* ================= コレクション（ギャラリー＋棚） ================= */
   var grid = $('#grid'), cells = [];
-  var state = { mode: 'all', tag: '' };
+  var state = { mode: 'all', tag: '', limit: 24 };
   function esc(s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function no(it) { return 'No.' + it.id.replace(/^s-/, ''); }
   function buildGrid() {
@@ -147,9 +147,13 @@
   }
   var busy = null;
   function apply(animate) {
-    var leaving = cells.filter(function (el) { return !el.hidden && !match(el); });
-    var entering = cells.filter(function (el) { return el.hidden && match(el); });
-    var staying = cells.filter(function (el) { return !el.hidden && match(el); });
+    // 棚は最初 24 点だけ。のこりは「もっと見る」で足す
+    var on = new Set(), n = 0, more = $('#more');
+    cells.forEach(function (el) { if (!match(el)) return; if (el.classList.contains('s')) { n++; if (n > state.limit) return; } on.add(el); });
+    if (more) more.hidden = n <= state.limit;
+    var leaving = cells.filter(function (el) { return !el.hidden && !on.has(el); });
+    var entering = cells.filter(function (el) { return el.hidden && on.has(el); });
+    var staying = cells.filter(function (el) { return !el.hidden && on.has(el); });
     if (!animate || calm || !grid.animate) {
       leaving.forEach(function (el) { el.hidden = true; }); entering.forEach(function (el) { el.hidden = false; el.classList.remove('pre'); }); return;
     }
@@ -175,14 +179,14 @@
     });
   }
   function setMode(m, animate) {
-    state.mode = m;
+    state.mode = m; state.limit = 24;
     if (m === 'gallery') setTag('', false);
     [].forEach.call(d.querySelectorAll('.seg button'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-mode') === m ? 'true' : 'false'); });
     var ch = $('.chips'); if (ch) ch.classList.toggle('off', m === 'gallery');
     movePill(); apply(animate);
   }
   function setTag(t, animate) {
-    state.tag = t;
+    state.tag = t; state.limit = 24;
     [].forEach.call(d.querySelectorAll('.chip'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tag') === t ? 'true' : 'false'); });
     if (animate !== false) apply(animate);
   }
@@ -194,6 +198,7 @@
   }
   d.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target : null; if (!t) return;
+    if (t.closest('#more')) { state.limit += 48; apply(true); return; }
     var seg = t.closest('.seg button'); if (seg) { setMode(seg.getAttribute('data-mode'), true); return; }
     var chip = t.closest('.chip'); if (chip) { setTag(chip.getAttribute('data-tag'), true); return; }
     var a = t.closest('a[href^="#"]');

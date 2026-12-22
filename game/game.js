@@ -1,6 +1,8 @@
 /* ゲームブース — コイン・実績・隠しコマンド・カートリッジ・つぶやき */
 (function () {
   'use strict';
+  // 3D（WebGL）が使えない端末だけに、設定の案内を出す
+  try { var cv = document.createElement('canvas'); if (!(cv.getContext('webgl2') || cv.getContext('webgl'))) { var pn = document.querySelector('.pc-note'); if (pn) pn.hidden = false; } } catch (e) {}
   var G = window.GAME || { games: [], posts: [] };
   function $(s, e) { return (e || document).querySelector(s); }
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
@@ -19,7 +21,9 @@
     if (got[id]) return; got[id] = 1; store('gm-ach', JSON.stringify(got));
     var t = $('.toast'); if (!t) { t = el('div', 'toast'); t.setAttribute('role', 'status'); document.body.appendChild(t); }
     t.innerHTML = ''; t.appendChild(el('span', null, '🏆')); var s = el('span'); s.appendChild(el('b', null, 'ACHIEVEMENT')); s.appendChild(document.createTextNode('実績解除：' + name)); t.appendChild(s);
-    t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 2800);
+    t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () {
+  // 3D（WebGL）が使えない端末だけに、設定の案内を出す
+  try { var cv = document.createElement('canvas'); if (!(cv.getContext('webgl2') || cv.getContext('webgl'))) { var pn = document.querySelector('.pc-note'); if (pn) pn.hidden = false; } } catch (e) {} t.hidden = true; }, 2800);
     try { if (window.gtag) window.gtag('event', 'game_achievement', { id: id }); } catch (e) {}
   }
   var TOTAL_COINS = 0;
@@ -31,7 +35,9 @@
         var b = e.currentTarget; if (b.classList.contains('got')) return;
         b.classList.add('got'); coins++; add(100);
         var p = el('span', 'plus', '+100'); p.style.left = b.style.left; p.style.top = b.style.top; b.parentNode.appendChild(p);
-        setTimeout(function () { p.remove(); b.remove(); }, 800);
+        setTimeout(function () {
+  // 3D（WebGL）が使えない端末だけに、設定の案内を出す
+  try { var cv = document.createElement('canvas'); if (!(cv.getContext('webgl2') || cv.getContext('webgl'))) { var pn = document.querySelector('.pc-note'); if (pn) pn.hidden = false; } } catch (e) {} p.remove(); b.remove(); }, 800);
         if (coins === 1) ach('first', 'はじめてのコイン');
         if (coins === 10) ach('ten', 'コイン10まい');
         if (coins === TOTAL_COINS) ach('all', 'ぜんぶ見つけた！');
