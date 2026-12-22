@@ -58,7 +58,7 @@
     var r = el('div', 'gk-row'), skip = el('input'); skip.type = 'checkbox'; skip.checked = true; skip.id = 'gk-skip';
     var sl = el('label', null, ' 一度当たった人は、次から外す'); sl.htmlFor = 'gk-skip'; sl.style.fontWeight = '500'; r.appendChild(skip); r.appendChild(sl);
     var done = [], doneBox = el('div', 'gk-done'), busy = false;
-    var go = btn('🎯 指名する', null, function () {
+    var go = btn('指名する', null, function () {
       if (busy) return; var all = get(); var pool = skip.checked ? all.filter(function (x) { return done.indexOf(x) < 0; }) : all;
       if (!pool.length) { name.textContent = all.length ? 'みんな当たりました！' : '名簿が空です'; return; }
       busy = true; wheel.classList.remove('hit'); var win = pool[rnd(0, pool.length - 1)], steps = calm ? 1 : 22, k = 0;
@@ -132,7 +132,7 @@
     var nl = el('label', null, '問題数'), n = el('select', 'gk-sel'); n.id = 'gk-pn'; nl.htmlFor = 'gk-pn'; [10, 20, 30].forEach(function (v) { var o = el('option', null, v + '問'); o.value = v; n.appendChild(o); }); n.value = 20;
     r.appendChild(lab); r.appendChild(sel); r.appendChild(nl); r.appendChild(n); body.appendChild(r);
     var prev = el('div', 'gk-sheetprev'), list = el('ol', 'gk-probs'); prev.appendChild(list);
-    var act = el('div', 'gk-row'); act.appendChild(btn('🔄 問題を作りなおす', 'sub', make)); act.appendChild(btn('🖨 印刷する（答えつき）', null, print));
+    var act = el('div', 'gk-row'); act.appendChild(btn('問題を作りなおす', 'sub', make)); act.appendChild(btn('印刷する（答えつき）', null, print));
     body.appendChild(act); body.appendChild(prev); body.appendChild(el('p', 'gk-hint', '印刷すると、1枚目が問題、2枚目が答えになります。毎回ちがう問題が出ます。'));
     var cur = [];
     function make() { store('pk', sel.value); var k = kind(sel.value), seen = {}; cur = []; var guard = 0; while (cur.length < +n.value && guard++ < 500) { var p = k[2](); if (seen[p[0]]) continue; seen[p[0]] = 1; cur.push(p); } list.textContent = ''; cur.forEach(function (p) { list.appendChild(el('li', null, p[0] + (sel.value === 'eq' ? '' : ' ='))); }); }
@@ -152,7 +152,7 @@
     function num(label, key, def, min, max) { var l = el('label', null, label), i = el('input', 'gk-in'); i.type = 'number'; i.min = min; i.max = max; i.value = store(key) || def; i.id = 'gk-' + key; l.htmlFor = i.id; i.addEventListener('change', function () { store(key, i.value); }); r.appendChild(l); r.appendChild(i); return i; }
     var rows = num('たて', 'sr', 6, 1, 10), cols = num('よこ', 'sc', 6, 1, 10), n = num('人数', 'n', 35, 1, 100);
     body.appendChild(r);
-    var act = el('div', 'gk-row'); act.appendChild(btn('🎲 席をきめる', null, make)); act.appendChild(btn('🖨 印刷', 'sub', function () { var pr = $('#gk-print'); pr.textContent = ''; var pg = el('div', 'page'); pg.appendChild(el('h1', null, '座席表')); pg.appendChild(grid.cloneNode(true)); pr.appendChild(pg); window.print(); }));
+    var act = el('div', 'gk-row'); act.appendChild(btn('席をきめる', null, make)); act.appendChild(btn('印刷', 'sub', function () { var pr = $('#gk-print'); pr.textContent = ''; var pg = el('div', 'page'); pg.appendChild(el('h1', null, '座席表')); pg.appendChild(grid.cloneNode(true)); pr.appendChild(pg); window.print(); }));
     body.appendChild(act);
     var grid = el('div', 'gk-seats'); body.appendChild(grid); body.appendChild(el('p', 'gk-hint', '番号は出席番号です。人数が席より少ないときは、うしろの席があきます。'));
     function make() {
@@ -254,18 +254,18 @@
 
   var TOOLS = {
     sensei: [
-      ['pick', '🎯', '指名ルーレット', '出席番号か名前から、ランダムに1人。一度当たった人は外せます。', toolPick],
-      ['groups', '🧩', '班分けメーカー', '人数と班の数を決めるだけ。ボタン1つで、なるべく同じ人数に分けます。', toolGroups],
-      ['timer', '⏱', '授業タイマー', '1分〜20分。大きく映せて、終わるとチャイムが鳴ります。', toolTimer],
-      ['print', '🖨', '計算プリントメーカー', '九九・正負の数・一次方程式など。毎回ちがう問題を、答えつきで印刷。', toolPrint],
-      ['seats', '🪑', '席がえくじ', 'たて×よこの席に、出席番号をランダムに。座席表を印刷できます。', toolSeats]
+      ['pick', '指', '指名ルーレット', '出席番号か名前から、ランダムに1人。一度当たった人は外せます。', toolPick],
+      ['groups', '班', '班分けメーカー', '人数と班の数を決めるだけ。ボタン1つで、なるべく同じ人数に分けます。', toolGroups],
+      ['timer', '時', '授業タイマー', '1分〜20分。大きく映せて、終わるとチャイムが鳴ります。', toolTimer],
+      ['print', '印', '計算プリントメーカー', '九九・正負の数・一次方程式など。毎回ちがう問題を、答えつきで印刷。', toolPrint],
+      ['seats', '席', '席がえくじ', 'たて×よこの席に、出席番号をランダムに。座席表を印刷できます。', toolSeats]
     ],
     seito: [
-      ['drill', '⚡', '計算タイムアタック', '10問を解くタイムを計ります。九九から一次方程式まで。ベスト記録つき。', toolDrill],
-      ['elem', '⚗️', '元素記号クイズ', 'H は？ 鉄は？ よく出る30の元素を、記号⇄名前の4択で。', function (b) { quiz(b, { id: 'elem', data: ELEMENTS, dirs: ['記号 → 名前', '名前 → 記号'], ask: ['この元素の名前は？', 'この元素の記号は？'] }); }],
-      ['ken', '🗾', '県庁所在地クイズ', '県の名前と、県庁所在地の名前がちがう17の県（道）だけを出題。', function (b) { quiz(b, { id: 'ken', data: CAPITALS, dirs: ['県 → 県庁所在地', '県庁所在地 → 県'], ask: ['県庁所在地は？', 'どこの県庁所在地？'] }); }],
-      ['eng', '🔤', '英単語クイズ', '中学1〜2年でよく出る40語。英語⇄日本語の4択。', function (b) { quiz(b, { id: 'eng', data: WORDS, dirs: ['英語 → 日本語', '日本語 → 英語'], ask: ['日本語の意味は？', '英語では？'] }); }],
-      ['pomo', '🍅', '勉強タイマー', '25分集中して5分休む「ポモドーロ」。今日がんばった回数を数えます。', toolStudy]
+      ['drill', '算', '計算タイムアタック', '10問を解くタイムを計ります。九九から一次方程式まで。ベスト記録つき。', toolDrill],
+      ['elem', '元', '元素記号クイズ', 'H は？ 鉄は？ よく出る30の元素を、記号⇄名前の4択で。', function (b) { quiz(b, { id: 'elem', data: ELEMENTS, dirs: ['記号 → 名前', '名前 → 記号'], ask: ['この元素の名前は？', 'この元素の記号は？'] }); }],
+      ['ken', '県', '県庁所在地クイズ', '県の名前と、県庁所在地の名前がちがう17の県（道）だけを出題。', function (b) { quiz(b, { id: 'ken', data: CAPITALS, dirs: ['県 → 県庁所在地', '県庁所在地 → 県'], ask: ['県庁所在地は？', 'どこの県庁所在地？'] }); }],
+      ['eng', '英', '英単語クイズ', '中学1〜2年でよく出る40語。英語⇄日本語の4択。', function (b) { quiz(b, { id: 'eng', data: WORDS, dirs: ['英語 → 日本語', '日本語 → 英語'], ask: ['日本語の意味は？', '英語では？'] }); }],
+      ['pomo', '集', '勉強タイマー', '25分集中して5分休む「ポモドーロ」。今日がんばった回数を数えます。', toolStudy]
     ]
   };
 
@@ -273,14 +273,14 @@
   function resources(role) {
     var list = [];
     var study = (window.SOCAFE_FREE || []).filter(function (x) { return x.cat === 'study'; });
-    study.forEach(function (x) { list.push(['📄', x.title, (x.desc || '').slice(0, 60) + '（PDF・' + (x.n || '') + (x.n ? 'ページ' : '') + '）', '/socafe/dl/' + x.file]); });
+    study.forEach(function (x) { list.push(['紙', x.title, (x.desc || '').slice(0, 60) + '（PDF・' + (x.n || '') + (x.n ? 'ページ' : '') + '）', '/socafe/dl/' + x.file]); });
     if (role === 'sensei') {
-      (window.DOWNLOADS || []).forEach(function (x) { list.push(['🗂', x.title, x.desc.slice(0, 60) + '…（zip）', '/downloads/' + x.file]); });
-      list.push(['☕', '素カフェ', '授業プリントやスライドに使える、バナー・アイコン・枠の素材（無料）', '/socafe/']);
+      (window.DOWNLOADS || []).forEach(function (x) { list.push(['箱', x.title, x.desc.slice(0, 60) + '…（zip）', '/downloads/' + x.file]); });
+      list.push(['素', '素カフェ', '授業プリントやスライドに使える、バナー・アイコン・枠の素材（無料）', '/socafe/']);
     } else {
-      list.push(['📚', 'ドパ読！', '神話・名作・偉人・科学・歴史を「30秒で読む」Kindle シリーズ', '/books/']);
-      list.push(['📱', '学習アプリ', '漢検・化学・物理・AWS・Linux…毎日のスキマ時間に', '/apps/']);
-      list.push(['🎮', 'ボードゲーム', '将棋・囲碁・チェスなど9種。CPU と対戦して考える力を', '/game/board/']);
+      list.push(['本', 'ドパ読！', '神話・名作・偉人・科学・歴史を「30秒で読む」Kindle シリーズ', '/books/']);
+      list.push(['学', '学習アプリ', '漢検・化学・物理・AWS・Linux…毎日のスキマ時間に', '/apps/']);
+      list.push(['盤', 'ボードゲーム', '将棋・囲碁・チェスなど9種。CPU と対戦して考える力を', '/game/board/']);
     }
     return list;
   }
@@ -305,12 +305,12 @@
     $$('.gk-role button').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-role') === role ? 'true' : 'false'); });
     $('#gk-panel').setAttribute('aria-labelledby', 'tab-' + role);
     $('meta[name=theme-color]').setAttribute('content', role === 'sensei' ? '#2f6b4f' : '#e8791a');
-    $('#gk-tools-note').textContent = role === 'sensei' ? '授業の「ちょっと困った」を、ボタン1つで。' : '5分あれば、1つ解ける。記録はこの端末に残ります。';
-    $('#gk-res-note').textContent = role === 'sensei' ? '印刷・配布OKのプリントと、授業の題材になるキット' : '教科書のとなりに、もう1冊';
+    $('#gk-tools-note').textContent = '';
+    $('#gk-res-note').textContent = role === 'sensei' ? '印刷・配布OK' : '';
     var box = $('#gk-tools'); box.textContent = '';
     TOOLS[role].forEach(function (t) {
       var b = el('button', 'gk-tool'); b.type = 'button'; b.setAttribute('data-tool', t[0]);
-      b.appendChild(el('span', 'ic', t[1])); b.appendChild(el('b', null, t[2])); b.appendChild(el('span', null, t[3])); b.appendChild(el('span', 'go', 'OPEN →'));
+      b.appendChild(el('span', 'ic', t[1])); b.appendChild(el('b', null, t[2])); b.appendChild(el('span', null, t[3])); b.appendChild(el('span', 'go', '→'));
       b.addEventListener('click', function () { openTool(t); }); box.appendChild(b);
     });
     var rb = $('#gk-res'); rb.textContent = '';

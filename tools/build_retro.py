@@ -725,10 +725,12 @@ def build_diary():
     months = {}
     for d in DIARY:
         months.setdefault(d['date'][:7], []).append(d)
-    idx = ' ｜ '.join(f'<a href="#m{k.replace("-", "")}">{int(k[:4])}年{int(k[5:])}月</a>' for k in months)
+    yrs = {}
+    for k in months: yrs.setdefault(k[:4], []).append(k)
+    idx = '<br>'.join(f'<b>{y}</b>　' + ' '.join(f'<a href="#m{k.replace("-", "")}">{int(k[5:])}月</a>' for k in ks) for y, ks in yrs.items())
     parts = ''.join(f'<a name="m{k.replace("-", "")}" id="m{k.replace("-", "")}"></a><h2 class="r-h">{int(k[:4])}年{int(k[5:])}月</h2>' + ''.join(diary_entry(d) for d in v) for k, v in months.items())
     body = f'''<div class="r-page" role="main">
-{win('開発日記 - メモ帳', f'<p>何をつくって、何を直して、何をリリースしたか。GiveTex の制作日記です。新しい順に並んでいます。</p><p class="r-jump">過去ログ：{idx}</p><hr class="r-hr">{parts}<hr class="r-hr"><p class="r-small">日記を読んでくれてありがとう！ よかったら拍手してね。</p><div class="r-clap" data-page="diary"><button type="button" class="r-btn">👏 拍手する</button> <b class="r-clap-n">0</b> ぱちぱち<br><input type="text" maxlength="100" placeholder="ひとこと（管理人にだけ届く・なくてOK）" aria-label="拍手にそえるひとこと"><p class="r-clap-out r-small" aria-live="polite"></p></div>', '📝', menu=True, status=[f'{len(DIARY)} 件の日記', '最終更新 ' + DIARY[0]['date'].replace('-', '/')])}
+{win('開発日記 - メモ帳', f'<p>何をつくって、何を直して、何をリリースしたか。</p><p class="r-jump">{idx}</p><hr class="r-hr">{parts}<hr class="r-hr"><p class="r-small">日記を読んでくれてありがとう！ よかったら拍手してね。</p><div class="r-clap" data-page="diary"><button type="button" class="r-btn">👏 拍手する</button> <b class="r-clap-n">0</b> ぱちぱち<br><input type="text" maxlength="100" placeholder="ひとこと（管理人にだけ届く・なくてOK）" aria-label="拍手にそえるひとこと"><p class="r-clap-out r-small" aria-live="polite"></p></div>', '📝', menu=True, status=[f'{len(DIARY)} 件の日記', '最終更新 ' + DIARY[0]['date'].replace('-', '/')])}
 </div>'''
     page('diary/index.html', '開発日記 | GiveTex', 'GiveTexの開発日記。学習アプリのリリース、サイト更新、Kindle出版、オカルトブース「どろん」など、つくる過程の記録です。', body, '/diary/')
 

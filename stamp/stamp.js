@@ -56,12 +56,11 @@
   sys('スタンプ帖をひらきました');
   msg('host', text('ようこそ、スタンプブースへ！'));
   if (SETS.length) {
-    msg('host', text(HOST + ' です。つくったスタンプを紹介しています。下の 😊 から、スタンプを送ってためせるよ。'));
-    msg('host', text('作品の名前を送ってくれたら、このサイトの中をさがしてみるね。たとえば「灯台」「Java」「ラーメン」とか！'));
+    msg('host', text(HOST + ' です。スタンプの名前を送ってくれたら探します。'));
   } else {
     msg('host', text('スタンプは、ただいま準備中です。そろったら、ここに流していきます。'));
   }
-  var note = el('p', 'st-note', HOST + ' は、かんたんな自動返信です。送ったメッセージやスタンプは、この画面の中にだけ表示され、どこにも送信されません。');
+  var note = el('p', 'st-note', '自動返信です。送った文はどこにも送信されません。');
   log.appendChild(note);
   requestAnimationFrame(scrollEnd);
 

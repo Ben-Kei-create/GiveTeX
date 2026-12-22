@@ -19,14 +19,14 @@
     PAID.push({ free: false, id: s.id, cat: 'stamp', title: s.title, desc: 'LINE スタンプ ' + (s.stickers || []).length + '種類。トークで使えます。', fmt: 'LINE スタンプ', img: s.main || '', url: s.storeUrl, price: '有料', shop: 'LINE STORE', stamp: true });
   });
   var ALL = FREE.concat(PAID);
-  $('#n-free').textContent = FREE.length; $('#n-paid').textContent = PAID.filter(function (p) { return !p.soon; }).length;
+  // 数は絞りこみのボタンにだけ出す
 
   var CATS = [['all', 'すべて', '☕'], ['free', '無料だけ', '🆓'], ['study', '教材・プリント', '📝'], ['icon', 'アイコン・バナー', '🍪'], ['bg', '背景・壁紙', '🍰'], ['sound', 'サウンド', '🎵'], ['kit', '学習キット', '📚'], ['stamp', 'LINEスタンプ', '💬']];
   var cur = 'all';
   CATS.forEach(function (c) {
     var n = c[0] === 'all' ? ALL.length : c[0] === 'free' ? FREE.length : ALL.filter(function (x) { return x.cat === c[0]; }).length; if (!n) return;
     var b = el('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('data-c', c[0]); b.setAttribute('aria-selected', c[0] === cur ? 'true' : 'false');
-    b.appendChild(el('span', 'ic', c[2])); b.appendChild(document.createTextNode(c[1])); b.appendChild(el('i', null, String(n)));
+    b.appendChild(document.createTextNode(c[1])); b.appendChild(el('i', null, String(n)));
     b.addEventListener('click', function () { cur = c[0]; Array.prototype.forEach.call(tabs.children, function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); }); render(); ga('socafe_tab', { c: cur }); });
     tabs.appendChild(b);
   });

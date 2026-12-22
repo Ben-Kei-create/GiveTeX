@@ -90,7 +90,7 @@
     var tags = {};
     POSTS.forEach(function (p) { (p.tags || []).forEach(function (t) { tags[t] = (tags[t] || 0) + 1; }); });
     var chips = $('#nb-chips');
-    var tagNames = Object.keys(tags).sort(function (a, b) { return tags[b] - tags[a]; }).slice(0, 24);
+    var tagNames = Object.keys(tags).sort(function (a, b) { return tags[b] - tags[a]; }).slice(0, 6);
     if (tag && tagNames.indexOf(tag) < 0 && tags[tag]) tagNames.unshift(tag);
     function chip(label, val) {
       var c = el('button', 'nb-chip', label); c.type = 'button'; c.setAttribute('aria-pressed', val === tag ? 'true' : 'false');

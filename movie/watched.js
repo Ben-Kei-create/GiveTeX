@@ -70,6 +70,7 @@
     var A = all().filter(function (m) { return m.k === kind; }), watched = A.filter(function (m) { return seen[m.id]; });
     $$('.wt-tabs button', sec).forEach(function (b) { var k = b.getAttribute('data-k'), n = all().filter(function (m) { return m.k === k && seen[m.id]; }).length; b.querySelector('i').textContent = n; b.setAttribute('aria-selected', k === kind ? 'true' : 'false'); });
     var cand = A.filter(function (m) { return !m.x; }).length;
+    stat.hidden = !watched.length; sec.querySelector('.wt-prog') && (sec.querySelector('.wt-prog').hidden = !watched.length);
     stat.textContent = (kind === 'yo' ? '洋画' : '邦画') + ' ' + watched.length + ' 本を観ました' + (cand ? '（この一覧の ' + cand + ' 本のうち ' + A.filter(function (m) { return !m.x && seen[m.id]; }).length + ' 本）' : '');
     bar.style.width = (cand ? Math.round(A.filter(function (m) { return !m.x && seen[m.id]; }).length / cand * 100) : 0) + '%';
     var show = admin ? A : watched;
