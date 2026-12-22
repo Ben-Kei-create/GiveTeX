@@ -1,10 +1,10 @@
 // RAMEN MANNERS: the steps of a real ramen shop visit, three times over, each time a little more wrong.
 // Each step is a small script (a generator) that sets up its scene, waits for the player, and either finishes
 // or gets you banned (出禁), which restarts that step. The UI and sound are passed in; without them it runs headless.
-import { SEATS } from './world.js?v=2';
-import { clamp, clamp01, lerp, smooth, ease, dirFrom, yawPitchTo, raySphere, angDiff, sub, norm, dot, add, scale, cross, vlerp, rng } from './math.js?v=2';
-import { L, C, TG, HINT, BAN, RULES, PARAMS, MACHINE, MACHINE_EN } from './i18n.js?v=2';
-import * as T from './tex.js?v=2';
+import { SEATS } from './world.js?v=3';
+import { clamp, clamp01, lerp, smooth, ease, dirFrom, yawPitchTo, raySphere, angDiff, sub, norm, dot, add, scale, cross, vlerp, rng } from './math.js?v=3';
+import { L, C, TG, HINT, BAN, RULES, PARAMS, MACHINE, MACHINE_EN } from './i18n.js';
+import * as T from './tex.js?v=3';
 
 const STEPS_FULL = ['park', 'board', 'machine', 'seat', 'prefs', 'wait', 'serve', 'eat', 'finish', 'leave'];
 const STEPS_THREE = ['machine', 'seat', 'prefs', 'wait', 'serve', 'eat', 'finish', 'leave'];
@@ -40,7 +40,7 @@ export function createGame(o) {
   function* wait(s) { let t = 0; while (t < s) t += yield; }
   function* until(f) { while (!f()) yield; }
   function say(who, key, opt = {}) { ui.telop(who, typeof key === 'string' && L[key] ? tx(key) : key, opt); if (who) sfx.voice(who, (L[key] ? tx(key) : key).length); }
-  function hint(k) { ui.hint(k ? HINT[k][li()] : null); }
+  function hint(k) { S.hintK = k || null; ui.hint(k ? HINT[k][li()] : null); }
   function ban(k) { if (!S.ban) S.ban = k; }
   function setTargets(list) { S.targets = list; }
   const T_ = (id, p, r, label, extra = {}) => ({ id, p, r, label: label || id, ...extra });
@@ -89,7 +89,7 @@ export function createGame(o) {
   function walkOff() { S.walk = null; S.auto = null; }
   const yawToXZ = (from, x, z) => Math.atan2(-(x - from[0]), -(z - from[2]));
   const distXZ = (x, z) => Math.hypot(S.cam.pos[0] - x, S.cam.pos[2] - z);
-  const go = (id, x, z, label, via = null) => T_(id, [x, 0.05, z], 0.5, label || TG.go[li()], { go: [x, z], via });
+  const go = (id, x, z, label, via = null) => T_(id, [x, 0.05, z], 0.8, label || TG.go[li()], { go: [x, z], via });
   function walkMove(dx, dz) {
     const st = S.station, Rg = REGION[S.walk.where], col = walkColliders(S.walk.where), r = 0.28;
     const hit = (x, z) => col.some((b) => x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r);
@@ -847,8 +847,26 @@ export function createGame(o) {
 
     camera(dt);
     aim();
+    guide();
     animate(dt);
     S.inp.use = false;
+  }
+
+  // an arrow at the edge of the screen when the place you need is out of view (phones in portrait see little)
+  function guide() {
+    let a = null;
+    const id = S.mode === 'play' && !S.tween && !S.skyCam && S.expect && S.expect.target;
+    const tg = id && S.targets.find((x) => x.id === id);
+    if (tg) {
+      const p = typeof tg.p === 'function' ? tg.p() : tg.p, o = S.cam.pos;
+      const dx = p[0] - o[0], dz = p[2] - o[2];
+      if (Math.hypot(dx, dz) > 0.6) {
+        const rel = angDiff(S.cam.yaw, Math.atan2(-dx, -dz));
+        const half = Math.atan(Math.tan(S.cam.fov * Math.PI / 360) * (S.aspect || 1));
+        if (Math.abs(rel) > half * 0.85) a = rel;
+      }
+    }
+    if (a !== S.guideA) { S.guideA = a; ui.guide && ui.guide(a === null ? null : Math.sign(a)); }
   }
 
   function watchers(dt) {
@@ -1018,7 +1036,14 @@ export function createGame(o) {
     const gos = S.walk && S.mode === 'play' ? S.targets.filter((tg) => tg.go) : [];
     R.marks.forEach((m, i) => {
       const tg = gos[i]; m.show = !!tg;
-      if (tg) { const k = 1 + Math.sin(t * 4 + i) * 0.08; m.at(tg.go[0], 0.035, tg.go[1], t * 0.6); m.scl(k, 1, k); m.alpha = S.aim === tg ? 0.95 : 0.45 + Math.sin(t * 4) * 0.15; }
+      if (tg) { const k = 1.7 + Math.sin(t * 4 + i) * 0.12; m.at(tg.go[0], 0.035, tg.go[1], t * 0.6); m.scl(k, 1, k); m.alpha = S.aim === tg ? 1 : 0.7 + Math.sin(t * 4) * 0.2; }
+      // a thin column of light above it, so it can be found from across the lot; fades as you arrive
+      const b = R.beams && R.beams[i];
+      if (b) {
+        const d = tg ? Math.hypot(tg.go[0] - S.cam.pos[0], tg.go[1] - S.cam.pos[2]) : 0;
+        b.show = !!tg && d > 1.2;
+        if (b.show) { b.at(tg.go[0], 0.04, tg.go[1], 0); b.alpha = clamp01((d - 1.2) / 2.5) * (0.24 + Math.sin(t * 3 + i) * 0.06); }
+      }
     });
     // particles
     particles(dt, inside);
@@ -1098,10 +1123,11 @@ export function createGame(o) {
 
   const debug = {
     R,
-    targets: () => S.targets.map((tg) => ({ id: tg.id, p: typeof tg.p === 'function' ? tg.p() : tg.p })),
+    targets: () => S.targets.map((tg) => ({ id: tg.id, p: typeof tg.p === 'function' ? tg.p() : tg.p, via: tg.via || null })),
     aimAt(p) { S.ndc = null; const [yy, pp] = yawPitchTo(S.cam.pos, p); S.look.y = S.station.free ? angDiff(S.station.yaw, yy) : clamp(angDiff(S.station.yaw, yy), S.station.ylim[0], S.station.ylim[1]); S.look.p = clamp(pp - S.station.pitch, S.station.plim[0], S.station.plim[1]); camera(0); aim(); },
     expect: () => S.expect, P, rulesFor,
   };
 
-  return { S, start, step, scene, fx, titleView, debug, dressBowl, totalChanges };
+  function refreshLang() { if (S.hintK) hint(S.hintK); }
+  return { S, start, step, scene, fx, titleView, debug, dressBowl, refreshLang, totalChanges };
 }

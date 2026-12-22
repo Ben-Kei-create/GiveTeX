@@ -158,3 +158,16 @@ body.en .logo { font-size: clamp(36px, 8vw, 84px); }
 
 #rulesBtn.ping { animation: ping 0.9s ease-in-out 5; }
 @keyframes ping { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 90, 60, 0); } 50% { box-shadow: 0 0 0 6px rgba(255, 90, 60, 0.55); background: rgba(196, 35, 27, 0.6); } }
+
+/* phones: hold to walk (bottom left), shown only while you can walk */
+#walkBtn { position: fixed; left: calc(18px + env(safe-area-inset-left, 0px)); bottom: calc(22px + var(--safe-b)); width: 92px; height: 92px; border-radius: 50%; font-size: 17px; font-weight: 900; display: none; color: #fff3d8; background: rgba(40, 30, 18, 0.72); border: 3px solid rgba(255, 210, 74, 0.85); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#walkBtn.down { transform: scale(0.94); background: rgba(255, 210, 74, 0.35); }
+body.touch.playing.canwalk #walkBtn { display: block; }
+/* which way the next place is, when it is off the screen */
+#guide { position: fixed; top: 50%; left: 0; right: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .25s; }
+#guide.show { opacity: 1; }
+#guide i { position: absolute; top: -26px; width: 0; height: 0; border-top: 26px solid transparent; border-bottom: 26px solid transparent; filter: drop-shadow(0 0 6px rgba(255, 200, 60, 0.8)); animation: guidePulse 1s ease-in-out infinite; }
+#guide.l i { left: calc(14px + env(safe-area-inset-left, 0px)); border-right: 30px solid rgba(255, 210, 74, 0.9); }
+#guide.r i { right: calc(14px + env(safe-area-inset-right, 0px)); border-left: 30px solid rgba(255, 210, 74, 0.9); }
+@keyframes guidePulse { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(var(--gx, 0)); } }
+#guide.l i { --gx: -6px; } #guide.r i { --gx: 6px; }
