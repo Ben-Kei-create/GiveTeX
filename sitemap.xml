@@ -150,6 +150,9 @@
   <url><loc>https://www.givetex.org/apps/linatex/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/linatex/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/linatex/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/matope/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/matope/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/matope/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/minigamer/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/minigamer/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/minigamer/support/</loc><priority>0.5</priority></url>
