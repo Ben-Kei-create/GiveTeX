@@ -1,10 +1,10 @@
 // RAMEN MANNERS: the steps of a real ramen shop visit, three times over, each time a little more wrong.
 // Each step is a small script (a generator) that sets up its scene, waits for the player, and either finishes
 // or gets you banned (出禁), which restarts that step. The UI and sound are passed in; without them it runs headless.
-import { SEATS } from './world.js?v=4';
-import { clamp, clamp01, lerp, smooth, ease, dirFrom, yawPitchTo, raySphere, angDiff, sub, norm, dot, add, scale, cross, vlerp, rng } from './math.js?v=4';
+import { SEATS, SECRET } from './world.js?v=5';
+import { clamp, clamp01, lerp, smooth, ease, dirFrom, yawPitchTo, raySphere, angDiff, sub, norm, dot, add, scale, cross, vlerp, rng } from './math.js?v=5';
 import { L, C, TG, HINT, BAN, RULES, PARAMS, MACHINE, MACHINE_EN } from './i18n.js';
-import * as T from './tex.js?v=4';
+import * as T from './tex.js?v=5';
 
 const STEPS_FULL = ['park', 'board', 'machine', 'seat', 'prefs', 'wait', 'serve', 'eat', 'finish', 'leave'];
 const STEPS_THREE = ['machine', 'seat', 'prefs', 'wait', 'serve', 'eat', 'finish', 'leave'];
@@ -74,7 +74,7 @@ export function createGame(o) {
     S.station = st; S.look.y *= 0; S.look.p *= 0; S.tween = null;
   }
   // walking: a free station whose position moves with WASD or with a click on a floor marker
-  const REGION = { out: { x0: -12, x1: 14, z0: 3.3, z1: 24 }, in: { x0: -5.3, x1: 5.9, z0: 0.55, z1: 2.8 } };
+  const REGION = { out: { x0: -12, x1: 22, z0: 3.3, z1: 24 }, in: { x0: -5.3, x1: 5.9, z0: 0.55, z1: 2.8 } };
   function walkColliders(where) {
     if (where === 'in') return [];
     const c = R.car.local, L = [{ x0: -6.8, x1: 6.8, z0: -5.4, z1: 3.15 }, { x0: c.x - 0.95, x1: c.x + 0.95, z0: c.z - 2.15, z1: c.z + 2.15 },
@@ -97,29 +97,48 @@ export function createGame(o) {
     const nx = clamp(x + dx, Rg.x0, Rg.x1); if (!hit(nx, z)) x = nx;
     const nz = clamp(z + dz, Rg.z0, Rg.z1); if (!hit(x, nz)) z = nz;
     const d = Math.hypot(x - st.pos[0], z - st.pos[2]);
-    S.walk.moved += d; S.walkBob = (S.walkBob || 0) + d * 1.6;
-    S.stepAcc = (S.stepAcc || 0) + d; if (S.stepAcc > 0.62) { S.stepAcc = 0; sfx.play(S.walk.where === 'in' ? 'stepIn' : 'step'); }
+    S.walk.moved += d;
+    // one step every 0.68 m: half a turn of the bob; a footstep at each landing
+    const ph0 = S.bobPh || 0; S.bobPh = ph0 + d / 0.68 * Math.PI;
+    if (Math.floor(S.bobPh / Math.PI) !== Math.floor(ph0 / Math.PI)) sfx.play(S.walk.where === 'in' ? 'stepIn' : 'step');
     st.pos = [x, 1.62, z];
     return d;
   }
+  // walking has weight: you speed up and slow down instead of sliding, and the steps set the rhythm of the view
+  const WALK_SPEED = 1.7;
   function walkStep(dt, mv) {
-    if (!S.walk || S.tween || S.mode !== 'play') return;
+    if (!S.walk || S.tween || S.mode !== 'play') { S.vel = [0, 0]; S.walkK = Math.max(0, (S.walkK || 0) - dt * 4); return; }
     const st = S.station, yaw = st.yaw + S.look.y;
+    let tv = [0, 0];
     if (mv && (mv[0] || mv[1])) {
       S.auto = null;
       const f = [-Math.sin(yaw), -Math.cos(yaw)], r = [Math.cos(yaw), -Math.sin(yaw)];
-      let dx = f[0] * mv[1] + r[0] * mv[0], dz = f[1] * mv[1] + r[1] * mv[0]; const n = Math.hypot(dx, dz) || 1;
-      const sp = 2.1 * Math.min(1, Math.hypot(mv[0], mv[1]));
-      walkMove(dx / n * sp * dt, dz / n * sp * dt);
+      const dx = f[0] * mv[1] + r[0] * mv[0], dz = f[1] * mv[1] + r[1] * mv[0], n = Math.hypot(dx, dz) || 1;
+      const sp = WALK_SPEED * Math.min(1, Math.hypot(mv[0], mv[1])) * (mv[1] < 0 ? 0.7 : 1);
+      tv = [dx / n * sp, dz / n * sp];
     } else if (S.auto) {
       const [tx2, tz2] = S.auto.to, dx = tx2 - st.pos[0], dz = tz2 - st.pos[2], d = Math.hypot(dx, dz);
-      if (d < 0.08) { if (S.auto.then && S.auto.then !== S.auto.to) { S.auto = { to: S.auto.then, t: 1 }; return; } S.auto = null; return; }
-      // turn to face the way for a moment after the click, then leave the view to the player
-      S.auto.t = (S.auto.t || 0) + dt;
-      if (S.auto.t < 0.7) { const want = Math.atan2(-dx, -dz), cur = st.yaw + S.look.y; st.yaw = cur + angDiff(cur, want) * Math.min(1, dt * 6); S.look.y = 0; }
-      const step = Math.min(d, 1.9 * dt), moved = walkMove(dx / d * step, dz / d * step);
-      if (moved < step * 0.2) S.auto = null; // blocked
+      if (d < 0.08) {
+        if (S.auto.then && S.auto.then !== S.auto.to) S.auto = { to: S.auto.then, t: 1 };
+        else S.auto = null;
+      } else {
+        // turn to face the way for a moment after the click, then leave the view to the player
+        S.auto.t = (S.auto.t || 0) + dt;
+        if (S.auto.t < 0.7) { const want = Math.atan2(-dx, -dz), cur = st.yaw + S.look.y; st.yaw = cur + angDiff(cur, want) * Math.min(1, dt * 6); S.look.y = 0; }
+        const last = !S.auto.then || S.auto.then === S.auto.to, sp = last ? Math.min(WALK_SPEED, 0.25 + d * 2.2) : WALK_SPEED;
+        tv = [dx / d * sp, dz / d * sp];
+      }
     }
+    const v = S.vel || [0, 0], k = (tv[0] || tv[1] ? 7 : 9) * dt;
+    v[0] += clamp(tv[0] - v[0], -k, k); v[1] += clamp(tv[1] - v[1], -k, k);
+    const sp = Math.hypot(v[0], v[1]);
+    if (sp > 0.002) {
+      const p0 = st.pos.slice(), want = sp * dt, moved = walkMove(v[0] * dt, v[1] * dt);
+      // against a wall or a person you slide along it: keep only the part of the speed that still moves you
+      if (moved < want * 0.98 && dt > 0) { v[0] = (st.pos[0] - p0[0]) / dt; v[1] = (st.pos[2] - p0[2]) / dt; }
+      if (moved < want * 0.2 && S.auto && sp > 0.5) S.auto = null; // walked into something on the way: stop
+    }
+    S.vel = v; S.walkK = Math.min(1, Math.hypot(v[0], v[1]) / WALK_SPEED);
   }
   // seated: eyes above the stool (seat top 0.72 + about 0.7), leaning in a little over the counter, looking down at the bowl
   function seatStation(k) { const [x] = SEATS[k]; return station([x, 1.42, -0.02], 0, -0.48, [-2.05, 2.05], [-0.95, 0.78]); }
@@ -197,6 +216,48 @@ export function createGame(o) {
     S.follow = null;
   };
 
+  // the secret shop under the グンマー sign: down the steps, one bowl with no rules, back up. Finding it opens the secret menu.
+  function* fadeTo(v, dur) { const f0 = S.fade; let t = 0; while (t < dur) { const dt = yield; t += dt; S.fadeHold = lerp(f0, v, clamp01(t / dur)); } S.fadeHold = v; }
+  function* secretShop() {
+    const keepPos = S.station.pos.slice();
+    walkOff(); setTargets([]); S.expect = { wait: true }; S.special = 'secret'; hint('secret');
+    const hp = R.hatch.pos;
+    yield* move(station([hp[0], 1.05, hp[2]], S.cam.yaw, -1.0, [0, 0], [0, 0]), 0.9);
+    sfx.play('stepIn'); yield* fadeTo(1, 0.45);
+    const X = SECRET.x, Z = SECRET.z;
+    S.inSecret = true; S.env = 1;
+    R.secretBowl.soup.scl(0.19, 1, 0.19); R.secretBowl.soup.local.y = 0.12;
+    snap(station([X, 1.62, Z + 1.05], 0, -0.2, [-1.3, 1.3], [-0.8, 0.5]));
+    yield* fadeTo(0, 0.8); S.fadeHold = null;
+    say('ura', 'secret1');
+    yield* wait(2.2);
+    setTargets([T_('secretSeat', [X, 0.75, Z + 0.25], 0.35, TG.seat[li()])]); S.expect = { target: 'secretSeat' };
+    yield* pick(['secretSeat']);
+    setTargets([]); S.expect = { wait: true };
+    yield* move(station([X, 1.42, Z + 0.23], 0, -0.5, [-1.4, 1.4], [-0.95, 0.7]), 0.9);
+    say('ura', 'secret2');
+    yield* wait(1.6);
+    setTargets([T_('secretBowl', () => add(R.secretBowl.root.pos, [0, 0.11, 0]), 0.24, TG.sip[li()])]); S.expect = { target: 'secretBowl' };
+    yield* pick(['secretBowl']);
+    setTargets([]); S.expect = { wait: true };
+    S.dip = 1; sfx.gulp(true); yield* wait(0.9); sfx.gulp(false);
+    R.secretBowl.soup.scl(0.15, 1, 0.15); R.secretBowl.soup.local.y = 0.08;
+    say(null, 'secret3', { narr: true });
+    yield* wait(2.4);
+    say('ura', 'secret4');
+    yield* wait(1.8);
+    if (!store.getItem('ramenmanners.ura')) { store.setItem('ramenmanners.ura', '1'); say(null, 'secretUra', { narr: true, big: true }); sfx.play('taiko'); yield* wait(2.2); }
+    S.secretFound = true;
+    yield* fadeTo(1, 0.6);
+    S.inSecret = false;
+    const yw = yawToXZ(keepPos, -2, 8);
+    snap(station([keepPos[0], 1.62, keepPos[2]], yw, -0.08));
+    walkOn('out', [keepPos[0], 1.62, keepPos[2]], yw);
+    S.special = null;
+    yield* fadeTo(0, 0.7); S.fadeHold = null;
+    say(null, 'secretOut', { narr: true });
+  }
+
   // 2. write your name, line up along the wall, go in when called
   STEP.board = function* () {
     const p = P();
@@ -214,12 +275,15 @@ export function createGame(o) {
     if (S.bowl === 2) say(null, 'namesFull', { narr: true });
     let doorT = 0;
     const atDoor = () => { const on = S.cam.pos[0] > -4.5 && S.cam.pos[0] < -3.1 && S.cam.pos[2] < 3.95; doorT = on ? doorT + 1 / 30 : 0; return doorT > 1.5; };
-    setTargets([go('go_board', -5.3, 4.45), T_('board', () => R.board.pos, 0.38, TG.board[li()], { reach: 2.3 })]);
+    const hatchT = T_('hatch', () => R.hatch.pos, 0.75, TG.hatch[li()], { reach: 2.4 });
+    const boardTargets = () => [go('go_board', -5.3, 4.45), T_('board', () => R.board.pos, 0.38, TG.board[li()], { reach: 2.3 }), hatchT];
+    setTargets(boardTargets());
     S.expect = { target: 'go_board' };
     S.inp.use = false;
     for (;;) {
       yield;
       if (atDoor()) return ban('blockDoor');
+      if (S.inp.use && S.aim && S.aim.id === 'hatch') { S.inp.use = false; yield* secretShop(); setTargets(boardTargets()); S.expect = { target: 'go_board' }; hint('board'); continue; }
       if (distXZ(-5.3, 4.45) < 1.3) S.expect = { target: 'board' };
       if (S.inp.use && S.aim && S.aim.id === 'board') { S.inp.use = false; sfx.play('tap'); break; }
       S.inp.use = false;
@@ -378,7 +442,7 @@ export function createGame(o) {
     }
     walkOff();
     sfx.play('tap');
-    R.place.at(SEATS[want][0], 0, 0);
+    R.place.at(SEATS[want][0], 0, 0); R.condiments.forEach((c, i) => { c.show = i !== want; });
     resetPlace();
     yield* move(station([SEATS[want][0], 1.62, 0.95], 0, -0.3), 1.2);
     yield* move(seatStation(want), 0.8);
@@ -706,7 +770,7 @@ export function createGame(o) {
     yield* move(station([SEATS[S.seat][0], 1.62, 0.7], 0, -0.1), 0.8);
     yield* move(station([SEATS[3][0], 1.62, 0.8], 0, -0.1), 1.4);
     yield* move(seatStation(3), 0.8);
-    R.place.at(SEATS[3][0], 0, 0); resetPlace(); R.bowl.root.show = false;
+    R.place.at(SEATS[3][0], 0, 0); R.condiments.forEach((c, i) => { c.show = i !== 3; }); resetPlace(); R.bowl.root.show = false;
     S.stare = 1;
     yield* wait(1.4);
     say('joren', 'chuu');
@@ -749,7 +813,7 @@ export function createGame(o) {
   // --------------------------------------------------------------- flow
   function startStep() {
     S.stepId = S.steps[S.si];
-    S.ban = null; S.choice = null; ui.choose(null); S.freeze = false; walkOff(); S.stepT = 0; S.bellUp = 0; S.endless = 0; S.slurping = false;
+    S.ban = null; S.choice = null; ui.choose(null); S.freeze = false; walkOff(); S.inSecret = false; S.fadeHold = null; if (S.special === 'secret') S.special = null; S.stepT = 0; S.bellUp = 0; S.endless = 0; S.slurping = false;
     S.attach.forEach((a) => { a.node.show = false; }); S.attach = []; R.handNote.show = false; R.wallet.show = false;
     timers = [];
     S.gen = STEP[S.stepId]();
@@ -837,7 +901,7 @@ export function createGame(o) {
       const r = S.gen.next(dt);
       void r;
     }
-    if (S.mode === 'play' || S.mode === 'ending') S.fade = Math.max(0, S.fade - dt * 2);
+    if (S.mode === 'play' || S.mode === 'ending') S.fade = S.fadeHold != null ? S.fadeHold : Math.max(0, S.fade - dt * 2);
 
     // soggy noodles
     if (S.mode === 'play' && S.soggyOn && !S.freeze) {
@@ -905,9 +969,16 @@ export function createGame(o) {
     } else {
       if (S.follow) S.station.pos = S.follow();
       c.pos = S.station.pos.slice();
-      if (S.walk) c.pos[1] += Math.sin((S.walkBob || 0) * 4.2) * 0.018;
+      if (S.walk) {
+        // the head rises between steps and drops on each landing, sways a little to the foot you're on; breathing when still
+        const k = S.walkK || 0, ph = S.bobPh || 0, yw = S.station.yaw + S.look.y;
+        const side = Math.sin(ph) * 0.02 * k;
+        c.pos[0] += Math.cos(yw) * side; c.pos[2] -= Math.sin(yw) * side;
+        c.pos[1] += (0.5 - Math.abs(Math.cos(ph))) * 0.05 * k + Math.sin(S.t * 1.7) * 0.005 * (1 - k);
+        S.bobPitch = (Math.abs(Math.cos(ph)) - 0.5) * 0.014 * k; S.bobRoll = Math.sin(ph) * 0.009 * k;
+      } else { S.bobPitch = 0; S.bobRoll = 0; }
       c.yaw = S.station.yaw + S.look.y;
-      c.pitch = clamp(S.station.pitch + S.look.p, -1.45, 1.45);
+      c.pitch = clamp(S.station.pitch + S.look.p, -1.45, 1.45) + (S.bobPitch || 0);
     }
     // little body motions: sipping, lifting the bowl, the endless noodle pulling your head up
     if (S.dip) { S.dip = Math.max(0, S.dip - dt * 1.5); c.pitch -= Math.sin(S.dip * Math.PI) * 0.25; }
@@ -915,6 +986,7 @@ export function createGame(o) {
     if (S.endless) c.pitch += S.endless * 0.9;
     if (S.mode === 'ban') { c.roll = Math.sin(S.banT * 30) * 0.02 * Math.max(0, 1 - S.banT); } else c.roll = S.psy > 0.6 ? Math.sin(S.t * 0.4) * 0.03 * S.psy : 0;
     if (S.freeze) c.roll = 0;
+    else if (S.walk && !S.tween) c.roll += S.bobRoll || 0;
   }
 
   function aim() {
@@ -1033,6 +1105,8 @@ export function createGame(o) {
     R.bowl.noodles.show = nm > 0.02; R.bowl.noodles.scl(0.4 + nm * 0.6, 1, 0.4 + nm * 0.6);
     R.bowl.toppings.show = nm > 0.35;
     R.bowl.soup.show = sm > 0.01; R.bowl.soup.local.y = 0.03 + 0.09 * sm; R.bowl.soup.scl(0.12 + 0.07 * sm, 1, 0.12 + 0.07 * sm);
+    // the red lantern by the hatch under the sign (the sign moves between bowls)
+    if (R.hatchLight && R.hatchLantern) R.hatchLight.p = R.hatchLantern.pos;
     // floor markers where a click walks you
     const gos = S.walk && S.mode === 'play' ? S.targets.filter((tg) => tg.go) : [];
     R.marks.forEach((m, i) => {
@@ -1053,7 +1127,7 @@ export function createGame(o) {
     S.flash = Math.max(0, S.flash - dt * 2.5);
     S.warpKick = Math.max(0, S.warpKick - dt * 0.6);
   }
-  const camInside = () => { const p = S.cam.pos; return !S.skyCam && p[0] > SHOP.x0 && p[0] < SHOP.x1 && p[2] > SHOP.z0 && p[2] < SHOP.z1 && p[1] < 3.2; };
+  const camInside = () => { const p = S.cam.pos; if (S.inSecret) return true; return !S.skyCam && p[0] > SHOP.x0 && p[0] < SHOP.x1 && p[2] > SHOP.z0 && p[2] < SHOP.z1 && p[1] < 3.2; };
 
   function particles(dt, inside) {
     const P2 = W.pts, t = S.t;

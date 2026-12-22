@@ -2,9 +2,9 @@
 // the lonely グンマー sign out in the field, and inside: the counter, the kitchen behind a noren, the rules on the wall,
 // a shelf of one-eyed daruma, the regulars, the okami and the master's arms. Everything is plain mesh data
 // (positions, normals, colours) so the WebGL renderer and the Node software renderer can both draw it.
-import { Geo, texQuad } from './geo.js?v=4';
-import { compose, mul, rgb, rng } from './math.js?v=4';
-import * as T from './tex.js?v=4';
+import { Geo, texQuad } from './geo.js?v=5';
+import { compose, mul, rgb, rng } from './math.js?v=5';
+import * as T from './tex.js?v=5';
 
 // --------------------------------------------------------------- scene nodes
 export class Node {
@@ -43,6 +43,8 @@ function lathe(g, profile, n, col, cx = 0, cy = 0, cz = 0, inner = false) {
 
 export const SEATS = Array.from({ length: 9 }, (_, i) => [-3.5 + i * 0.95, 0.05]); // x, z of each stool on the long side
 export const SEAT_EYE = 1.2;
+// the secret shop under the グンマー sign is built out of sight, far from everything; the game takes you there
+export const SECRET = { x: 70, z: -40 };
 
 export function buildWorld(opt = {}) {
   const R = rng(opt.seed || 11);
@@ -108,6 +110,38 @@ export function buildWorld(opt = {}) {
     W.refs.truckLight = light(-300, 1.5, 34.5, 0xfff0d0, 0, 20);
   }
 
+  // ------------------------------------------------------------- utility poles and sagging wires along the road, weeds, far-off houses
+  {
+    const g = new Geo();
+    const poles = []; for (let x = -60; x <= 60; x += 30) poles.push(x + 7);
+    for (const x of poles) {
+      g.cyl(x, 4.5, 26.4, 0.13, 9, 0x8a8a82, 8);
+      g.box(x, 8.4, 26.4, 1.6, 0.1, 0.1, 0x6a6a64); g.box(x, 7.7, 26.4, 1.1, 0.08, 0.08, 0x6a6a64);
+      g.cyl(x + 0.35, 6.6, 26.6, 0.18, 0.5, 0x5a5e5a, 8);                    // transformer
+      g.box(x, 2.2, 26.52, 0.3, 0.5, 0.02, 0xe8e0c8);                          // a pole tag
+    }
+    // wires: each span is a row of short segments hanging lower in the middle
+    const span = (x0, x1, y, z) => { const n = 12; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n, sag = (t) => -Math.sin(t * Math.PI) * 0.55;
+      const xa = x0 + (x1 - x0) * a, xb = x0 + (x1 - x0) * b, ya = y + sag(a), yb = y + sag(b), len = Math.hypot(xb - xa, yb - ya);
+      g.box((xa + xb) / 2, (ya + yb) / 2, z, len, 0.018, 0.018, 0x141414, [0, 0, Math.atan2(yb - ya, xb - xa)]); } };
+    for (let i = 0; i < poles.length - 1; i++) for (const [dy, dz] of [[8.4, -0.7], [8.4, 0], [8.4, 0.7], [7.7, -0.45], [7.7, 0.45]]) span(poles[i], poles[i + 1], dy + 0.05, 26.4 + dz);
+    // weeds along the lot edges and round the poles
+    for (let i = 0; i < 160; i++) {
+      const edge = R(), x = edge < 0.5 ? -14 + R() * 36 : (R() > 0.5 ? -14.2 : 14.2 + R() * 6), z = edge < 0.5 ? 25.6 + R() * 0.9 : 3.5 + R() * 22;
+      const h = 0.12 + R() * 0.35; g.box(x, h / 2, z, 0.04 + R() * 0.05, h, 0.04, R() > 0.3 ? 0x5a5a2a : 0x7a6a3a, [R() * 0.4, R() * 3, R() * 0.4]);
+    }
+    // concrete gutter between the lot and the sidewalk
+    g.box(4, 0.04, 26.0, 36, 0.06, 0.4, 0x5a5a56);
+    W.refs.poles = add(g);
+    // houses far across the fields: a few lit windows
+    const hw = new Geo();
+    for (let i = 0; i < 9; i++) { const x = -120 + R() * 240, z = -60 - R() * 80; hw.box(x, 1.6 + R() * 2, z, 0.9 + R() * 0.8, 0.6, 0.1, R() > 0.4 ? 0xffd890 : 0xd8e8ff); }
+    add(hw, { emis: 1 });
+    const hs = new Geo();
+    for (let i = 0; i < 9; i++) { const x = -120 + (i * 27.7) % 240, z = -64 - (i * 13) % 80; hs.box(x, 2.2, z, 7, 4.4, 6, 0x15161c); hs.box(x, 5.0, z, 7.6, 1.4, 6.6, 0x101116, [0, 0, 0]); }
+    add(hs);
+  }
+
   // ------------------------------------------------------------- the gravel lot
   {
     const g = new Geo();
@@ -153,6 +187,24 @@ export function buildWorld(opt = {}) {
     const lamp = new Geo(); lamp.box(0, 5.05, 0.9, 0.5, 0.12, 0.3, 0xf0f4ff);
     child(sign, lamp, { emis: 1 });
     W.refs.gunmaLight = light(19 + 0.9 * Math.sin(-0.55), 5.0, 14.5 + 0.9 * Math.cos(-0.55), 0xd8e4ff, 2.6, 7);
+  }
+
+  // ------------------------------------------------------------- under the sign: a hatch with steps going down, a small red lantern
+  {
+    const sign = W.refs.gunma;
+    const g = new Geo();
+    g.box(0, 0.12, 0.95, 1.3, 0.24, 0.08, 0x6a6a64); g.box(0, 0.12, 2.05, 1.3, 0.24, 0.08, 0x6a6a64);   // concrete curb around the opening
+    g.box(-0.62, 0.12, 1.5, 0.08, 0.24, 1.18, 0x6a6a64); g.box(0.62, 0.12, 1.5, 0.08, 0.24, 1.18, 0x6a6a64);
+    g.box(0, 0.03, 1.5, 1.16, 0.02, 1.02, 0x050404);                                                      // the dark stairwell
+    for (let i = 0; i < 3; i++) g.box(0, 0.045, 1.2 + i * 0.3, 1.1, 0.012, 0.06, 0x3a3834);             // the first steps catching light
+    g.box(0.78, 0.7, 2.1, 0.04, 1.4, 0.04, 0x3a2a1a);                                                    // lantern pole
+    for (let i = 0; i < 10; i++) { const a = R() * Math.PI * 2, d = 1.2 + R() * 1.4; g.box(Math.cos(a) * d, 0.12, 1.5 + Math.sin(a) * d, 0.05, 0.25 + R() * 0.3, 0.05, 0x4a5a2a, R() * 3); } // dry weeds
+    child(sign, g);
+    const lan = new Geo(); lan.cyl(0, 0, 0, 0.13, 0.26, 0xc81a10, 10); lan.box(0, 0.15, 0, 0.14, 0.03, 0.14, 0x1a1a1a); lan.box(0, -0.15, 0, 0.14, 0.03, 0.14, 0x1a1a1a);
+    W.refs.hatchLantern = child(sign, lan, { emis: 0.85 }).at(0.78, 1.35, 2.1);
+    W.refs.hatchPlate = child(sign, texQuad(0.24, 0.3), { texCanvas: T.notice('ひみつ', 77, '#f6e8c8'), twoSide: true }).at(0.78, 0.95, 2.13);
+    W.refs.hatch = child(sign, null).at(0, 0.35, 1.5);
+    W.refs.hatchLight = light(0, 1.3, 0, 0xff3020, 1.1, 3.2);
   }
 
   // ------------------------------------------------------------- the shop, outside
@@ -394,6 +446,48 @@ export function buildWorld(opt = {}) {
     p.root.show = false; return p;
   });
 
+  // ------------------------------------------------------------- the secret shop itself: one tiny counter, three stools, a red lantern, an old cook
+  {
+    const X = SECRET.x, Z = SECRET.z;
+    const g = new Geo();
+    g.box(X, 0.02, Z, 3.6, 0.04, 3.2, 0x2a2622);                                          // floor
+    g.box(X, 2.32, Z, 3.6, 0.06, 3.2, 0x1a1410);                                          // low ceiling
+    g.box(X - 1.8, 1.17, Z, 0.08, 2.3, 3.2, 0x5a4a38); g.box(X + 1.8, 1.17, Z, 0.08, 2.3, 3.2, 0x5a4a38); // walls: old plaster
+    g.box(X, 1.17, Z - 1.6, 3.6, 2.3, 0.08, 0x4a3a2a); g.box(X, 1.17, Z + 1.6, 3.6, 2.3, 0.08, 0x3a2e22);
+    for (let i = 0; i < 5; i++) g.box(X, 0.2 + i * 0.24, Z + 1.35 + i * -0.05, 0.9, 0.04, 0.3, 0x3a3430); // the stairs you came down (at the back)
+    g.box(X, 0.95, Z - 0.45, 3.2, 0.06, 0.56, 0x6a4424);                                  // counter top (old wood)
+    g.box(X, 0.46, Z - 0.19, 3.2, 0.92, 0.05, 0x3a2414);
+    for (const dx of [-0.9, 0, 0.9]) { g.cyl(X + dx, 0.33, Z + 0.25, 0.04, 0.64, 0x8a8e92, 6); g.cyl(X + dx, 0.68, Z + 0.25, 0.19, 0.08, 0x2a2a2a, 10); }
+    g.box(X, 0.45, Z - 1.25, 3.2, 0.9, 0.5, 0x6a6e70);                                    // back counter, a stove, one big pot
+    g.box(X + 0.7, 0.95, Z - 1.25, 0.6, 0.08, 0.45, 0x1a1a1a); g.cyl(X + 0.7, 1.25, Z - 1.25, 0.3, 0.5, 0x8a8e90, 12);
+    g.cyl(X - 0.8, 1.05, Z - 1.3, 0.12, 0.2, 0xd8d0c0, 8); g.cyl(X - 0.5, 1.05, Z - 1.3, 0.12, 0.2, 0xd8d0c0, 8);
+    g.box(X - 1.2, 1.7, Z - 1.5, 0.9, 0.04, 0.2, 0x4a3a2a);                                // a shelf with jars
+    for (let i = 0; i < 4; i++) g.cyl(X - 1.5 + i * 0.2, 1.8, Z - 1.5, 0.06, 0.16, [0x8a6a3a, 0x3a2a1a, 0xc8b890, 0x6a2a1a][i], 8);
+    W.refs.secretRoom = add(g);
+    const tanz = [['裏らーめん', '時価'], ['ひみつ', ''], ['看板の下', '']];
+    tanz.forEach(([t, p], i) => add(texQuad(0.16, 0.6), { texCanvas: T.menuTag(t, p) }).at(X - 0.6 + i * 0.5, 1.75, Z - 1.55));
+    const lan = new Geo(); lan.cyl(0, 0, 0, 0.2, 0.42, 0xd02010, 12); lan.box(0, 0.23, 0, 0.2, 0.04, 0.2, 0x1a1a1a); lan.box(0, -0.23, 0, 0.2, 0.04, 0.2, 0x1a1a1a);
+    add(lan, { emis: 0.9 }).at(X + 0.95, 1.9, Z - 0.35);
+    W.refs.secretLights = [light(X + 0.9, 1.8, Z - 0.3, 0xff6a30, 2.2, 5), light(X + 0.7, 1.6, Z - 1.2, 0xffb070, 0.9, 3)];
+    // the cook: old, small, a towel round his head, never looks up at you
+    const cook = person({ x: X - 0.1, z: Z - 0.95, top: 0x2a2a3a, legs: 0x1a1a22, skin: 0xc8a080, hair: 0xd8d8d0, h: 0.9, apron: 0x3a3a48 });
+    const tw = new Geo(); tw.box(0, 0.22, 0, 0.29, 0.06, 0.29, 0xf0f0e8); child(cook.head, tw);
+    cook.head.local.rx = 0.35;
+    W.refs.secretCook = cook;
+    // your bowl here: black with a gold rim, black-garlic soup
+    const sb = add(null).at(X, 0.985, Z - 0.45);
+    const bg = new Geo();
+    lathe(bg, [[0.09, 0], [0.14, 0.025], [0.2, 0.11], [0.22, 0.15], [0.225, 0.155]], 14, (k) => (k === 3 ? 0xc8a040 : 0x141210));
+    lathe(bg, [[0.205, 0.148], [0.18, 0.1], [0.12, 0.03], [0.0, 0.025]], 14, 0x1a1412);
+    child(sb, bg, { detail: 0 });
+    const ss = child(sb, null).at(0, 0.12, 0); ss.scl(0.19, 1, 0.19);
+    child(ss, texQuad(2, 2), { texCanvas: T.ramenSoup(31, true), detail: 0 }).at(0, 0, 0, 0, -Math.PI / 2);
+    child(sb, texQuad(0.32, 0.32), { texCanvas: T.ramenNoodles(33), detail: 0 }).at(0, 0.127, 0, 1.1, -Math.PI / 2);
+    child(sb, texQuad(0.13, 0.115), { texCanvas: T.chashu(41), detail: 0 }).at(-0.05, 0.142, -0.05, 0.2, -Math.PI / 2 + 0.2);
+    child(sb, texQuad(0.07, 0.088), { texCanvas: T.ajitama(), detail: 0 }).at(0.07, 0.145, 0.03, 0.9, -Math.PI / 2 + 0.15);
+    W.refs.secretBowl = { root: sb, soup: ss };
+  }
+
   // ------------------------------------------------------------- your car
   {
     const root = add(null).at(3.25, 0, 18, 0);
@@ -438,6 +532,19 @@ export function buildWorld(opt = {}) {
     // soft light cones in front
     const cone = new Geo(); cone.shape('cone8', 0, 0, 0, 1.0, 6, 0.6, 0xfff8e0, [0, Math.PI / 2, 0]);
     W.refs.cones = [-0.55, 0.55].map((x) => child(root, cone, { blend: 'add', alpha: 0.06, emis: 1 }).at(x, 0.72, -5.1));
+  }
+
+  // ------------------------------------------------------------- the other seats: pepper, chili oil, a tissue box, and stains
+  {
+    W.refs.condiments = SEATS.map(([x], i) => {
+      const g = new Geo();
+      g.box(x - 0.3, 0.99, -0.86, 0.26, 0.02, 0.12, 0x3a2a1a);
+      g.cyl(x - 0.38, 1.04, -0.86, 0.025, 0.1, 0xe8e0d0, 6); g.cyl(x - 0.31, 1.04, -0.86, 0.025, 0.1, 0x8a2a10, 6); g.cyl(x - 0.24, 1.05, -0.86, 0.03, 0.12, 0x3a2a1a, 6);
+      g.box(x + 0.36, 1.02, -0.85, 0.2, 0.08, 0.11, 0xf0ece0); g.box(x + 0.36, 1.065, -0.85, 0.06, 0.012, 0.02, 0xffffff);
+      g.cyl(x + 0.05 + (i % 3) * 0.08, 0.982, -0.55 - (i % 2) * 0.1, 0.05 + (i % 4) * 0.01, 0.002, 0x5a3a18, 10);       // an old ring of soup on the wood
+      return add(g, { detail: 0 });
+    });
+    W.refs.condiments[5].show = false;
   }
 
   // ------------------------------------------------------------- your place at the counter (moved to your seat by the game)

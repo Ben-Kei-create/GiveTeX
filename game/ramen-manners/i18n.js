@@ -38,10 +38,17 @@ export const WHO = {
   joren: { ja: '常連', en: 'Regular', col: '#9aa4b0' },
   you: { ja: 'あなた', en: 'You', col: '#4ab0ff' },
   tv: { ja: 'テレビ', en: 'TV', col: '#7ad07a' },
+  ura: { ja: '裏の店主', en: 'The cook below', col: '#d8403a' },
 };
 
 // the telop lines
 export const L = {
+  secret1: ['……看板の下まで来たのは、あんたで三人目だ。', '...You\'re the third one to find the steps under the sign.'],
+  secret2: ['表の掟は、ここにはない。好きに食え。', 'The rules upstairs don\'t count down here. Eat how you like.'],
+  secret3: ['（黒い。甘い。どこかで食べた気がする。）', '(Black. Sweet. You feel you\'ve had it before.)'],
+  secret4: ['表で言うなよ。', 'Don\'t tell them upstairs.'],
+  secretUra: ['裏メニューが開いた。', 'The secret menu is open.'],
+  secretOut: ['（気づくと、看板の前に立っていた。）', '(You are standing in front of the sign again.)'],
   intro1: ['群馬県。国道沿い。深夜2時。', 'Gunma. A national road. 2 a.m.'],
   intro2: ['ここは、マナーにうるさい店らしい。', 'They say this shop is strict about manners.'],
   bowl2: ['…なにか、ちがう。', '…Something is different.'],
@@ -115,10 +122,12 @@ export const TG = {
   noodles: ['すする（長押し）', 'Slurp (hold)'], drink: ['飲む（長押し）', 'Drink (hold)'], bowlUp: ['丼を台の上へ', 'Bowl up on the shelf'],
   go: ['ここへ行く', 'Go here'], machineGo: ['券売機へ', 'To the ticket machine'], doorOut: ['店を出る', 'Leave'], bow: ['会釈する', 'Bow'],
   cloth: ['ふく（長押しで左右に）', 'Wipe (hold, look left and right)'], okami: ['ごちそうさま', 'Gochisousama'],
+  hatch: ['下りる', 'Go down'], sip: ['すする', 'Slurp'],
 };
 
 // hints (top left), by step
 export const HINT = {
+  secret: ['看板の下', 'Under the sign'],
   park: ['白線の中で止める', 'Stop inside the lines'],
   lights: ['ライトを消して、降りる', 'Lights off, then get out'],
   board: ['名前を書いて、並ぶ', 'Write your name, line up'],

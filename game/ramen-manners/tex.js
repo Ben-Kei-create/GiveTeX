@@ -1,6 +1,6 @@
 // Everything with letters on it is drawn into canvases: the shop sign, the noren, the lonely グンマー sign,
 // the house rules on the wall, the ticket machine, the waiting board, the money, the TV and the 出禁 plaque.
-import { rng } from './math.js?v=4';
+import { rng } from './math.js?v=5';
 
 export const FONT = {
   sign: '"Rampart One", "Zen Kaku Gothic New", "IPAGothic", sans-serif',
@@ -251,16 +251,17 @@ export function certificate(d, lang) {
 
 // ------------------------------------------------------------- the ramen itself, seen from above (round, transparent outside)
 // soup: shoyu-coloured with fat floating in rings and dots, darker at the rim
-export function ramenSoup(seed = 11) {
+export function ramenSoup(seed = 11, dark = false) {
   return canvas(256, 256, (g, w, h) => {
     const R = rng(seed), cx = w / 2, cy = h / 2, r = w / 2 - 2;
     const gr = g.createRadialGradient(cx - 20, cy - 24, 10, cx, cy, r);
-    gr.addColorStop(0, '#c98a44'); gr.addColorStop(0.7, '#a8652c'); gr.addColorStop(1, '#6e3a16');
+    if (dark) { gr.addColorStop(0, '#4a3420'); gr.addColorStop(0.7, '#2a1a0e'); gr.addColorStop(1, '#140a04'); }
+    else { gr.addColorStop(0, '#c98a44'); gr.addColorStop(0.7, '#a8652c'); gr.addColorStop(1, '#6e3a16'); }
     g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
     g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
     for (let i = 0; i < 140; i++) {           // fat
       const a = R() * Math.PI * 2, d = Math.sqrt(R()) * r, s = 1.5 + R() * R() * 11;
-      g.fillStyle = `rgba(255,${200 + R() * 40 | 0},${110 + R() * 60 | 0},${0.25 + R() * 0.35})`;
+      g.fillStyle = dark ? `rgba(${R() > 0.5 ? 10 : 230},${R() > 0.5 ? 8 : 170},${R() > 0.5 ? 6 : 60},${0.3 + R() * 0.4})` : `rgba(255,${200 + R() * 40 | 0},${110 + R() * 60 | 0},${0.25 + R() * 0.35})`;
       g.beginPath(); g.ellipse(cx + Math.cos(a) * d, cy + Math.sin(a) * d, s, s * (0.7 + R() * 0.3), R() * 3, 0, Math.PI * 2); g.fill();
       if (s > 6) { g.strokeStyle = 'rgba(255,240,200,0.5)'; g.lineWidth = 1; g.stroke(); }
     }

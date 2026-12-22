@@ -88,8 +88,8 @@ export class Sfx {
   truck() { if (!this.ctx) return; this.noise(6, 120, 0.12, 0, 'lowpass', 0.8, 2.5, 220, this.duck); this.tone(48, 'sawtooth', 5, 0.02, 0.5, 70, 2, this.duck); }
   voice(who, n) {
     if (!this.ctx) return;
-    const base = who === 'taisho' ? 120 : who === 'okami' ? 440 : who === 'joren' ? 200 : who === 'you' ? 300 : 260;
-    const type = who === 'taisho' ? 'square' : 'triangle';
+    const base = who === 'ura' ? 85 : who === 'taisho' ? 120 : who === 'okami' ? 440 : who === 'joren' ? 200 : who === 'you' ? 300 : 260;
+    const type = who === 'taisho' || who === 'ura' ? 'square' : 'triangle';
     for (let i = 0; i < Math.min(n, 12); i++) this.tone(base * (1 + (Math.random() - 0.5) * 0.25), type, 0.05, who === 'taisho' ? 0.03 : 0.035, i * 0.07);
   }
   play(name) {
