@@ -1,6 +1,6 @@
 // Everything with letters on it is drawn into canvases: the shop sign, the noren, the lonely グンマー sign,
 // the house rules on the wall, the ticket machine, the waiting board, the money, the TV and the 出禁 plaque.
-import { rng } from './math.js?v=3';
+import { rng } from './math.js?v=4';
 
 export const FONT = {
   sign: '"Rampart One", "Zen Kaku Gothic New", "IPAGothic", sans-serif',
@@ -246,5 +246,82 @@ export function certificate(d, lang) {
     g.font = `26px ${FONT.body}`; g.fillText('いただき', 0, 60); g.restore();
     g.fillStyle = '#5a4a3a'; g.font = `30px ${FONT.body}`; g.textAlign = 'left'; g.fillText(lang === 'ja' ? 'ラーメンマナー' : 'RAMEN MANNERS', 120, h - 150);
     grain(g, w, h, 0.1, 3, true);
+  });
+}
+
+// ------------------------------------------------------------- the ramen itself, seen from above (round, transparent outside)
+// soup: shoyu-coloured with fat floating in rings and dots, darker at the rim
+export function ramenSoup(seed = 11) {
+  return canvas(256, 256, (g, w, h) => {
+    const R = rng(seed), cx = w / 2, cy = h / 2, r = w / 2 - 2;
+    const gr = g.createRadialGradient(cx - 20, cy - 24, 10, cx, cy, r);
+    gr.addColorStop(0, '#c98a44'); gr.addColorStop(0.7, '#a8652c'); gr.addColorStop(1, '#6e3a16');
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+    g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
+    for (let i = 0; i < 140; i++) {           // fat
+      const a = R() * Math.PI * 2, d = Math.sqrt(R()) * r, s = 1.5 + R() * R() * 11;
+      g.fillStyle = `rgba(255,${200 + R() * 40 | 0},${110 + R() * 60 | 0},${0.25 + R() * 0.35})`;
+      g.beginPath(); g.ellipse(cx + Math.cos(a) * d, cy + Math.sin(a) * d, s, s * (0.7 + R() * 0.3), R() * 3, 0, Math.PI * 2); g.fill();
+      if (s > 6) { g.strokeStyle = 'rgba(255,240,200,0.5)'; g.lineWidth = 1; g.stroke(); }
+    }
+    g.strokeStyle = 'rgba(255,230,170,0.18)'; g.lineWidth = 6; g.beginPath(); g.arc(cx - 30, cy - 34, 40, 3.6, 5.2); g.stroke(); // light on the surface
+    g.restore();
+  });
+}
+// noodles: a tangle of wavy yellow strands, transparent between them
+export function ramenNoodles(seed = 12) {
+  return canvas(256, 256, (g, w, h) => {
+    const R = rng(seed), cx = w / 2, cy = h / 2, r = w / 2 - 14;
+    g.lineCap = 'round';
+    for (let pass = 0; pass < 2; pass++) for (let i = 0; i < 70; i++) {
+      const a0 = R() * Math.PI * 2, d0 = Math.sqrt(R()) * r * 0.9;
+      let x = cx + Math.cos(a0) * d0, y = cy + Math.sin(a0) * d0, dir = R() * Math.PI * 2;
+      g.strokeStyle = pass ? `rgba(${250},${226 + R() * 20 | 0},${130 + R() * 40 | 0},0.95)` : 'rgba(120,80,20,0.55)';
+      g.lineWidth = pass ? 3.2 : 5; g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 14; k++) {
+        dir += (R() - 0.5) * 1.2; x += Math.cos(dir) * 7; y += Math.sin(dir) * 7;
+        const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy); if (d > r) { x = cx + dx / d * r; y = cy + dy / d * r; dir += Math.PI * 0.6; }
+        g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+  });
+}
+// a slice of naruto: white with a pink swirl and a wavy edge
+export function naruto() {
+  return canvas(64, 64, (g, w, h) => {
+    const cx = w / 2, cy = h / 2; g.fillStyle = '#fbf6ee'; g.beginPath();
+    for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, rr = 29 + Math.sin(a * 10) * 2; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.fill();
+    g.strokeStyle = '#e8628e'; g.lineWidth = 4; g.beginPath();
+    for (let i = 0; i < 90; i++) { const a = i * 0.21, rr = 2 + i * 0.24; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.stroke();
+  });
+}
+// chashu seen from above: pink meat, a fat ring, browned edge
+export function chashu(seed = 5) {
+  return canvas(96, 96, (g, w, h) => {
+    const R = rng(seed), cx = w / 2, cy = h / 2;
+    g.fillStyle = '#7a4424'; g.beginPath(); g.ellipse(cx, cy, 45, 40, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#f0d8c0'; g.beginPath(); g.ellipse(cx, cy, 40, 35, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#d89a80'; g.beginPath(); g.ellipse(cx + 2, cy + 1, 32, 27, 0.3, 0, Math.PI * 2); g.fill();
+    for (let i = 0; i < 6; i++) { g.strokeStyle = `rgba(250,235,215,${0.5 + R() * 0.4})`; g.lineWidth = 2 + R() * 2; g.beginPath(); g.ellipse(cx + (R() - 0.5) * 10, cy + (R() - 0.5) * 8, 8 + R() * 20, 6 + R() * 16, R() * 3, 0, Math.PI * 1.4); g.stroke(); }
+    grain(g, w, h, 0.25, seed, true);
+  });
+}
+// half an egg: white, jammy orange yolk
+export function ajitama() {
+  return canvas(64, 80, (g, w, h) => {
+    g.fillStyle = '#c8945a'; g.beginPath(); g.ellipse(w / 2, h / 2, 30, 38, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#f6ecd8'; g.beginPath(); g.ellipse(w / 2, h / 2, 26, 34, 0, 0, Math.PI * 2); g.fill();
+    const gr = g.createRadialGradient(w / 2, h / 2 + 2, 2, w / 2, h / 2 + 2, 17); gr.addColorStop(0, '#ff9a20'); gr.addColorStop(1, '#e8701a');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(w / 2, h / 2 + 2, 15, 18, 0, 0, Math.PI * 2); g.fill();
+  });
+}
+// the bowl's inside rim: the red 雷紋 band
+export function raimon() {
+  return canvas(512, 32, (g, w, h) => {
+    g.fillStyle = '#f4efe2'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#b8241c'; g.lineWidth = 3;
+    for (let x = 0; x < w; x += 32) { g.beginPath(); g.moveTo(x + 2, 26); g.lineTo(x + 2, 6); g.lineTo(x + 26, 6); g.lineTo(x + 26, 22); g.lineTo(x + 10, 22); g.lineTo(x + 10, 13); g.lineTo(x + 19, 13); g.stroke(); }
+    g.fillStyle = '#b8241c'; g.fillRect(0, 0, w, 2); g.fillRect(0, h - 3, w, 3);
   });
 }

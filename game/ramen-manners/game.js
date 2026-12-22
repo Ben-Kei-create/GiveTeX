@@ -1,10 +1,10 @@
 // RAMEN MANNERS: the steps of a real ramen shop visit, three times over, each time a little more wrong.
 // Each step is a small script (a generator) that sets up its scene, waits for the player, and either finishes
 // or gets you banned (出禁), which restarts that step. The UI and sound are passed in; without them it runs headless.
-import { SEATS } from './world.js?v=3';
-import { clamp, clamp01, lerp, smooth, ease, dirFrom, yawPitchTo, raySphere, angDiff, sub, norm, dot, add, scale, cross, vlerp, rng } from './math.js?v=3';
+import { SEATS } from './world.js?v=4';
+import { clamp, clamp01, lerp, smooth, ease, dirFrom, yawPitchTo, raySphere, angDiff, sub, norm, dot, add, scale, cross, vlerp, rng } from './math.js?v=4';
 import { L, C, TG, HINT, BAN, RULES, PARAMS, MACHINE, MACHINE_EN } from './i18n.js';
-import * as T from './tex.js?v=3';
+import * as T from './tex.js?v=4';
 
 const STEPS_FULL = ['park', 'board', 'machine', 'seat', 'prefs', 'wait', 'serve', 'eat', 'finish', 'leave'];
 const STEPS_THREE = ['machine', 'seat', 'prefs', 'wait', 'serve', 'eat', 'finish', 'leave'];
@@ -121,7 +121,8 @@ export function createGame(o) {
       if (moved < step * 0.2) S.auto = null; // blocked
     }
   }
-  function seatStation(k) { const [x] = SEATS[k]; return station([x, 1.2, 0.2], 0, -0.3, [-2.05, 2.05], [-1.05, 0.55]); }
+  // seated: eyes above the stool (seat top 0.72 + about 0.7), leaning in a little over the counter, looking down at the bowl
+  function seatStation(k) { const [x] = SEATS[k]; return station([x, 1.42, -0.02], 0, -0.48, [-2.05, 2.05], [-0.95, 0.78]); }
   const camDir = () => dirFrom(S.cam.yaw, S.cam.pitch);
   function lookingAt(p, ang) { const d = norm(sub(p, S.cam.pos)); return Math.acos(clamp(dot(d, camDir()), -1, 1)) < ang; }
 
@@ -1025,7 +1026,7 @@ export function createGame(o) {
     } else { sl.show = false; hd.show = false; }
     if (S.lift && R.bowl.root.show) {
       const k = S.lift;
-      R.bowl.root.at(0, lerp(0.985, 1.12, k), lerp(-0.62, -0.38, k), 0, -0.55 * k);
+      R.bowl.root.at(0, lerp(0.985, 1.27, k), lerp(-0.62, -0.27, k), 0, -0.6 * k);
     }
     // soup and noodles in the bowl
     const nm = S.meters.noodles ?? 1, sm = S.meters.soup ?? 1;

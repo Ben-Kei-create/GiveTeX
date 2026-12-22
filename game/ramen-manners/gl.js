@@ -1,7 +1,7 @@
 // A small WebGL2 renderer for flat-shaded low-poly scenes: vertex-coloured meshes, canvas textures,
 // point lights, a sky/ground light, fog, soft points (steam, fat snow), then bloom and a lens pass
 // that does the psychedelic warping, colour drift, vignette and grain.
-import { mul, perspective, viewFrom } from './math.js?v=3';
+import { mul, perspective, viewFrom } from './math.js?v=4';
 
 export const MAX_LIGHTS = 12;
 
@@ -23,15 +23,43 @@ const MAIN_FS = `#version 300 es
 precision highp float;
 in vec3 vW; in vec3 vN; in vec3 vC; in vec2 vUV;
 uniform vec3 uSky, uGround, uFog, uCam, uTint;
-uniform float uFogNear, uFogFar, uFogMax, uEmis, uAlpha, uUseTex, uOut, uTime, uHueObj;
+uniform float uFogNear, uFogFar, uFogMax, uEmis, uAlpha, uUseTex, uOut, uTime, uHueObj, uDetail;
 uniform int uNL;
 uniform vec4 uLP[${MAX_LIGHTS}]; // xyz pos, w range
 uniform vec3 uLC[${MAX_LIGHTS}];
 uniform sampler2D uTex;
 out vec4 o;
 vec3 hue(vec3 c, float a){ const vec3 k = vec3(0.57735); float ca = cos(a); return c * ca + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - ca); }
+// surface detail with no image files: wood grain, floor tiles, asphalt grit, plaster stains, brushed steel, grime
+float h3(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float detailMul(vec3 c, vec3 p, vec3 n, float dist){
+  float amp = 1.0 - smoothstep(4.0, 15.0, dist);
+  if (amp <= 0.0) return 1.0;
+  float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sat = mx > 0.001 ? (mx - mn) / mx : 0.0;
+  float grime = vn(p * 3.1) * 0.6 + vn(p * 9.7) * 0.4;
+  float m = 0.93 + 0.12 * grime;
+  vec3 an = abs(n);
+  bool inShop = p.x > -6.45 && p.x < 6.45 && p.z > -5.2 && p.z < 2.95;
+  if (an.y > 0.9 && p.y < 0.08) {
+    if (inShop) { m *= 0.86 + 0.16 * vn(p * 2.3) + 0.08 * vn(p * 23.0) * (1.0 - smoothstep(1.5, 5.0, dist)); }
+    else { m *= 0.82 + 0.3 * vn(p * 40.0) * (1.0 - smoothstep(2.0, 7.0, dist)) + 0.1 * vn(p * 0.9); }
+  } else if (c.r > c.g * 1.12 && c.g > c.b * 1.05 && sat > 0.25 && sat < 0.78 && mx < 0.85) {
+    vec2 q = an.y > 0.5 ? p.xz : (an.x > an.z ? p.zy : p.xy);
+    float w = sin(q.y * 55.0 + vn(vec3(q.x * 1.5, q.y * 18.0, 0.0)) * 7.0);
+    m *= 0.9 + 0.09 * w + 0.05 * (vn(vec3(q.x * 0.7, q.y * 6.0, 2.0)) - 0.5);
+  } else if (sat < 0.25 && mx > 0.5) {
+    m *= 0.84 + 0.16 * smoothstep(0.15, 0.75, vn(p * 1.6 + 3.0)) - 0.05 * smoothstep(0.6, 0.9, vn(p * 6.0));
+  } else if (sat < 0.12) {
+    m *= 0.9 + 0.12 * vn(vec3(p.x * 70.0, p.y * 3.0, p.z * 3.0)) * (1.0 - smoothstep(1.5, 5.0, dist));
+  }
+  return mix(1.0, m, amp * uDetail);
+}
 void main(){
   vec3 base = vC * uTint; float a = uAlpha;
+  if (uDetail > 0.0) base *= detailMul(vC, vW, normalize(vN), length(vW - uCam));
   if (uUseTex > 0.5) { vec4 t = texture(uTex, vUV); if (t.a < 0.04) discard; base *= t.rgb; a *= t.a; }
   if (uHueObj != 0.0) base = max(hue(base, uHueObj), 0.0);
   vec3 n = normalize(vN);
@@ -114,6 +142,8 @@ function compile(gl, vs, fs) {
   return { p, u };
 }
 
+// which objects get the surface detail: plain lit meshes (not pictures, lights, glass, or ones that opt out)
+export const detailOf = (o) => (o.detail ?? ((o.tex || o.texCanvas) || (o.emis || 0) > 0.3 || o.blend ? 0 : 1));
 export class Renderer {
   constructor(canvas, opt = {}) {
     const gl = canvas.getContext('webgl2', { antialias: opt.antialias !== false, alpha: false, depth: true, powerPreference: 'high-performance' });
@@ -234,6 +264,7 @@ export class Renderer {
       gl.uniform1f(U.uEmis, o.emis || 0); gl.uniform1f(U.uAlpha, o.alpha ?? 1);
       gl.uniform1f(U.uWob, o.wob || 0); gl.uniform1f(U.uHueObj, o.hue || 0);
       gl.uniform1f(U.uUseTex, o.tex ? 1 : 0);
+      gl.uniform1f(U.uDetail, detailOf(o));
       gl.bindTexture(gl.TEXTURE_2D, o.tex || this.white);
       if (o.twoSide) gl.disable(gl.CULL_FACE);
       gl.bindVertexArray(o.mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, o.mesh.count);

@@ -2,9 +2,9 @@
 // the lonely グンマー sign out in the field, and inside: the counter, the kitchen behind a noren, the rules on the wall,
 // a shelf of one-eyed daruma, the regulars, the okami and the master's arms. Everything is plain mesh data
 // (positions, normals, colours) so the WebGL renderer and the Node software renderer can both draw it.
-import { Geo, texQuad } from './geo.js?v=3';
-import { compose, mul, rgb, rng } from './math.js?v=3';
-import * as T from './tex.js?v=3';
+import { Geo, texQuad } from './geo.js?v=4';
+import { compose, mul, rgb, rng } from './math.js?v=4';
+import * as T from './tex.js?v=4';
 
 // --------------------------------------------------------------- scene nodes
 export class Node {
@@ -449,44 +449,51 @@ export function buildWorld(opt = {}) {
     const bg = new Geo();
     lathe(bg, [[0.09, 0], [0.14, 0.025], [0.2, 0.11], [0.22, 0.15], [0.225, 0.155]], 14, (k, i) => (k === 3 && i % 2 ? 0xb8241c : 0xf0ead8));
     lathe(bg, [[0.205, 0.148], [0.18, 0.1], [0.12, 0.03], [0.0, 0.025]], 14, 0xf4efe2);
-    child(bowl, bg);
-    const soup = new Geo(); soup.cyl(0, 0, 0, 1, 0.01, 0x8a5226, 14);
-    const soupN = child(bowl, soup).at(0, 0.12, 0); soupN.scl(0.19, 1, 0.19);
+    child(bowl, bg, { detail: 0 });
+    const FLAT = -Math.PI / 2;
+    // the soup surface: a round picture (fat floating on shoyu); the node is scaled by how much soup is left
+    const soupN = child(bowl, null).at(0, 0.12, 0); soupN.scl(0.19, 1, 0.19);
+    child(soupN, texQuad(2, 2), { texCanvas: T.ramenSoup(), detail: 0 }).at(0, 0, 0, 0, FLAT);
+    // noodles: a tangle picture just under the surface plus a few strands lifted out of it
+    const noodles = child(bowl, null).at(0, 0.125, 0);
+    child(noodles, texQuad(0.34, 0.34), { texCanvas: T.ramenNoodles(), detail: 0 }).at(0, 0.002, 0, 0.4, FLAT);
     const top = new Geo();
-    // noodles: wavy strips
-    for (let i = 0; i < 12; i++) { const a = R() * Math.PI * 2, r = R() * 0.1; top.box(Math.cos(a) * r, 0.006 + R() * 0.008, Math.sin(a) * r, 0.2, 0.012, 0.016, 0xf0d070, R() * Math.PI); }
-    const noodles = child(bowl, top).at(0, 0.125, 0);
+    for (let i = 0; i < 7; i++) { const a = R() * Math.PI * 2, r = R() * 0.09; top.box(Math.cos(a) * r, 0.008 + R() * 0.008, Math.sin(a) * r, 0.16, 0.008, 0.01, 0xf6dc7a, R() * Math.PI); }
+    child(noodles, top, { detail: 0 });
+    // toppings
+    const toppings = child(bowl, null).at(0, 0.125, 0);
     const tp = new Geo();
-    tp.shape('cyl10', -0.07, 0.01, -0.05, 0.075, 0.018, 0.06, 0xc88a68, [0.4, 0.25, 0]);      // chashu
-    tp.shape('cyl10', -0.02, 0.016, -0.1, 0.07, 0.018, 0.055, 0xb87a58, [0.9, -0.2, 0]);
-    tp.box(0.09, 0.025, -0.06, 0.1, 0.11, 0.004, 0x1a2418, [0.4, -1.1, 0]);                     // nori
-    for (let i = 0; i < 10; i++) tp.cyl(0.04 + R() * 0.07, 0.01, 0.05 + R() * 0.06, 0.018, 0.01, R() > 0.4 ? 0xf6f6e8 : 0x6aa040, 8); // shimonita negi
-    tp.shape('cyl10', 0.06, 0.012, 0.02, 0.035, 0.012, 0.035, 0xfaf4ec);                         // naruto
-    tp.box(0.06, 0.02, 0.02, 0.04, 0.004, 0.008, 0xe86a9a);
-    const toppings = child(bowl, tp).at(0, 0.125, 0);
+    tp.box(0.09, 0.03, -0.075, 0.1, 0.12, 0.004, 0x18221a, [0.35, -1.15, 0]);                   // nori standing at the back
+    for (let i = 0; i < 6; i++) tp.box(-0.1 + i * 0.012, 0.016, 0.07 + (i % 2) * 0.012, 0.012, 0.01, 0.06, 0x9a6a2a, [0.3 + i * 0.25, 0, 0]); // menma
+    for (let i = 0; i < 14; i++) tp.cyl(0.02 + R() * 0.08, 0.019, 0.02 + R() * 0.08, 0.014, 0.008, R() > 0.45 ? 0xf6f6e8 : 0x5a9a3a, 6); // shimonita negi
+    child(toppings, tp, { detail: 0 });
+    child(toppings, texQuad(0.13, 0.115), { texCanvas: T.chashu(5), detail: 0 }).at(-0.065, 0.016, -0.045, 0.5, FLAT + 0.2);
+    child(toppings, texQuad(0.12, 0.105), { texCanvas: T.chashu(9), detail: 0 }).at(-0.01, 0.022, -0.1, -0.3, FLAT + 0.35);
+    child(toppings, texQuad(0.07, 0.088), { texCanvas: T.ajitama(), detail: 0 }).at(0.075, 0.02, 0.035, 0.6, FLAT + 0.15);
+    child(toppings, texQuad(0.05, 0.05), { texCanvas: T.naruto(), detail: 0 }).at(0.02, 0.024, 0.02, 0, FLAT + 0.1);
     const gar = new Geo(); gar.shape('sphere6', 0, 0, 0, 0.03, 0.012, 0.03, 0xf0ead0); const garlic = child(bowl, gar).at(-0.05, 0.135, 0.06); garlic.show = false;
     W.refs.bowl = { root: bowl, soup: soupN, noodles, toppings, garlic };
     // spoon, chopsticks, garlic jar, water, phone
     const sp = new Geo(); sp.box(0, 0, 0, 0.06, 0.02, 0.09, 0xf6f6f0); sp.box(0, 0.015, 0.08, 0.02, 0.015, 0.1, 0xf6f6f0, [0, -0.3, 0]);
-    W.refs.renge = child(set, sp).at(0.24, 0.99, -0.5, 0.4);
+    W.refs.renge = child(set, sp, { detail: 0 }).at(0.24, 0.99, -0.5, 0.4);
     const cs = new Geo(); cs.box(-0.015, 0, 0, 0.012, 0.012, 0.24, 0xe8d0a0); cs.box(0.015, 0, 0, 0.012, 0.012, 0.24, 0xe8d0a0);
-    W.refs.hashi = child(set, cs).at(-0.24, 0.99, -0.52, 0.1);
+    W.refs.hashi = child(set, cs, { detail: 0 }).at(-0.24, 0.99, -0.52, 0.1);
     const tray = new Geo(); tray.box(0, 0.01, 0, 0.36, 0.02, 0.16, 0x3a2a1a);
     tray.cyl(-0.1, 0.07, 0, 0.04, 0.12, 0xf0e8d8, 8); tray.cyl(-0.1, 0.14, 0, 0.042, 0.02, 0xc82a20, 8);
     tray.cyl(0.0, 0.08, 0, 0.03, 0.15, 0x3a2a1a, 8); tray.cyl(0.1, 0.07, 0, 0.035, 0.12, 0xb8c8c0, 8);
     tray.box(0.0, 0.05, 0.12, 0.2, 0.08, 0.1, 0xe8e8e8);
-    child(set, tray).at(-0.36, 0.98, -0.85);
+    child(set, tray, { detail: 0 }).at(-0.36, 0.98, -0.85);
     W.refs.garlicJar = child(set, (() => { const j = new Geo(); j.box(0, 0, 0, 0.001, 0.001, 0.001, 0); return j; })()).at(-0.46, 1.06, -0.85);
     const pitcher = new Geo(); lathe(pitcher, [[0.06, 0], [0.065, 0.2], [0.05, 0.24], [0.055, 0.26]], 10, 0xb8bcc0); pitcher.box(0.07, 0.15, 0, 0.02, 0.1, 0.03, 0xb8bcc0);
-    W.refs.pitcher = child(set, pitcher).at(0.46, 0.98, -0.82);
+    W.refs.pitcher = child(set, pitcher, { detail: 0 }).at(0.46, 0.98, -0.82);
     const cup = new Geo(); lathe(cup, [[0.035, 0], [0.04, 0.1]], 10, 0xd8e8f0);
     W.refs.cup = child(set, cup, { blend: 'alpha', alpha: 0.45, twoSide: true }).at(0.3, 0.98, -0.6);
     const wat = new Geo(); wat.cyl(0, 0, 0, 1, 1, 0xa8d0e8, 10);
     W.refs.water = child(W.refs.cup, wat, { blend: 'alpha', alpha: 0.5 }).at(0, 0.0, 0); W.refs.water.scl(0.034, 0.001, 0.034);
     const ph = new Geo(); ph.box(0, 0, 0, 0.075, 0.01, 0.15, 0x1a1a1e); ph.box(0, 0.006, 0, 0.065, 0.002, 0.13, 0x2a3a5a);
-    W.refs.phone = child(set, ph).at(0.42, 0.985, -0.45, -0.2);
+    W.refs.phone = child(set, ph, { detail: 0 }).at(0.42, 0.985, -0.45, -0.2);
     const cl = new Geo(); cl.box(0, 0, 0, 0.18, 0.015, 0.12, 0xe8e0c8); cl.box(0, 0.008, 0, 0.16, 0.004, 0.02, 0x8aa0c0);
-    W.refs.cloth = child(set, cl).at(-0.5, 0.985, -0.48, 0.3);
+    W.refs.cloth = child(set, cl, { detail: 0 }).at(-0.5, 0.985, -0.48, 0.3);
     // the ticket on the counter, the change in the cup
     W.refs.ticketOnCounter = child(set, texQuad(0.12, 0.06), { texCanvas: T.ticket('からっ風らーめん') }).at(0, 1.2, -0.98, 0, -Math.PI / 2); W.refs.ticketOnCounter.show = false;
   }
