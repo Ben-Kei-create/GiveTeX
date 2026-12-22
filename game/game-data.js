@@ -16,6 +16,17 @@ window.GAME = {
   "unityroomUrl": "https://unityroom.com/users/qtnhm79e0xd5plfw28c4",
   "games": [
     {
+      "title": "ラーメンマナー（RAMEN MANNERS）",
+      "platform": "Web",
+      "year": 2026,
+      "url": "/game/ramen-manners/",
+      "img": "/game/img/ramen-manners.webp",
+      "desc": "群馬の国道沿いのラーメン屋で、店の掟を守って一杯を食べきるホラー（約10〜12分）。",
+      "tags": [
+        "NIGHT DIORAMA"
+      ]
+    },
+    {
       "title": "BAR オ・カルト（BAR O'CULT）",
       "platform": "Web",
       "year": 2026,
