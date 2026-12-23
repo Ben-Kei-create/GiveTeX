@@ -163,6 +163,11 @@
   <url><loc>https://www.givetex.org/apps/paperstory/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/paperstory/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/pokephysics/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/pokephysics/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/pokephysics/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/taxsuite/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/taxsuite/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/taxsuite/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/telopper/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/telopper/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/telopper/support/</loc><priority>0.5</priority></url>
