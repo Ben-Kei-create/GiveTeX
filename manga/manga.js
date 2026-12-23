@@ -27,6 +27,21 @@
     }); });
   }
   addEventListener('pageshow', function (e) { if (e.persisted) { var o = document.querySelector('.mg-open'); if (o) o.parentNode.removeChild(o); } });
+  /* コミケ出展のお知らせ：期限を過ぎたら隠す。1行に収めたい行（data-fit）は、はみ出すときだけ文字を小さくする */
+  var EV = window.MANGA_EVENT, now = Date.now();
+  if (EV && !(Date.parse(EV.until) > now)) EV = null;
+  var evBox = document.getElementById('mg-event');
+  if (evBox && !(Date.parse(evBox.getAttribute('data-until')) > now)) evBox.hidden = true;
+  function fit() {
+    if (!evBox || evBox.hidden) return;
+    [].forEach.call(evBox.querySelectorAll('[data-fit]'), function (e) {
+      e.style.fontSize = '';
+      var f = parseFloat(getComputedStyle(e).fontSize), n = 0;
+      while (e.scrollWidth > e.clientWidth + 1 && f > 10 && n++ < 40) { f -= .5; e.style.fontSize = f + 'px'; }
+    });
+  }
+  fit(); addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   if (cnt) cnt.textContent = W.length + ' 作品';
   var last = null;
   W.forEach(function (w, i) {
@@ -40,6 +55,7 @@
     a.appendChild(cv);
     var inf = el('span', 'mg-info'); inf.appendChild(el('b', null, w.title)); inf.appendChild(el('small', null, (w.author || 'GiveTex') + '　・　' + n + ' ページ' + (w.dir === 'ltr' ? '　・　左→右' : '')));
     if (w.tags && w.tags.length) { var tg = el('span', 'mg-tags'); w.tags.forEach(function (t) { tg.appendChild(el('span', null, t)); }); inf.appendChild(tg); }
+    if (EV && EV.ids.indexOf(w.id) >= 0) inf.appendChild(el('span', 'mg-ev-tag', EV.tag));
     if (w.desc) inf.appendChild(el('span', 'mg-desc', w.desc));
     a.appendChild(inf); shelf.appendChild(a);
     a.addEventListener('click', function (e) { openBook(e, a, w); });

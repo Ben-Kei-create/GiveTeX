@@ -11,9 +11,9 @@
 <meta name="description" content="GiveTex のマンガブース。オリジナルのマンガを、電子書籍のようにページをめくって読めます。右から左の見開き、スワイプ、ズーム、続きから読む、に対応。">
 <link rel="canonical" href="https://www.givetex.org/manga/">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&amp;family=Dela+Gothic+One&amp;family=Zen+Kaku+Gothic+New:wght@500;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/manga/manga.css">
-<script src="/manga/works.js" defer></script>
-<script src="/manga/manga.js" defer></script>
+<link rel="stylesheet" href="/manga/manga.css?v=2">
+<script src="/manga/works.js?v=2" defer></script>
+<script src="/manga/manga.js?v=2" defer></script>
 <script src="/assets/gt-menu.js" defer></script>
 <!-- seo -->
 <link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
@@ -48,6 +48,22 @@
   <p class="mg-lead">GiveTex のオリジナルマンガです。</p>
 </header>
 <main class="mg-main">
+  <section class="mg-event" id="mg-event" data-until="2027-01-01T00:00:00+09:00" aria-labelledby="mg-ev-h">
+    <p class="mg-ev-en">EVENT!</p>
+    <h2 class="mg-ev-h" id="mg-ev-h" data-fit>コミックマーケット109に出展します</h2>
+    <div class="mg-ev-body">
+      <figure class="mg-ev-cut"><img src="/manga/img/c109-cut.webp" width="394" height="560" alt="サークル「悪童」のサークルカット。初出展、くろい涙・ポリャンテ・チャッピー虎ノ門" decoding="async"></figure>
+      <div class="mg-ev-info">
+        <dl class="mg-ev-dl">
+          <div><dt>日にち</dt><dd data-fit>2026年12月31日（木）<small>3日目</small></dd></div>
+          <div><dt>会場</dt><dd data-fit>東京ビッグサイト</dd></div>
+          <div class="hot"><dt>場所</dt><dd data-fit>西1ホール「つ」24b</dd></div>
+          <div><dt>サークル</dt><dd data-fit>悪童<small>（あくどう）</small></dd></div>
+        </dl>
+        <p class="mg-ev-read">本棚の「<a href="/manga/read/?id=kuroi-namida">くろい涙</a>」と「<a href="/manga/read/?id=polyante">ポリャンテ①</a>」の作者が出展します。</p>
+      </div>
+    </div>
+  </section>
   <section class="mg-cont-wrap" id="mg-cont" hidden aria-label="続きから読む"></section>
   <h2 class="mg-h"><span>本棚</span><small id="mg-count"></small></h2>
   <div class="mg-shelf" id="mg-shelf"></div>

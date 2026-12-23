@@ -128,12 +128,17 @@
   function endCard() {
     var list = ALL.filter(function (w) { return !w.hidden; }), k = list.indexOf(W), nx = list[k + 1] || null;
     var d = document.createElement('div'); d.className = 'rd-end';
-    d.innerHTML = '<div class="box"><p class="big">おしまい</p><p>「' + esc(W.title) + '」を最後まで読んでくれて、ありがとう！</p><div class="acts">' +
+    d.innerHTML = '<div class="box"><p class="big">おしまい</p><p>「' + esc(W.title) + '」を最後まで読んでくれて、ありがとう！</p>' + evLine() + '<div class="acts">' +
       (nx ? '<a class="main" href="/manga/read/?id=' + encodeURIComponent(nx.id) + '">次の作品：' + esc(nx.title) + '</a>' : '') +
       '<button type="button" data-again>もう一度、最初から</button><a href="/manga/"' + (nx ? '' : ' class="main"') + '>本棚へもどる</a></div></div>';
     d.querySelector('[data-again]').addEventListener('click', function (e) { e.stopPropagation(); set('mg-done-' + W.id, null); show(0, -1); });
     d.addEventListener('click', function (e) { if (e.target.closest('a,button')) e.stopPropagation(); });
     return d;
+  }
+  function evLine() {
+    var E = window.MANGA_EVENT;
+    if (!E || !(Date.parse(E.until) > Date.now()) || E.ids.indexOf(W.id) < 0) return '';
+    return '<p class="ev"><b>' + esc(E.tag) + '</b>' + esc(E.text) + '</p>';
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 

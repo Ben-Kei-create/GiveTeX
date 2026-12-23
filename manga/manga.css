@@ -82,3 +82,33 @@ a { color: inherit; }
 .mg-cv-back { position: absolute; inset: 0; background: #f3efe4; transform: rotateY(180deg); backface-visibility: hidden; }
 .mg-open.flip .mg-cv { transform: rotateY(-165deg); }
 .mg-open.rtl.flip .mg-cv { transform: rotateY(165deg); }
+
+/* コミケ出展のお知らせ（index.html の #mg-event。data-until を過ぎたら manga.js が隠す） */
+.mg-event { position: relative; margin: 6px 0 26px; padding: 18px 18px 20px; background: #fff; border: 3px solid var(--line); box-shadow: 7px 7px 0 var(--ink); }
+.mg-event[hidden] { display: none; }
+.mg-event::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background: radial-gradient(#ffd23f 1.4px, transparent 1.8px) 0 0 / 9px 9px; -webkit-mask: linear-gradient(135deg, #000, transparent 45%); mask: linear-gradient(135deg, #000, transparent 45%); }
+.mg-event > * { position: relative; }
+.mg-ev-en { position: absolute; left: -6px; top: -20px; margin: 0; font: 400 26px/1 var(--en); letter-spacing: .06em; color: #fff; background: var(--red); border: 2.5px solid var(--line); padding: 5px 12px 4px; transform: rotate(-4deg); box-shadow: 3px 3px 0 var(--ink); }
+.mg-ev-h { margin: 12px 0 14px; font: 400 26px/1.25 var(--head); letter-spacing: .02em; white-space: nowrap; overflow: hidden; }
+.mg-ev-body { display: grid; grid-template-columns: minmax(0, 230px) minmax(0, 1fr); gap: 22px; align-items: center; }
+.mg-ev-cut { margin: 0; }
+.mg-ev-cut img { display: block; width: 100%; height: auto; border: 3px solid var(--line); box-shadow: 5px 5px 0 var(--ink); transform: rotate(-1.5deg); background: #222; }
+.mg-ev-dl { margin: 0; display: grid; gap: 8px; }
+.mg-ev-dl > div { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 2px dashed #cfc8b6; }
+.mg-ev-dl dt { font: 700 12.5px/1 var(--jp); text-align: center; color: #fff; background: var(--ink); padding: 6px 0; border-radius: 999px; }
+.mg-ev-dl dd { margin: 0; font: 700 19px/1.3 var(--jp); white-space: nowrap; overflow: hidden; }
+.mg-ev-dl dd small { font-size: .7em; color: var(--sub); margin-left: .3em; }
+.mg-ev-dl .hot dd { font: 400 26px/1.25 var(--head); color: var(--red); letter-spacing: .02em; }
+.mg-ev-dl .hot dd { text-shadow: 2px 2px 0 var(--yellow); }
+.mg-ev-read { margin: 12px 0 0; font-size: 13px; color: var(--sub); line-height: 1.7; }
+.mg-ev-read a { color: var(--ink); font-weight: 700; }
+.mg-card .mg-ev-tag { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 700; color: #fff; background: var(--red); padding: 2px 8px; border: 1.5px solid var(--line); white-space: nowrap; }
+@media (max-width: 600px) {
+  .mg-event { padding: 16px 14px 18px; margin-top: 10px; }
+  .mg-ev-h { font-size: 22px; text-align: center; }
+  .mg-ev-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .mg-ev-cut { width: min(62%, 240px); margin: 0 auto; }
+  .mg-ev-dl dd { font-size: 17px; }
+  .mg-ev-dl .hot dd { font-size: 23px; }
+}

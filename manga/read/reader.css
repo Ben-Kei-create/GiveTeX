@@ -65,3 +65,5 @@ body:not(.ui) .rd-bot { transform: translateY(100%); opacity: 0; pointer-events:
 .rd-miss a { color: #ffd23f; }
 
 @media (prefers-reduced-motion: reduce) { .rd-view.in-l, .rd-view.in-r, .rd-view.out-l, .rd-view.out-r { animation: none; } }
+.rd-end .box p.ev { margin: 14px 0 0; padding: 10px 12px; font-size: 12.5px; line-height: 1.7; color: #111; text-align: left; background: #fff; border: 2px dashed #111; }
+.rd-end .box p.ev b { display: block; width: fit-content; margin: 0 0 4px; padding: 1px 8px; font-size: 12px; color: #fff; background: #e2483d; }
