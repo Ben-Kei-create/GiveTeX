@@ -158,6 +158,7 @@ python3 -I tools/migrate_note.py /tmp/note-data .
 - ビルドした `index.html`・`game.js`・`style.css` をフォルダに置き、`index.html` には GA・説明・canonical と、右下の「◀ ゲームブース」を足す。カード画像は `game/img/` に WebP で。
 - `game/game-data.js` の `games` に `url: "/game/<フォルダ>/"`・`platform: "Web"` で1件足すと、同じタブで開くカードになる（ホームの「unityroom」の数には入らない）。
 - 全画面のゲームなので、`tools/seo.py` の `PLAIN` に入れて、作画エフェクトと UI キットを読みこまないようにする。
+- シリーズの約束（ホラー・ローポリ・フォント・スマホ操作・説明文・WebGL の案内など）は `docs/GAMES.md`。公開の前に、3D が動くヘッドレス Chrome で PC とスマホの縦横を最後まで遊んで確かめる（`.claude/skills/verify/SKILL.md`、`tools/verify/`、GitHub Actions の「ゲームの自動プレイ確認」）。
 
 ### クリック音・お助けツール
 - `assets/retro-extras.js`：90年代風のページでさわるとクリック音（右上の「♪ 音」でオン・オフ、ブラウザに保存）。ホームだけ右下に「▲TOP」、左下に「お助けツール」（手書きメモ・電卓）。
