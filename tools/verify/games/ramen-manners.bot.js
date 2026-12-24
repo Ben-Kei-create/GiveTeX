@@ -37,8 +37,9 @@ window.__startBot = function (opts) {
     else {
       mouse('mousemove', drag.x, drag.y);
       mouse('mousedown', drag.x, drag.y);
-      // ドラッグとして数えられる（6px を超える）ように、行って戻る
-      mouse('mousemove', drag.x + 8, drag.y, { movementX: 8 }); mouse('mousemove', drag.x, drag.y, { movementX: -8 });
+      // ドラッグとして数えられる（6px を超える）ように、行って戻る。
+      // PC ではマウスの位置（カーソル）が狙いになるので、カーソルは画面の真ん中に置いたまま、動いた量だけを送る
+      mouse('mousemove', drag.x, drag.y, { movementX: 8 }); mouse('mousemove', drag.x, drag.y, { movementX: -8 });
     }
   }
   const sent = { x: 0, y: 0, n: 0 };
@@ -47,12 +48,12 @@ window.__startBot = function (opts) {
     sent.x += dx; sent.y += dy; sent.n++;
     drag.x += dx; drag.y += dy;
     if (touch) tch('touchmove', canvas, 2, drag.x, drag.y);
-    else mouse('mousemove', drag.x, drag.y, { movementX: dx, movementY: dy });
+    else mouse('mousemove', cx(), cy(), { movementX: dx, movementY: dy });
   }
   function dragEnd() {
     if (!drag) return;
     if (touch) tch('touchend', canvas, 2, drag.x, drag.y);
-    else mouse('mouseup', drag.x, drag.y);
+    else mouse('mouseup', cx(), cy());
     drag = null;
   }
   // 見たい向きへ、1コマに少しずつドラッグする。向けたら true
