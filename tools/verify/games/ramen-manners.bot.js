@@ -41,8 +41,10 @@ window.__startBot = function (opts) {
       mouse('mousemove', drag.x + 8, drag.y, { movementX: 8 }); mouse('mousemove', drag.x, drag.y, { movementX: -8 });
     }
   }
+  const sent = { x: 0, y: 0, n: 0 };
   function dragBy(dx, dy) {
     dragStart();
+    sent.x += dx; sent.y += dy; sent.n++;
     drag.x += dx; drag.y += dy;
     if (touch) tch('touchmove', canvas, 2, drag.x, drag.y);
     else mouse('mousemove', drag.x, drag.y, { movementX: dx, movementY: dy });
@@ -127,13 +129,14 @@ window.__startBot = function (opts) {
     const before = S.aim ? S.aim.id : 'なし';
     D.aimAt(p);
     const ok = !!(S.aim && S.aim.id === id);
-    const why = reached ? `向きは合っているのに、狙いが「${before}」に取られる` : `その向きまで見回せない（向き y${r2(S.look.y)} p${r2(S.look.p)}、上下の範囲 ${S.station.plim ? S.station.plim.map(r2).join('〜') : '-'}）`;
+    const [yy, pp] = yawPitchTo(S.cam.pos, p), want = `y${r2(angDiff(S.station.yaw, yy))} p${r2(pp - S.station.pitch)}`;
+    const why = reached ? `向きは合っているのに、狙いが「${before}」に取られる` : `その向きまで見回せない（今の向き y${r2(S.look.y)} p${r2(S.look.p)}、見たい向き ${want}、上下の範囲 ${S.station.plim ? S.station.plim.map(r2).join('〜') : '-'}、送ったドラッグ ${Math.round(sent.x)},${Math.round(sent.y)}px／${sent.n}回）`;
     B.assists.push(`${S.bowl}杯目 ${S.stepId}：「${id}」を狙えなかった。${why}${ok ? '' : '（ゲームの中から向けても狙えない）'}`);
     ev(`assist ${id} ${why}`);
   }
   function aimAndUse(id, dt) {
     const p = tpos(id); if (!p) return;
-    if (aimFor !== id) { aimFor = id; aimT = 0; }
+    if (aimFor !== id) { aimFor = id; aimT = 0; sent.x = sent.y = sent.n = 0; }
     aimT += dt;
     if (S.aim && S.aim.id === id) { dragEnd(); if (!tapPhase) tapUse(); return; }
     if (aimT > 8) { assist(id, p); aimT = 0; return; }
@@ -142,7 +145,7 @@ window.__startBot = function (opts) {
   const aimed = (id) => !!(S.aim && S.aim.id === id);
   function aimOnly(id, dt) {
     const p = tpos(id); if (!p) return;
-    if (aimFor !== id) { aimFor = id; aimT = 0; }
+    if (aimFor !== id) { aimFor = id; aimT = 0; sent.x = sent.y = sent.n = 0; }
     if (aimed(id)) { dragEnd(); aimT = 0; return; }
     aimT += dt;
     if (aimT > 8) { assist(id, p); aimT = 0; return; }
@@ -225,7 +228,7 @@ window.__startBot = function (opts) {
       const inWin = S.rh.ph < S.rh.win - 0.08 && S.rh.ph > 0.03;
       hold(aimed('noodles') && (S.endless ? !S.cutSaid : (!S.freeze && inWin)));
     } else if (e.hold === 'drink') {
-      if (S.meters.soup > 0) { aimOnly('drink', dt); hold(aimed('drink')); } else hold(false);
+      if (S.meters.soup > 0) { if (!holding) aimOnly('drink', dt); else dragEnd(); hold(holding || aimed('drink')); } else hold(false);
     } else if (e.wipe) {
       // ふきんで拭く：押したまま左右に動かす
       hold(true);

@@ -145,11 +145,11 @@ async function noWebgl(browser, base, slug, res, dir) {
   for (const [locale, query, word] of [['ja-JP', '?lang=ja', 'アクセラレーション'], ['en-US', '?lang=en', 'acceleration']]) {
     const { ctx, page } = await openGame(browser, base, slug, 'pc', { init: [NO_GL], query, locale });
     await new Promise((r) => setTimeout(r, 5000));
-    const text = await page.evaluate(() => document.body.innerText);
+    const { text, nav } = await page.evaluate(() => ({ text: document.body.innerText, nav: navigator.language }));
     const f = `nowebgl_${locale}.jpg`;
     await page.screenshot({ path: path.join(dir, f), type: 'jpeg', quality: 65, scale: 'css' }).catch(() => {});
     res.shots.push(f);
-    if (!text.includes(word)) res.fail.push(`WebGL が使えないときの直し方（${locale}）が見えない`);
+    if (!text.includes(word)) res.fail.push(`WebGL が使えないときの直し方（${locale}、ブラウザの言語 ${nav}）が見えない：「${text.replace(/\s+/g, ' ').slice(0, 60)}…」`);
     await ctx.close();
   }
 }
