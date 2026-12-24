@@ -132,9 +132,15 @@
   <url><loc>https://www.givetex.org/apps/beerquiz/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/beerquiz/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/beerquiz/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/bookmaker/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/bookmaker/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/bookmaker/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/doparika/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/doparika/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/doparika/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/gitstar/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/gitstar/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/gitstar/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/heydrum/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/heydrum/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/heydrum/support/</loc><priority>0.5</priority></url>
@@ -144,12 +150,27 @@
   <url><loc>https://www.givetex.org/apps/janmoney/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/janmoney/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/janmoney/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/javasta/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/javasta/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/javasta/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/jumpon2/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/jumpon2/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/jumpon2/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/justtodo/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/justtodo/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/justtodo/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/kuragoyomi/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/kuragoyomi/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/kuragoyomi/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/linatex/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/linatex/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/linatex/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/marubatu/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/marubatu/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/marubatu/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/mathgraphlab/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/mathgraphlab/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/mathgraphlab/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/matope/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/matope/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/matope/support/</loc><priority>0.5</priority></url>
@@ -159,18 +180,36 @@
   <url><loc>https://www.givetex.org/apps/onitan/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/onitan/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/onitan/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/oriversi/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/oriversi/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/oriversi/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/paperstory/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/paperstory/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/paperstory/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/pokephysics/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/pokephysics/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/pokephysics/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/pythonsta/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/pythonsta/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/pythonsta/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/shiori/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/shiori/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/shiori/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/solomeet/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/solomeet/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/solomeet/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/springsta/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/springsta/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/springsta/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/taxsuite/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/taxsuite/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/taxsuite/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/telopper/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/telopper/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/telopper/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/tokeroot/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/tokeroot/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/tokeroot/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/uzacal/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/uzacal/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/uzacal/support/</loc><priority>0.5</priority></url>

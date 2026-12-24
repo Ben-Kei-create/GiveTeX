@@ -183,6 +183,19 @@ DEV = [
  ('terra', 'TERRA', '世界の7人の選択をたどるMac向け物語。'),
  ('yomuemo', 'よむエモ', '名作文学を、感情で読む。'),
  ('telopper', 'テロッパー', '会話を字幕と番組風の解説テロップに。'),
+ ('solomeet', 'ソロ会議', '朝5分の問いかけで続ける習慣化アプリ。'),
+ ('jumpon2', 'JumpOn 2', '宇宙の果てまで跳ぶ物理ジャンプ。'),
+ ('shiori', '栞', '青空文庫を没入して読む。'),
+ ('mathgraphlab', 'MathGraph Lab', 'グラフを動かして関数を学ぶ。'),
+ ('javasta', 'Javasta', 'Java SE Silver・Gold 試験対策。'),
+ ('gitstar', 'GitSTAR', 'Gitコマンドで進む物語。'),
+ ('tokeroot', '解け√ルート', '中学数学を一手ずつ解き直す。'),
+ ('bookmaker', 'BookMaker', 'ブックマーク整理。'),
+ ('marubatu', 'MARUBATU', '○×の戦略ボードゲーム。'),
+ ('springsta', 'Springsta', 'Spring Boot を問題で学ぶ。'),
+ ('pythonsta', 'Pythonsta', 'Python を毎日すこしずつ。'),
+ ('justtodo', 'JUST DO TIME', '今日の予定を時計で見る。'),
+ ('oriversi', 'オリバーシ', '折り紙の戦略パズル。'),
 ]
 DEV_STATUS = {'telopper': '開発中'}
 ARTICLES = [
