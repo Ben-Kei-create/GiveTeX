@@ -120,17 +120,34 @@ window.__startBot = function (opts) {
 
   let aimT = 0, aimFor = '', choiceT = 0, wipeDir = 1, stuckT = 0, lastKey = '', lastStep = '', secret = { phase: opts.secret ? 'go' : 'skip', t: 0, from: null, best: 1e9, noGain: 0 };
   let banSeen = false;
-  // 狙う：ドラッグで向けて、狙いが合ったら使う。8秒合わなければゲームの中から向けて記録する
+  // 狙う：ドラッグで向けて、狙いが合ったら使う。8秒合わなければゲームの中から向けて、そのことと理由を記録する
+  const r2 = (v) => Math.round(v * 100) / 100;
+  function assist(id, p) {
+    const reached = lookToward(p) === true; dragEnd();
+    const before = S.aim ? S.aim.id : 'なし';
+    D.aimAt(p);
+    const ok = !!(S.aim && S.aim.id === id);
+    const why = reached ? `向きは合っているのに、狙いが「${before}」に取られる` : `その向きまで見回せない（向き y${r2(S.look.y)} p${r2(S.look.p)}、上下の範囲 ${S.station.plim ? S.station.plim.map(r2).join('〜') : '-'}）`;
+    B.assists.push(`${S.bowl}杯目 ${S.stepId}：「${id}」を狙えなかった。${why}${ok ? '' : '（ゲームの中から向けても狙えない）'}`);
+    ev(`assist ${id} ${why}`);
+  }
   function aimAndUse(id, dt) {
     const p = tpos(id); if (!p) return;
     if (aimFor !== id) { aimFor = id; aimT = 0; }
     aimT += dt;
     if (S.aim && S.aim.id === id) { dragEnd(); if (!tapPhase) tapUse(); return; }
-    if (aimT > 8) { dragEnd(); D.aimAt(p); B.assists.push(`${S.bowl}杯目 ${S.stepId}：「${id}」をドラッグで狙えなかった`); ev(`assist ${id}`); aimT = 0; return; }
+    if (aimT > 8) { assist(id, p); aimT = 0; return; }
     lookToward(p);
   }
   const aimed = (id) => !!(S.aim && S.aim.id === id);
-  function aimOnly(id) { const p = tpos(id); if (p && !(S.aim && S.aim.id === id)) lookToward(p); else dragEnd(); }
+  function aimOnly(id, dt) {
+    const p = tpos(id); if (!p) return;
+    if (aimFor !== id) { aimFor = id; aimT = 0; }
+    if (aimed(id)) { dragEnd(); aimT = 0; return; }
+    aimT += dt;
+    if (aimT > 8) { assist(id, p); aimT = 0; return; }
+    lookToward(p);
+  }
 
   function frame(dt) {
     B.frames++;
@@ -200,15 +217,15 @@ window.__startBot = function (opts) {
       if (id === 'finish' && e.target === 'bowlUp' && S.lift > 0.3) { dragEnd(); }
       else aimAndUse(e.target, dt);
     } else if (e.hold === 'cup') {
-      aimOnly('cup');
+      aimOnly('cup', dt);
       const lvl = R.water.local.sy / 0.095;
       hold(lvl < e.upTo && aimed('cup'));
     } else if (e.hold === 'noodles') {
-      aimOnly('noodles');
+      aimOnly('noodles', dt);
       const inWin = S.rh.ph < S.rh.win - 0.08 && S.rh.ph > 0.03;
       hold(aimed('noodles') && (S.endless ? !S.cutSaid : (!S.freeze && inWin)));
     } else if (e.hold === 'drink') {
-      if (S.meters.soup > 0) { aimOnly('drink'); hold(aimed('drink')); } else hold(false);
+      if (S.meters.soup > 0) { aimOnly('drink', dt); hold(aimed('drink')); } else hold(false);
     } else if (e.wipe) {
       // ふきんで拭く：押したまま左右に動かす
       hold(true);
@@ -226,7 +243,7 @@ window.__startBot = function (opts) {
     // 同じ場面で40秒進まなければ、詰んだとみなす
     const k = `${S.bowl}:${id}:${JSON.stringify(e)}`;
     if (k === lastKey) stuckT += dt; else { stuckT = 0; lastKey = k; }
-    if (stuckT > 40 && !B.stuck) { B.stuck = `${S.bowl}杯目の ${id} で40秒進まない（期待：${JSON.stringify(e)}、狙い：${S.aim ? S.aim.id : 'なし'}）`; B.shots.push('stuck'); ev(B.stuck); }
+    if (stuckT > 40 && !B.stuck) { B.stuck = `${S.bowl}杯目の ${id} で40秒進まない（期待：${JSON.stringify(e)}、狙い：${S.aim ? S.aim.id : 'なし'}、向き y${r2(S.look.y)} p${r2(S.look.p)}）`; B.shots.push('stuck'); ev(B.stuck); }
   }
 
   let lastT = null;

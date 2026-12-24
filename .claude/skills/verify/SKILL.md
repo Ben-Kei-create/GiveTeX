@@ -26,12 +26,11 @@ description: ゲームブース（/game/<フォルダ>/）のゲームを、3D�
    gh api "repos/Ben-Kei-create/givetex/actions/runs?branch=<ブランチ>&per_page=3" --jq '.workflow_runs[]|{id,status,conclusion}'
    gh api repos/Ben-Kei-create/givetex/actions/runs/<id>/jobs --jq '.jobs[]|{name,status,conclusion}'
    ```
-3. 結果（report.md と画面）は、各ジョブの成果物 `verify-smoke`・`verify-full-pc`・`verify-full-phone`・`verify-full-phone-land`：
+3. 結果（report.md と画面）を取り出す。成果物の zip はこの作業環境からは落とせない（置き場所のサイトが止められている）ので、ジョブのログに書き出したものから取り出す：
    ```bash
-   gh api repos/Ben-Kei-create/givetex/actions/runs/<id>/artifacts --jq '.artifacts[]|{id,name}'
-   gh api repos/Ben-Kei-create/givetex/actions/artifacts/<artifact id>/zip > out.zip && unzip -o out.zip -d out
+   node tools/verify/fetch-run.mjs <run id> /tmp/verify-run    # ジョブごとに report.md と画面(.jpg)
    ```
-   ジョブの「Summary」にも report.md と同じものが出る。ログは `gh api repos/Ben-Kei-create/givetex/actions/jobs/<job id>/logs`。
+   落とせる環境なら、成果物 `verify-smoke`・`verify-full-pc`・`verify-full-phone`・`verify-full-phone-land` にも同じものがある。ジョブの「Summary」にも report.md が出る。
 4. Chrome が入っている環境（オーナーの Mac など）なら、手元でも同じことができる：
    ```bash
    npm install --prefix tools/verify && (cd tools/verify && npx playwright install chromium)

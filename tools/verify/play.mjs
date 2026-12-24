@@ -105,7 +105,7 @@ function makeT({ page, slug, profile, dir, res }) {
     async shot(name) {
       n++;
       const f = `${String(n).padStart(2, '0')}_${name}.jpg`;
-      try { await page.screenshot({ path: path.join(dir, f), type: 'jpeg', quality: 72, timeout: 30000 }); res.shots.push(f); } catch (e) { res.warn.push(`画面を撮れなかった（${name}）：${e.message.split('\n')[0]}`); }
+      try { await page.screenshot({ path: path.join(dir, f), type: 'jpeg', quality: 65, scale: 'css', timeout: 30000 }); res.shots.push(f); } catch (e) { res.warn.push(`画面を撮れなかった（${name}）：${e.message.split('\n')[0]}`); }
       return f;
     },
     note: (m) => res.notes.push(m),
@@ -144,7 +144,7 @@ async function noWebgl(browser, base, slug, res, dir) {
     await new Promise((r) => setTimeout(r, 5000));
     const text = await page.evaluate(() => document.body.innerText);
     const f = `nowebgl_${locale}.jpg`;
-    await page.screenshot({ path: path.join(dir, f), type: 'jpeg', quality: 72 }).catch(() => {});
+    await page.screenshot({ path: path.join(dir, f), type: 'jpeg', quality: 65, scale: 'css' }).catch(() => {});
     res.shots.push(f);
     if (!text.includes(word)) res.fail.push(`WebGL が使えないときの直し方（${locale}）が見えない`);
     await ctx.close();

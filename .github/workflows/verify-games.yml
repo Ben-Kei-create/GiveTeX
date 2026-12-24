@@ -28,6 +28,8 @@ jobs:
       - run: cd tools/verify && npx playwright install --with-deps chromium
       - run: node tools/verify/play.mjs --out verify-out
       - if: always()
+        run: node tools/verify/dump.mjs verify-out
+      - if: always()
         uses: actions/upload-artifact@v4
         with: { name: verify-smoke, path: verify-out, retention-days: 14 }
   full:
@@ -48,6 +50,8 @@ jobs:
         env:
           GAME: ${{ github.event.inputs.game || 'ramen-manners' }}
           PROFILE: ${{ matrix.profile }}
+      - if: always()
+        run: node tools/verify/dump.mjs verify-out
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "verify-full-${{ matrix.profile }}", path: verify-out, retention-days: 14 }
