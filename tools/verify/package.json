@@ -1,0 +1,9 @@
+{
+  "name": "givetex-verify",
+  "private": true,
+  "type": "module",
+  "description": "ゲームを3Dが動くヘッドレス Chrome で遊んで確かめる道具（.claude/skills/verify/SKILL.md）",
+  "dependencies": {
+    "playwright": "^1.50.0"
+  }
+}

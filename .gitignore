@@ -1,2 +1,4 @@
 .note-cache/
 __pycache__/
+verify-out/
+tools/verify/node_modules/

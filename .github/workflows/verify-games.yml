@@ -1,0 +1,53 @@
+# ゲームの自動プレイ確認：3D（WebGL2）が動くヘッドレス Chrome で、ゲームを PC とスマホの縦横で開いて遊ぶ。
+# 手順と結果の読み方は .claude/skills/verify/SKILL.md 。本番（Vercel）には何も出さない。
+name: ゲームの自動プレイ確認
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["game/**", "tools/verify/**", ".github/workflows/verify-games.yml"]
+  workflow_dispatch:
+    inputs:
+      game:
+        description: "最後まで通すゲーム（フォルダ名。games/<名前>.mjs があるもの）"
+        default: "ramen-manners"
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  smoke:
+    name: 全ゲームの簡易チェック
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --prefix tools/verify --no-audit --no-fund
+      - run: cd tools/verify && npx playwright install --with-deps chromium
+      - run: node tools/verify/play.mjs --out verify-out
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: verify-smoke, path: verify-out, retention-days: 14 }
+  full:
+    name: 最後まで（${{ matrix.profile }}）
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [pc, phone, phone-land]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --prefix tools/verify --no-audit --no-fund
+      - run: cd tools/verify && npx playwright install --with-deps chromium
+      - run: node tools/verify/play.mjs "$GAME" --profile "$PROFILE" --out verify-out
+        env:
+          GAME: ${{ github.event.inputs.game || 'ramen-manners' }}
+          PROFILE: ${{ matrix.profile }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "verify-full-${{ matrix.profile }}", path: verify-out, retention-days: 14 }
