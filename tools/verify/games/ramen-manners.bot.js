@@ -76,12 +76,12 @@ window.__startBot = function (opts) {
   let tapPhase = 0, holding = false;
   function tapUse() {
     if (touch) { const [x, y] = center(useBtn); tch('touchstart', useBtn, 1, x, y); tapPhase = 1; }
-    else { mouse('mousemove', cx(), cy()); mouse('mousedown', cx(), cy()); tapPhase = 1; }
+    // PC：その場ですばやくクリック（押してから離すまで 0.4 秒以内でないとクリックにならないので、同じコマで離す）
+    else { mouse('mousemove', cx(), cy()); mouse('mousedown', cx(), cy()); mouse('mouseup', cx(), cy()); tapPhase = 1; }
   }
   function tapUseEnd() {
     if (!tapPhase) return;
     if (touch) { const [x, y] = center(useBtn); tch('touchend', useBtn, 1, x, y); }
-    else mouse('mouseup', cx(), cy());
     tapPhase = 0;
   }
   function hold(on) {

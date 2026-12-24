@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fixedTime } from '../lib.mjs';
+import { fixedTime, drawEvery } from '../lib.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BOT = fs.readFileSync(path.join(HERE, 'ramen-manners.bot.js'), 'utf8');
@@ -13,8 +13,8 @@ const LIMIT_MIN = 45; // これを過ぎても終わらなければ NG
 export function open() {
   return {
     query: '?debug&lang=ja',
-    // ゲームの中の1コマ＝0.05秒（ゲームの上限と同じ）。画質は最初から「軽い」に（遅いと途中で切りかわるため）
-    init: [fixedTime(0.05)],
+    // ゲームの中の1コマ＝0.05秒（ゲームの上限と同じ）。3D は8コマに1回だけ描く。画質は最初から「軽い」に（遅いと途中で切りかわるため）
+    init: [fixedTime(0.05), drawEvery(8)],
     storage: { 'ramenmanners.settings': JSON.stringify({ sens: 1, quality: 'low' }) },
   };
 }

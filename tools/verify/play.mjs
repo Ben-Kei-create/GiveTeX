@@ -105,7 +105,10 @@ function makeT({ page, slug, profile, dir, res }) {
     async shot(name) {
       n++;
       const f = `${String(n).padStart(2, '0')}_${name}.jpg`;
+      // 3D の描画を間引いているページでは、撮る前の数コマだけ毎コマ描く
+      await page.evaluate(() => new Promise((r) => { if (!('__drawHold' in window)) return r(); window.__drawHold = 1; let k = 0; const f = () => (++k > 3 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); })).catch(() => {});
       try { await page.screenshot({ path: path.join(dir, f), type: 'jpeg', quality: 65, scale: 'css', timeout: 30000 }); res.shots.push(f); } catch (e) { res.warn.push(`画面を撮れなかった（${name}）：${e.message.split('\n')[0]}`); }
+      await page.evaluate(() => { if ('__drawHold' in window) window.__drawHold = 0; }).catch(() => {});
       return f;
     },
     note: (m) => res.notes.push(m),
