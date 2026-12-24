@@ -138,7 +138,7 @@ window.__startBot = function (opts) {
     const p = tpos(id); if (!p) return;
     if (aimFor !== id) { aimFor = id; aimT = 0; sent.x = sent.y = sent.n = 0; }
     if (S.auto || S.tween) { aimT = 0; dragEnd(); return; } // 自動で歩いている・カメラが動いている間は待つ
-    if (S.aim && S.aim.id === id) { aimT = 0; dragEnd(); if (!tapPhase) tapUse(); return; }
+    if (S.aim && S.aim.id === id) { aimT = 0; dragEnd(); if (!tapPhase) { tapUse(); B.taps = (B.taps || 0) + 1; B.lastTap = `${id}×${B.taps}`; } return; }
     aimT += dt;
     if (aimT > 8) { assist(id, p); aimT = 0; return; }
     lookToward(p);
@@ -229,7 +229,7 @@ window.__startBot = function (opts) {
 
     if (e.act === 'brake') {
       const front = S.carZ - 2.07, stop = R.spot.local.z + 0.12;
-      if (front - stop < 0.6 && !tapPhase) tapUse();
+      if (front - stop < 0.6 && !tapPhase) { tapUse(); B.lastTap = 'brake'; }
     } else if (e.target) {
       hold(false);
       if (id === 'finish' && e.target === 'bowlUp' && S.lift > 0.3) { dragEnd(); }
