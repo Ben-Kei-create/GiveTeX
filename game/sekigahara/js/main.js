@@ -1,8 +1,8 @@
 // 関ヶ原 ― 生きて還れ　第一幕「霧の朝」
 // 西軍・島津隊の一武士として、霧の中を押し寄せる東軍から生き延びる。
 import * as THREE from './three.module.min.js';
-import { t, setLang, getLang } from './i18n.js?v=2';
-import * as A from './audio.js?v=2';
+import { t, setLang, getLang } from './i18n.js?v=3';
+import * as A from './audio.js?v=3';
 
 const $ = id => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
@@ -260,10 +260,10 @@ function addBanner(x, z, mat, poleGeo) {
   banners.push({ geo, base: Float32Array.from(geo.attributes.position.array), ph: rand(0, 6) });
 }
 function buildMountains() {
-  const mat = new THREE.MeshBasicMaterial({ color: 0x9ea6a9, fog: false });
-  const far = [[-340, -70, 180, 170], [270, -40, 70, 60], [250, -280, 110, 95], [-200, -330, 90, 120], [60, -380, 70, 130], [-260, 140, 60, 120], [200, 160, 55, 110]];
+  const mat = new THREE.MeshBasicMaterial({ color: 0xaab1b3, fog: false });
+  const far = [[-380, -70, 95, 300], [300, -30, 34, 120], [280, -300, 52, 210], [-230, -360, 40, 200], [60, -420, 34, 230], [-300, 160, 30, 200], [230, 180, 26, 180]];
   for (const [x, z, h, r] of far) {
-    const g = new THREE.ConeGeometry(r, h, 9, 1);
+    const g = new THREE.ConeGeometry(r, h, 14, 1);
     const m = new THREE.Mesh(g, mat);
     m.position.set(x, h / 2 - 4, z); m.rotation.y = rand(0, 3);
     scene.add(m);
@@ -423,10 +423,8 @@ const gunVM = new THREE.Mesh(merge([
   box(0.06, 0.012, 0.012, '#9a7b3b', 0, 0.03, -0.35),
   box(0.06, 0.012, 0.012, '#9a7b3b', 0, 0.03, -0.7),
   box(0.02, 0.05, 0.05, '#7f6331', 0.03, 0.02, -0.06),
-  box(0.09, 0.09, 0.26, '#2a2622', 0.05, -0.1, 0.25, 0.3, 0, 0),
-  box(0.08, 0.08, 0.22, '#2a2622', -0.06, -0.09, -0.24, 0.2, 0, 0),
-  box(0.07, 0.06, 0.08, '#b48a68', -0.04, -0.03, -0.3),
-  box(0.07, 0.06, 0.08, '#b48a68', 0.03, -0.04, 0.05),
+  box(0.05, 0.04, 0.07, '#a98163', -0.035, -0.02, -0.3),
+  box(0.05, 0.045, 0.07, '#a98163', 0.03, -0.045, 0.06),
 ]), matV);
 const matchGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex, color: 0xff5a1e, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
 matchGlow.scale.setScalar(0.025); matchGlow.position.set(0.045, 0.03, -0.07);
@@ -437,16 +435,14 @@ const spearVM = new THREE.Mesh(merge([
   cyl(0.017, 2.6, '#3d2c1b', 0, 0, -0.4, Math.PI / 2, 0, 0),
   cone(0.028, 0.34, '#c4c8ca', 0, 0, -1.86, -Math.PI / 2, 0, 0),
   box(0.04, 0.04, 0.05, '#8a6b3a', 0, 0, -1.68),
-  box(0.09, 0.09, 0.24, '#2a2622', 0.02, -0.07, 0.15, 0.2, 0, 0),
-  box(0.07, 0.06, 0.08, '#b48a68', 0, -0.02, 0.0),
-  box(0.07, 0.06, 0.08, '#b48a68', 0, -0.02, -0.4),
+  box(0.05, 0.045, 0.07, '#a98163', 0, -0.02, 0.0),
+  box(0.05, 0.045, 0.07, '#a98163', 0, -0.02, -0.4),
 ]), matV);
 const swordVM = new THREE.Mesh(merge([
   box(0.008, 0.032, 0.74, '#d6d9db', 0, 0, -0.46, 0.04, 0, 0),
   cyl(0.045, 0.012, '#2e2a25', 0, 0, -0.08, Math.PI / 2, 0, 0),
   box(0.03, 0.034, 0.24, '#1d1a18', 0, 0, 0.06),
-  box(0.07, 0.06, 0.08, '#b48a68', 0, -0.02, 0.06),
-  box(0.09, 0.09, 0.24, '#2a2622', 0.03, -0.07, 0.2, 0.3, 0, 0),
+  box(0.05, 0.045, 0.07, '#a98163', 0, -0.02, 0.06),
 ]), matV);
 view.add(gunVM, spearVM, swordVM);
 const VM = [gunVM, spearVM, swordVM];
@@ -956,8 +952,8 @@ function updateCamera(dt, time) {
   } else {
     const tot = 0.3, k = P.attackT > 0 ? (tot - P.attackT) / tot : 0;
     const sw = k > 0 ? Math.sin(k * Math.PI) : 0;
-    swordVM.position.set(lerp(0.26, 0.05, ak) - sw * 0.35, lerp(-0.22, -0.12, ak) + bob * 0.3 + sw * 0.06, lerp(-0.25, -0.35, ak) - sw * 0.2);
-    swordVM.rotation.set(lerp(0.6, 0.25, ak) - sw * 0.6, lerp(0.15, -0.1, ak) + sw * 1.2, lerp(-0.5, 1.2, ak) + (k > 0 ? lerp(0.8, -1.4, k) : 0));
+    swordVM.position.set(lerp(0.3, 0.1, ak) - sw * 0.3, lerp(-0.32, -0.2, ak) + bob * 0.3 + sw * 0.08, lerp(-0.3, -0.36, ak) - sw * 0.2);
+    swordVM.rotation.set(lerp(0.25, 0.35, ak) + sw * 0.5, lerp(0.35, 0.1, ak) + sw * 0.9, lerp(-0.35, 1.0, ak) + (k > 0 ? lerp(0.6, -1.2, k) : 0));
   }
   // 影は自分のまわりだけ
   sun.position.set(P.pos.x - 40, 55, P.pos.z - 75);
