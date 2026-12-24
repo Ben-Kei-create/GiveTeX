@@ -45,6 +45,8 @@ export async function full(t) {
     while (taken < st.shots.length) await t.shot(st.shots[taken++]);
     if (Date.now() - lastLog > 60000) { lastLog = Date.now(); console.log(`  … ${t.profile} ${st.bowl}杯目 ${st.step} ゲーム内 ${Math.round(st.time)}秒 / ${st.frames}コマ / 出禁 ${st.bans} / 期待 ${st.expect} 狙い ${st.aim} 向き ${st.look} 最後に押した ${st.tap} / ${st.last}`); }
     if (st.done || st.stuck || st.err) break;
+    if (st.time > 20 * 60) { t.fail(`ゲーム内で20分たっても終わらない（${st.bowl}杯目 ${st.step}、期待 ${st.expect}、狙い ${st.aim}、最後に押した ${st.tap}）`); await t.shot('too_long'); break; }
+    if (st.time > 150 && st.bowl === 1 && st.step === 'park') { t.fail(`駐車から先へ進めない（期待 ${st.expect}、狙い ${st.aim}、向き ${st.look}、最後に押した ${st.tap}）`); await t.shot('park'); break; }
     if (st.bans >= 8) { t.fail(`出禁が ${st.bans}回つづいた（${st.bowl}杯目 ${st.step}、最後の記録：${st.last}）`); await t.shot('bans'); break; }
     if (Date.now() - t0 > LIMIT_MIN * 60000) { t.fail(`${LIMIT_MIN}分たっても終わらない（${st.bowl}杯目 ${st.step}）`); await t.shot('timeout'); break; }
   }
