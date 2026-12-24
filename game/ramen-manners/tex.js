@@ -1,6 +1,6 @@
 // Everything with letters on it is drawn into canvases: the shop sign, the noren, the lonely グンマー sign,
 // the house rules on the wall, the ticket machine, the waiting board, the money, the TV and the 出禁 plaque.
-import { rng } from './math.js?v=5';
+import { rng } from './math.js?v=6';
 
 export const FONT = {
   sign: '"Rampart One", "Zen Kaku Gothic New", "IPAGothic", sans-serif',

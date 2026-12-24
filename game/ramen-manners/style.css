@@ -77,6 +77,8 @@ body.touch #telop { bottom: calc(126px + var(--safe-b)); }
 body.touch #choices { bottom: calc(190px + var(--safe-b)); }
 body.touch.portrait #telop { left: 12px; right: 118px; transform: none; max-width: none; justify-content: flex-start; flex-wrap: wrap; bottom: calc(24px + var(--safe-b)); }
 body.touch.portrait #telop.pop { animation: none; }
+/* 歩ける場面では左下に「歩く」ボタンが出るので、テロップは両方のボタンの上に出す */
+body.touch.portrait.canwalk #telop { right: 12px; bottom: calc(126px + var(--safe-b)); }
 body.touch.portrait #choices { bottom: calc(130px + var(--safe-b)); }
 body.touch.portrait #meters { top: 40%; right: 10px; }
 
@@ -152,6 +154,20 @@ body.en .logo { font-size: clamp(36px, 8vw, 84px); }
 #ending .row { margin: 14px 0 8px; }
 #ending button { color: #f6f1e6; }
 #ending .support, #ending .credit { color: #5a4a3a; margin: 6px 0 0; }
+/* 画面より高いときは上から読めるように（中央寄せのままだと上が切れてスクロールでも戻れない） */
+#ending .paper { margin: auto; }
+/* スマホ横など、高さが低い画面では証明書をつめる */
+@media (max-height: 520px) {
+  #ending { padding: 8px; }
+  #ending .paper { padding: 12px 22px 10px; border-width: 6px; outline-offset: -12px; }
+  #ending h2 { font-size: 28px; margin: 2px 0 0; }
+  #ending .shop { font-size: 14px; margin: 0 0 4px; }
+  #ending dl { font-size: 16px; gap: 2px 12px; margin: 4px 8px; }
+  #ending .cleared { margin: 6px 0 2px; }
+  #ending .stamp { top: 40px; width: 62px; height: 62px; font-size: 20px; border-width: 4px; }
+  #ending .row { margin: 8px 0 4px; }
+  #ending .support, #ending .credit { margin: 3px 0 0; font-size: 11px; }
+}
 
 #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--sign); font-size: 28px; color: var(--yel); background: #0c0a08; transition: opacity .6s; }
 #loading.gone { opacity: 0; pointer-events: none; }

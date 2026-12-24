@@ -1,10 +1,10 @@
 // RAMEN MANNERS: the steps of a real ramen shop visit, three times over, each time a little more wrong.
 // Each step is a small script (a generator) that sets up its scene, waits for the player, and either finishes
 // or gets you banned (出禁), which restarts that step. The UI and sound are passed in; without them it runs headless.
-import { SEATS, SECRET } from './world.js?v=5';
-import { clamp, clamp01, lerp, smooth, ease, dirFrom, yawPitchTo, raySphere, angDiff, sub, norm, dot, add, scale, cross, vlerp, rng } from './math.js?v=5';
+import { SEATS, SECRET } from './world.js?v=6';
+import { clamp, clamp01, lerp, smooth, ease, dirFrom, yawPitchTo, raySphere, angDiff, sub, norm, dot, add, scale, cross, vlerp, rng } from './math.js?v=6';
 import { L, C, TG, HINT, BAN, RULES, PARAMS, MACHINE, MACHINE_EN } from './i18n.js';
-import * as T from './tex.js?v=5';
+import * as T from './tex.js?v=6';
 
 const STEPS_FULL = ['park', 'board', 'machine', 'seat', 'prefs', 'wait', 'serve', 'eat', 'finish', 'leave'];
 const STEPS_THREE = ['machine', 'seat', 'prefs', 'wait', 'serve', 'eat', 'finish', 'leave'];
@@ -333,6 +333,7 @@ export function createGame(o) {
     const st = station([-5.0, 1.62, 2.15], Math.PI / 2, -0.42, [-1.1, 1.1], [-1.25, 0.45]);
     if (S.bowl === 3 && S.si === 0) { snap(st); if (S.stepBans === 0) { say(null, 'bowl3', { narr: true }); setTimeout0(() => { say(null, 'rulesAdded', { narr: true }); ui.rulesPing(); }, 2.6); } }
     else {
+      hint('machine'); // 券売機まで歩く間も、上の手順を「食券を買う」に
       const from = S.cam.pos[0] < -4.6 && S.cam.pos[2] < 2.6 ? [-4.4, 1.62, 1.6] : [-3.8, 1.62, 2.4];
       walkOn('in', from, yawToXZ(from, -5.6, 2.0));
       setTargets([go('go_machine', -4.95, 2.15, TG.machineGo[li()]), T_('machineFace', [-5.68, 1.15, 2.15], 0.34, TG.machineGo[li()], { reach: 2.0 })]);

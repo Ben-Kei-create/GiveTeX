@@ -2,9 +2,9 @@
 // the lonely グンマー sign out in the field, and inside: the counter, the kitchen behind a noren, the rules on the wall,
 // a shelf of one-eyed daruma, the regulars, the okami and the master's arms. Everything is plain mesh data
 // (positions, normals, colours) so the WebGL renderer and the Node software renderer can both draw it.
-import { Geo, texQuad } from './geo.js?v=5';
-import { compose, mul, rgb, rng } from './math.js?v=5';
-import * as T from './tex.js?v=5';
+import { Geo, texQuad } from './geo.js?v=6';
+import { compose, mul, rgb, rng } from './math.js?v=6';
+import * as T from './tex.js?v=6';
 
 // --------------------------------------------------------------- scene nodes
 export class Node {

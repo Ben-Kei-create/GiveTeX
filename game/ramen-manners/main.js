@@ -1,11 +1,11 @@
 // RAMEN MANNERS: the browser shell. WebGL2 renderer, the TV-style telop at the bottom, choices, the house
 // rules sheet, the 出禁 card, meters, the certificate, and input (mouse, keyboard, touch).
-import { Renderer } from './gl.js?v=5';
-import { buildWorld } from './world.js?v=5';
-import { createGame } from './game.js?v=5';
+import { Renderer } from './gl.js?v=6';
+import { buildWorld } from './world.js?v=6';
+import { createGame } from './game.js?v=6';
 import { UI, WHO } from './i18n.js';
-import { Sfx } from './audio.js?v=5';
-import * as T from './tex.js?v=5';
+import { Sfx } from './audio.js?v=6';
+import * as T from './tex.js?v=6';
 
 const SERIES = { label: 'NIGHT DIORAMA', no: '11' };
 const AUTHOR = 'Wonderloom';
