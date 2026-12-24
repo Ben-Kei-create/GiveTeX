@@ -272,7 +272,7 @@
   /* ---------- 教材と読みもの ---------- */
   function resources(role) {
     var list = [];
-    var study = (window.SOCAFE_FREE || []).filter(function (x) { return x.cat === 'study'; });
+    var study = (window.SOCAFE_FREE || []).filter(function (x) { return x.cat === 'study' && (role === 'sensei' || !/先生用/.test(x.fmt || '')); });
     study.forEach(function (x) { list.push(['紙', x.title, (x.desc || '').slice(0, 60) + '（PDF・' + (x.n || '') + (x.n ? 'ページ' : '') + '）', '/socafe/dl/' + x.file]); });
     if (role === 'sensei') {
       (window.DOWNLOADS || []).forEach(function (x) { list.push(['箱', x.title, x.desc.slice(0, 60) + '…（zip）', '/downloads/' + x.file]); });
