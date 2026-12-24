@@ -66,6 +66,7 @@ export async function full(t) {
     if (w && w.small) t.warn('「歩く」ボタンが小さい（44px 未満）');
     if (u && u.hidden) t.warn(`使う場面の一部で「使う」ボタンが隠れていた（${u.hidden}コマ）`);
   }
+  if (!t.touch) t.note(`PC の操作：${[B.checks.pcLocked && 'マウスを画面に固定した状態', B.checks.pcFree && '固定なし（ドラッグで見回す）'].filter(Boolean).join('と') || '-'}で遊んだ`);
   if (B.checks['選択肢が画面の外']) t.fail('選択肢のボタンが画面からはみ出していた');
   for (const k of Object.keys(B.checks).filter((k) => k.startsWith('テロップが'))) t.warn(`${k}（最初は ${B.checks[k]}）`);
 

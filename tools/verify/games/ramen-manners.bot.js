@@ -28,10 +28,14 @@ window.__startBot = function (opts) {
   const useBtn = document.getElementById('useBtn'), walkBtn = document.getElementById('walkBtn');
   const sens = () => { try { return JSON.parse(localStorage.getItem('ramenmanners.settings') || '{}').sens || 1; } catch (e) { return 1; } };
 
+  // PC：マウスが画面に固定されている（ポインタロック）ときは、動かすだけで見回し、押すだけで使う
+  const locked = () => !touch && document.pointerLockElement === canvas;
   // 見回し（ドラッグ）の状態
   let drag = null; // {x, y}
   function dragStart() {
     if (drag) return;
+    if (locked()) { drag = { x: cx(), y: cy(), lock: true }; B.checks.pcLocked = true; return; }
+    if (!touch) B.checks.pcFree = true;
     drag = { x: cx(), y: cy() };
     if (touch) tch('touchstart', canvas, 2, drag.x, drag.y);
     else {
@@ -52,6 +56,7 @@ window.__startBot = function (opts) {
   }
   function dragEnd() {
     if (!drag) return;
+    if (drag.lock) { drag = null; return; }
     if (touch) tch('touchend', canvas, 2, drag.x, drag.y);
     else mouse('mouseup', cx(), cy());
     drag = null;
@@ -161,7 +166,7 @@ window.__startBot = function (opts) {
     // 画面を撮る合図：各杯の各ステップの始め、出禁、エンディング
     const sk = `${S.ura ? 'u' : 'b'}${S.bowl}_${id}`;
     if (S.mode === 'play' && sk !== lastStep) { lastStep = sk; B.shots.push(sk); ev(`step ${sk}`); }
-    if (S.mode === 'ban' && !banSeen) { banSeen = true; B.shots.push(`ban_${sk}`); ev(`出禁 ${sk}`); dragEnd(); hold(false); walk(false); }
+    if (S.mode === 'ban' && !banSeen) { banSeen = true; B.shots.push(`ban_${sk}`); ev(`出禁 ${sk}：${(document.getElementById('banWhy') || {}).textContent || ''}`); dragEnd(); hold(false); walk(false); }
     if (S.mode !== 'ban') banSeen = false;
     if (S.mode === 'end') { if (!B.done) { B.done = true; dragEnd(); hold(false); walk(false); ev('end'); } return; }
     if (S.mode !== 'play') { dragEnd(); hold(false); walk(false); return; }
