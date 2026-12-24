@@ -40,11 +40,12 @@ export async function full(t) {
     await t.sleep(700);
     st = await page.evaluate(() => {
       const B = window.__bot, S = window.__game.S;
-      return { done: B.done, stuck: B.stuck, err: B.err, shots: B.shots.slice(), frames: B.frames, bowl: S.bowl, step: S.stepId, mode: S.mode, time: S.time };
+      return { done: B.done, stuck: B.stuck, err: B.err, shots: B.shots.slice(), frames: B.frames, bowl: S.bowl, step: S.stepId, mode: S.mode, time: S.time, bans: S.bans, last: B.events.slice(-2).join(' / ') };
     });
     while (taken < st.shots.length) await t.shot(st.shots[taken++]);
-    if (Date.now() - lastLog > 60000) { lastLog = Date.now(); console.log(`  … ${t.profile} ${st.bowl}杯目 ${st.step} ゲーム内 ${Math.round(st.time)}秒 / ${st.frames}コマ`); }
+    if (Date.now() - lastLog > 60000) { lastLog = Date.now(); console.log(`  … ${t.profile} ${st.bowl}杯目 ${st.step} ゲーム内 ${Math.round(st.time)}秒 / ${st.frames}コマ / 出禁 ${st.bans} / ${st.last}`); }
     if (st.done || st.stuck || st.err) break;
+    if (st.bans >= 8) { t.fail(`出禁が ${st.bans}回つづいた（${st.bowl}杯目 ${st.step}、最後の記録：${st.last}）`); await t.shot('bans'); break; }
     if (Date.now() - t0 > LIMIT_MIN * 60000) { t.fail(`${LIMIT_MIN}分たっても終わらない（${st.bowl}杯目 ${st.step}）`); await t.shot('timeout'); break; }
   }
   const B = await page.evaluate(() => window.__bot);
@@ -64,6 +65,7 @@ export async function full(t) {
     if (u && u.hidden) t.warn(`使う場面の一部で「使う」ボタンが隠れていた（${u.hidden}コマ）`);
   }
   if (B.checks['選択肢が画面の外']) t.fail('選択肢のボタンが画面からはみ出していた');
+  for (const k of Object.keys(B.checks).filter((k) => k.startsWith('テロップが'))) t.warn(`${k}（最初は ${B.checks[k]}）`);
 
   if (B.done) {
     await t.sleep(2500);

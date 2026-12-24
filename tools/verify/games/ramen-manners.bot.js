@@ -137,8 +137,9 @@ window.__startBot = function (opts) {
   function aimAndUse(id, dt) {
     const p = tpos(id); if (!p) return;
     if (aimFor !== id) { aimFor = id; aimT = 0; sent.x = sent.y = sent.n = 0; }
+    if (S.auto || S.tween) { aimT = 0; dragEnd(); return; } // 自動で歩いている・カメラが動いている間は待つ
+    if (S.aim && S.aim.id === id) { aimT = 0; dragEnd(); if (!tapPhase) tapUse(); return; }
     aimT += dt;
-    if (S.aim && S.aim.id === id) { dragEnd(); if (!tapPhase) tapUse(); return; }
     if (aimT > 8) { assist(id, p); aimT = 0; return; }
     lookToward(p);
   }
@@ -170,6 +171,20 @@ window.__startBot = function (opts) {
       B.checks.walkBtn = B.checks.walkBtn || { seen: 0, hidden: 0, small: 0 };
       if (ok) B.checks.walkBtn.seen++; else B.checks.walkBtn.hidden++;
       if (ok && (r.width < 44 || r.height < 44)) B.checks.walkBtn.small++;
+    }
+    // スマホ：下のテロップが「歩く」「使う」ボタンに重なっていないか
+    if (touch) {
+      const tl = document.getElementById('telop');
+      if (tl.classList.contains('show')) {
+        const a = tl.querySelector('#telopText').getBoundingClientRect();
+        for (const [name, b] of [['歩く', walkBtn], ['使う', useBtn]]) {
+          if (!visible(b)) continue;
+          const r = b.getBoundingClientRect();
+          if (a.width && a.left < r.right && a.right > r.left && a.top < r.bottom && a.bottom > r.top) {
+            const k = `テロップが「${name}」ボタンに重なる`; if (!B.checks[k]) { B.checks[k] = `${S.bowl}杯目 ${S.stepId}`; B.shots.push(`overlap_${name === '歩く' ? 'walk' : 'use'}`); }
+          }
+        }
+      }
     }
     if (touch && e && (e.target || e.hold) && !document.querySelector('#choices.show')) {
       const ok = visible(useBtn) && inView(useBtn);
