@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- site --><script src="/assets/ga.js" defer></script><!-- /site -->
+<meta name="theme-color" content="#0c0d0e">
+<title>関ヶ原 ― 生きて還れ（Sekigahara: Come Home Alive）| GiveTex ゲームブース</title>
+<meta name="description" content="負けると決まった関ヶ原で、西軍・島津隊の一武士として生き延びる（第一幕・約6分）。">
+<!-- site --><link rel="canonical" href="https://www.givetex.org/game/sekigahara/"><!-- /site -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;800&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#efe9dc;--dim:rgba(239,233,220,.62);--red:#b3261e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0c0d0e;color:var(--ink);overflow:hidden;font:15px/1.5 "Noto Sans JP",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+.layer{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.hide{display:none!important}
+.mincho{font-family:"Shippori Mincho B1",serif}
+button{pointer-events:auto;font:500 15px "Noto Sans JP",sans-serif;color:var(--ink);background:rgba(12,12,12,.35);border:1px solid rgba(239,233,220,.45);border-radius:2px;padding:10px 26px;min-height:44px;cursor:pointer;letter-spacing:.08em}
+button:hover,button:focus-visible{background:rgba(239,233,220,.14);outline:none;border-color:var(--ink)}
+#title{background:linear-gradient(180deg,rgba(10,10,10,.1),rgba(10,10,10,.55))}
+#title h1{font:800 clamp(56px,11vw,120px)/1 "Shippori Mincho B1",serif;margin:0;letter-spacing:.12em;text-shadow:0 2px 30px rgba(0,0,0,.5)}
+#title .sub{font:500 clamp(16px,2.4vw,22px) "Shippori Mincho B1",serif;letter-spacing:.5em;margin:14px 0 34px;color:var(--dim);padding-left:.5em}
+#title .row{display:flex;gap:12px}
+#title .trial{margin-top:22px;font-size:12px;color:var(--dim);letter-spacing:.2em}
+#card p{margin:4px 0;font:500 clamp(16px,2.6vw,24px) "Shippori Mincho B1",serif;letter-spacing:.2em;opacity:0;transition:opacity 1.6s}
+#card p.on{opacity:1}
+#card p+p{font-size:clamp(13px,1.8vw,16px);color:var(--dim)}
+#fade{background:#000;opacity:1;transition:opacity 2s}
+#vig{background:radial-gradient(ellipse at center,transparent 45%,rgba(120,0,0,.85) 100%);opacity:0;transition:opacity .4s}
+#hud{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));font-size:12px;color:var(--dim);letter-spacing:.1em;pointer-events:none;text-shadow:0 1px 4px #000}
+#hud b{font:500 15px "Shippori Mincho B1",serif;color:var(--ink);margin-right:10px}
+#hint{position:fixed;left:0;right:0;bottom:calc(46px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:var(--dim);pointer-events:none;transition:opacity 1.5s;text-shadow:0 1px 4px #000;padding:0 16px}
+#dot{position:fixed;left:50%;top:50%;width:3px;height:3px;margin:-1px 0 0 -1px;border-radius:50%;background:rgba(239,233,220,.35);pointer-events:none}
+.big{font:800 clamp(48px,9vw,96px)/1 "Shippori Mincho B1",serif;letter-spacing:.2em;margin:0 0 14px;padding-left:.2em}
+.small{font:500 clamp(14px,2vw,18px) "Shippori Mincho B1",serif;color:var(--dim);letter-spacing:.12em;margin:0 0 30px}
+#death{background:rgba(25,0,0,.72)}
+#death .big{color:#d9c9b5}
+#end{background:rgba(8,8,10,.82)}
+#pause{background:rgba(8,8,10,.6);gap:12px}
+#pause h2{font:500 22px "Shippori Mincho B1",serif;letter-spacing:.3em;margin:0 0 12px}
+#rotate{background:#0c0d0e;z-index:30;font:500 18px "Shippori Mincho B1",serif;letter-spacing:.15em;gap:18px}
+#rotate svg{width:64px;height:64px;animation:rot 2.4s ease-in-out infinite}
+@keyframes rot{0%,25%{transform:rotate(0)}50%,75%{transform:rotate(90deg)}100%{transform:rotate(0)}}
+#fail{background:#0c0d0e;z-index:40;padding:24px;font-size:15px;line-height:1.8;max-width:100%}
+#touch{position:fixed;inset:0;pointer-events:none}
+#stick{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border:1px solid rgba(239,233,220,.3);border-radius:50%;display:none}
+#knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(239,233,220,.25)}
+.tb{position:fixed;right:calc(22px + env(safe-area-inset-right));width:58px;height:58px;padding:0;border-radius:50%;font:500 20px "Shippori Mincho B1",serif;background:rgba(12,12,12,.3);letter-spacing:0}
+.tb.on{background:rgba(239,233,220,.3)}
+#bProne{bottom:calc(110px + env(safe-area-inset-bottom))}
+#bSwap{bottom:calc(36px + env(safe-area-inset-bottom));right:calc(96px + env(safe-area-inset-right))}
+#bPause{position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:44px;height:44px;padding:0;border:none;background:transparent;font-size:18px}
+@media (prefers-reduced-motion:reduce){#rotate svg{animation:none}}
+.gt-back{position:fixed;right:12px;bottom:12px;z-index:30;padding:6px 10px;font-size:12px;color:var(--dim);background:rgba(12,12,12,.8);border:1px solid rgba(239,233,220,.3);border-radius:8px;text-decoration:none}
+.gt-back:hover,.gt-back:focus-visible{color:var(--ink)}
+body.playing .gt-back{display:none}
+</style>
+<!-- seo -->
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="/assets/icon/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest?v=2">
+<meta property="og:title" content="関ヶ原 ― 生きて還れ（Sekigahara: Come Home Alive）| GiveTex ゲームブース">
+<meta property="og:description" content="負けると決まった関ヶ原で、西軍・島津隊の一武士として生き延びる（第一幕・約6分）。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.givetex.org/game/sekigahara/">
+<meta property="og:site_name" content="GiveTex">
+<meta property="og:image" content="https://www.givetex.org/assets/og/p/game.jpg?v=3a201962">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="関ヶ原 ― 生きて還れ（Sekigahara: Come Home Alive）| GiveTex ゲームブース">
+<meta name="twitter:description" content="負けると決まった関ヶ原で、西軍・島津隊の一武士として生き延びる（第一幕・約6分）。">
+<meta name="twitter:image" content="https://www.givetex.org/assets/og/p/game.jpg?v=3a201962">
+<link rel="stylesheet" href="/assets/gt-fx.css">
+<script src="/assets/gt-fx.js" defer></script>
+<script src="/assets/gt-phrase.js" defer></script>
+<!-- /seo -->
+</head>
+<body>
+<div id="fail" class="layer hide" data-t="fail">このブラウザでは3D表示（WebGL）が使えません。PCのChromeなら「設定 &gt; システム」の「グラフィック アクセラレーションが使用可能な場合は使用する」をオンにして、Chromeを再起動すると遊べることが多いです。</div>
+<div id="rotate" class="layer hide"><svg viewBox="0 0 64 64" fill="none" stroke="#efe9dc" stroke-width="2"><rect x="20" y="8" width="24" height="48" rx="4"/><circle cx="32" cy="50" r="2"/></svg><span data-t="rotate">横向きにしてください</span></div>
+
+<div id="vig" class="layer"></div>
+<div id="dot" class="hide"></div>
+<div id="hud" class="hide"><b id="wName"></b><span id="wInfo"></span></div>
+<div id="hint" class="hide"></div>
+
+<div id="touch" class="hide">
+  <div id="stick"><div id="knob"></div></div>
+  <button id="bProne" class="tb" data-t="prone">伏</button>
+  <button id="bSwap" class="tb" data-t="swap">替</button>
+  <button id="bPause" aria-label="pause">❚❚</button>
+</div>
+
+<div id="card" class="layer"><p id="c1"></p><p id="c2"></p></div>
+
+<div id="title" class="layer">
+  <h1 data-t="title">関ヶ原</h1>
+  <div class="sub" data-t="sub">生きて還れ</div>
+  <div class="row">
+    <button id="bStart" data-t="start">出陣</button>
+    <button id="bLang" data-t="lang">English</button>
+  </div>
+  <div class="trial" data-t="trial">体験版 ・ 第一幕</div>
+</div>
+
+<div id="pause" class="layer hide">
+  <h2 data-t="paused">一時停止</h2>
+  <button id="bResume" data-t="resume">再開</button>
+  <button id="bRetryP" data-t="retry">この幕をやり直す</button>
+  <button id="bLang2" data-t="lang">English</button>
+</div>
+
+<div id="death" class="layer hide">
+  <h2 class="big" data-t="dead">討死</h2>
+  <p class="small" id="deathSub"></p>
+  <button id="bRetry" data-t="retry">この幕をやり直す</button>
+</div>
+
+<div id="end" class="layer hide">
+  <h2 class="big" style="font-size:clamp(30px,5vw,54px)" data-t="clear">第一幕　生還</h2>
+  <p class="small" data-t="next">第二幕　正午、松尾山 ― 制作中</p>
+  <div style="display:flex;gap:12px">
+    <button id="bRetryE" data-t="retry">この幕をやり直す</button>
+    <button id="bTitle" data-t="toTitle">タイトルへ</button>
+  </div>
+</div>
+
+<div id="fade" class="layer"></div>
+<!-- site --><a class="gt-back" href="/game/">◀ ゲームブース</a><!-- /site -->
+
+<script>
+// WebGLが使えない、または読み込みに失敗したときの案内
+(function(){
+  var ok=false;try{var c=document.createElement('canvas');ok=!!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')));}catch(e){}
+  function fail(){var f=document.getElementById('fail');var l='';try{l=localStorage.getItem('sekigahara.lang')||'';}catch(e){}var m=location.search.match(/[?&]lang=(ja|en)/);if(m)l=m[1];if(l==='en')f.textContent='This browser can\u2019t show 3D (WebGL). On a PC with Chrome, go to Settings > System, turn on \u201cUse graphics acceleration when available\u201d, then restart Chrome.';f.classList.remove('hide');}
+  window.__fail=fail;
+  if(!ok)fail();
+  setTimeout(function(){if(!window.__booted)fail();},15000);
+})();
+</script>
+<script type="module" src="js/main.js?v=2"></script>
+</body>
+</html>

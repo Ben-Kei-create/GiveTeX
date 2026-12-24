@@ -16,6 +16,13 @@ window.GAME = {
   "unityroomUrl": "https://unityroom.com/users/qtnhm79e0xd5plfw28c4",
   "games": [
     {
+      "title": "関ヶ原 ― 生きて還れ（Sekigahara: Come Home Alive）",
+      "platform": "Web",
+      "year": 2026,
+      "url": "/game/sekigahara/",
+      "desc": "負けると決まった関ヶ原で、西軍・島津隊の一武士として生き延びる（第一幕・約6分）。"
+    },
+    {
       "title": "ラーメンマナー（RAMEN MANNERS）",
       "platform": "Web",
       "year": 2026,
