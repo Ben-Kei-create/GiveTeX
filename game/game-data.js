@@ -20,6 +20,7 @@ window.GAME = {
       "platform": "Web",
       "year": 2026,
       "url": "/game/sekigahara/",
+      "img": "/game/img/sekigahara.webp",
       "desc": "負けると決まった関ヶ原で、西軍・島津隊の一武士として生き延びる（第一幕・約6分）。"
     },
     {
