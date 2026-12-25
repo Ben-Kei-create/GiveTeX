@@ -103,6 +103,7 @@
   var strands = [], startY = 0, endY = 0, mid = null;
   var DEFS = [{ off: -16, amp: 34, per: 170, ph: 0, w: 11 }, { off: 0, amp: 46, per: 210, ph: 1.7, w: 12 }, { off: 16, amp: 30, per: 150, ph: 3.1, w: 11 }];
   function build() {
+    svg.style.height = '0px'; svg.setAttribute('height', '0'); // 前の麺の高さがページを長いままにしないよう、いったん0にしてから測る
     var docH = document.documentElement.scrollHeight, W = document.documentElement.clientWidth;
     var br = bowl.getBoundingClientRect(); startY = br.top + scrollY + br.height * 0.42; var cx = br.left + br.width / 2;
     endY = docH - 30;
