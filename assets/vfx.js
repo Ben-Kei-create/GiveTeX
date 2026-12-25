@@ -35,7 +35,7 @@
   /* ブースの色（core の P を、そのブースの雰囲気に） */
   var THEME = [
     [/^\/doron\//, { fill: '#2a1f3d', shade: '#5c3d8a', line: '#b28dff', accent: '#ff3b6b', ink: '#120b1d', sfx: ['#f3e6ff', '#120b1d'] }],
-    [/^\/ramen\//, { fill: '#fffaf0', shade: '#ffd27a', line: '#d7261e', accent: '#ff8a00', ink: '#2a1a12', sfx: ['#d7261e', '#fffaf0'] }],
+    [/^\/ramen\//, { fill: '#f7eedb', shade: '#ffb04a', line: '#c8261c', accent: '#ff7a2e', ink: '#1e120a', sfx: ['#c8261c', '#f7eedb'] }],
     [/^\/movie\//, { fill: '#fffaf0', shade: '#ffd133', line: '#1c1b19', accent: '#ff6a3d', ink: '#1c1b19', sfx: ['#1c1b19', '#ffd133'] }],
     [/^\/hiphop\//, { fill: '#ffd21f', shade: '#ff4fa3', line: '#111111', accent: '#00d1ff', ink: '#0c0c10', sfx: ['#ffd21f', '#0c0c10'] }],
     [/^\/manga\//, { fill: '#ffffff', shade: '#ffd23f', line: '#111111', accent: '#e2483d', ink: '#111111', sfx: ['#111111', '#ffffff'] }],

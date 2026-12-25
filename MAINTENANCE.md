@@ -20,7 +20,7 @@
 | `/sousaku/`（創作ブース） | コミケ × SF | `sousaku/sousaku.css`・`sousaku.js` | 本番に公開済み。ただしリンクなし・noindex（URLを知っている人だけ） |
 | `/game/`（ゲームブース） | ゲームセンター（ドット・コイン・実績・隠しコマンド） | `game/game.css`・`game.js` | データは `game/game-data.js`（games＝作ったゲーム、posts＝つぶやき） |
 | `/museum/`（美術館ブース） | 白い展示室・額縁 | `museum/museum.css`・`museum.js` | データは `museum/museum-data.js` |
-| `/ramen/`（食ブース。2026-12-14 にラーメンブースから改名。URL はそのまま） | スクロールで丼から麺がのびる | `ramen/ramen.css`・`ramen.js` | データは `ramen/ramen-data.js`（食券） |
+| `/ramen/`（食ブース。2026-12-14 にラーメンブースから改名。URL はそのまま。2026-12-25 に居酒屋の店内風：木の壁・藍ののれん・赤ちょうちん・和紙の食券を洗濯ばさみでとめる） | スクロールで丼から麺がのびる | `ramen/ramen.css`・`ramen.js` | データは `ramen/ramen-data.js`（食券） |
 | `/mycon/`（MyCon・マイコン。1点もののアイコン販売所。ホームのブース案内には出さず、上のボタン・メニュー・サイトマップから） | 白とガラスの別世界。アイコンが奥行きをもって漂う。ギャラリー／棚の切りかえはなめらかに並びかわる | `mycon/mycon.css`・`mycon.js` | データは `mycon/data.js`（1行足せば1つ増える） |
 | `/movie/`（映画ブース・C-Log Web） | C-Log のデザインを引き継ぐ | `movie/movie.css`・`movie.js` | 話題の映画・検索は C-Log のサーバーから `/api/clog` 経由。感想は匿名掲示板「みんなの C-Log」（`/api/board`）。ヒーローの下にオープンチャット「映画を見る会」への参加リンク、フッターで iPhone 版（開発中）を紹介 |
 | `/bookmarks/`（ブックマークブース） | サイトの裏側・ターミナル | `bookmarks/bookmarks.css`・`bookmarks-term.js` | `bookmarks/bookmarks.js`。個人のアカウント・管理画面などは除外済み（183件） |
@@ -396,7 +396,7 @@ python3 -I tools/migrate_note.py /tmp/note-data .
 - ホーム・90年代風のページ：ロゴ `.r-logo` を Titan One（assets/retro.css・フォントの読みこみは tools/build_retro.py）
 - ゲーム：小さい文字 `--px2` を Silkscreen（見出しは Press Start 2P のまま）
 - 映画：`--en` を Bebas Neue（Cormorant は `--cg` に残してある）
-- 素カフェ：`--en` を Pacifico ／ ラーメン：`--pop` の先頭に Luckiest Guy ／ 美術館：`--en` を Cinzel
+- 素カフェ：`--en` を Pacifico ／ 食（ラーメン）：2026-12-25 に居酒屋風へ刷新。筆の Yuji Syuku（`--fude`：のれん・看板・お品書き）、Zen Antique（`--mei`：食券の品名・木札）、黒板の Yomogi（`--chk`）、本文 Zen Kaku Gothic New ／ 美術館：`--en` を Cinzel
 - どろん：`--creep`（Creepster）を `.kicker` と `.h3 small` に ／ スタンプ：ヘッダーの h1 を Titan One
 - note：`--brand`（Cinzel Decorative）をブランド名に。記事ページの読みこみは tools/note_head.html
 - アプリ：h1・h2 の英数字を Anton ／ ドパ読！（assets/pop.css）：`--comic`（Bangers）を英字ラベルに。tools/skin_retro.py の置きかえもこれに合わせてある
