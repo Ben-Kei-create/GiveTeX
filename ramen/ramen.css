@@ -112,7 +112,7 @@ a{color:var(--lamp)}
 /* 完食 */
 .done{text-align:center;margin-top:80px}
 .done b{display:inline-block;font:400 clamp(36px,8vw,58px)/1.2 var(--fude);color:#fff6e6;text-shadow:0 0 18px rgba(255,150,60,.7),0 3px 0 rgba(0,0,0,.4)}
-.done p{margin:4px 0 0;font:17px/1.6 var(--chk);color:#f1dcb6}
+.done p{margin:4px 0 0;font:17px/1.6 var(--chk);color:#f1dcb6;text-shadow:0 0 4px #1e120a,0 0 8px #1e120a,0 0 2px #1e120a}
 .done button{margin-top:16px;font:400 18px/1 var(--fude);color:#fff;background:radial-gradient(ellipse at 45% 35%,#ff7a3a,var(--red) 60%,var(--red2));border:2px solid #1a0806;border-radius:999px;padding:14px 26px;
   box-shadow:0 0 24px var(--glow),0 4px 0 #3a0a06;cursor:pointer;letter-spacing:.06em}
 .done button:active{transform:translateY(3px);box-shadow:0 0 18px var(--glow),0 1px 0 #3a0a06}
