@@ -129,6 +129,9 @@
   <url><loc>https://www.givetex.org/socafe/</loc><priority>0.8</priority></url>
   <url><loc>https://www.givetex.org/stage/</loc><priority>0.8</priority></url>
   <url><loc>https://www.givetex.org/stamp/</loc><priority>0.8</priority></url>
+  <url><loc>https://www.givetex.org/apps/aoonitan/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/aoonitan/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/aoonitan/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/beerquiz/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/beerquiz/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/beerquiz/support/</loc><priority>0.5</priority></url>

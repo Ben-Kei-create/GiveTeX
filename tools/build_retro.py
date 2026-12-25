@@ -196,6 +196,7 @@ DEV = [
  ('pythonsta', 'Pythonsta', 'Python を毎日すこしずつ。'),
  ('justtodo', 'JUST DO TIME', '今日の予定を時計で見る。'),
  ('oriversi', 'オリバーシ', '折り紙の戦略パズル。'),
+ ('aoonitan', 'AoOniTan', 'シュールな例文で10級〜2級の漢字。'),
 ]
 DEV_STATUS = {'telopper': '開発中'}
 ARTICLES = [
