@@ -17,7 +17,8 @@
 window.MYCON = [
   { id: 'g-ionstep', src: '/apps/ionstep/images/icon-large.jpg', status: 'gallery', title: 'イオンステップ', kind: 'iPhone・化学', appUrl: '/apps/ionstep/' },
   { id: 'g-heydrum', src: '/apps/heydrum/images/icon-large.jpg', status: 'gallery', title: 'HeyDrum！', kind: 'iPhone・読み上げ', appUrl: '/apps/heydrum/' },
-  { id: 'g-awstady-saa', src: '/apps/awstady-saa/images/icon.jpg', status: 'gallery', title: 'AWSTUDY CLF', kind: 'iPhone・資格', appUrl: '/apps/awstady-saa/' },
+  { id: 'g-awsclistudy', src: '/apps/awsclistudy/images/icon.jpg', status: 'gallery', title: 'AWSTUDY(CLF)', kind: 'iPhone・資格', appUrl: '/apps/awsclistudy/' },
+  { id: 'g-awstady-saa', src: '/apps/awstady-saa/images/icon.jpg', status: 'gallery', title: 'AWSSTUDY(SAA)', kind: 'iPhone・資格', appUrl: '/apps/awstady-saa/' },
   { id: 'g-beerquiz', src: '/apps/beerquiz/images/icon-large.jpg', status: 'gallery', title: 'ビール雑学クイズ', kind: 'iPhone・クイズ', appUrl: '/apps/beerquiz/' },
   { id: 'g-paperstory', src: '/apps/paperstory/images/icon.jpg', status: 'gallery', title: 'PaperStory', kind: 'iPhone・物語', appUrl: '/apps/paperstory/' },
   { id: 'g-aws-saa-dojo', src: '/apps/aws-saa-dojo/images/icon.jpg', status: 'gallery', title: 'AWSSTUDY SAA', kind: 'iPhone・資格', appUrl: '/apps/aws-saa-dojo/' },

@@ -11,6 +11,7 @@
   <url><loc>https://www.givetex.org/articles/ai-middle-school-science.html</loc><priority>0.8</priority></url>
   <url><loc>https://www.givetex.org/articles/ai-team-app-development.html</loc><priority>0.8</priority></url>
   <url><loc>https://www.givetex.org/articles/blog-monetization-guide.html</loc><priority>0.8</priority></url>
+  <url><loc>https://www.givetex.org/articles/claude-chatgpt-gemini-comparison.html</loc><priority>0.8</priority></url>
   <url><loc>https://www.givetex.org/articles/programming-learning-comparison.html</loc><priority>0.8</priority></url>
   <url><loc>https://www.givetex.org/bookmarks/</loc><priority>0.8</priority></url>
   <url><loc>https://www.givetex.org/books/</loc><priority>0.8</priority></url>
@@ -132,6 +133,15 @@
   <url><loc>https://www.givetex.org/apps/aoonitan/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/aoonitan/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/aoonitan/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/aws-saa-dojo/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/aws-saa-dojo/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/aws-saa-dojo/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/awsclistudy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/awsclistudy/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/awsclistudy/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/awstady-saa/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/awstady-saa/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/awstady-saa/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/beerquiz/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/beerquiz/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/beerquiz/support/</loc><priority>0.5</priority></url>
@@ -210,6 +220,9 @@
   <url><loc>https://www.givetex.org/apps/telopper/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/telopper/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/telopper/support/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/terra/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/terra/privacy/</loc><priority>0.5</priority></url>
+  <url><loc>https://www.givetex.org/apps/terra/support/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/tokeroot/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/tokeroot/privacy/</loc><priority>0.5</priority></url>
   <url><loc>https://www.givetex.org/apps/tokeroot/support/</loc><priority>0.5</priority></url>
