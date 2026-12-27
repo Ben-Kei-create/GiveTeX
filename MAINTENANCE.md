@@ -22,7 +22,7 @@
 | `/museum/`（美術館ブース） | 白い展示室・額縁 | `museum/museum.css`・`museum.js` | データは `museum/museum-data.js` |
 | `/ramen/`（食ブース。2026-12-14 にラーメンブースから改名。URL はそのまま。2026-12-25 に居酒屋の店内風：木の壁・藍ののれん・赤ちょうちん・和紙の食券を洗濯ばさみでとめる） | スクロールで丼から麺がのびる | `ramen/ramen.css`・`ramen.js` | データは `ramen/ramen-data.js`（食券） |
 | `/mycon/`（MyCon・マイコン。1点もののアイコン販売所。ホームのブース案内には出さず、上のボタン・メニュー・サイトマップから） | 白とガラスの別世界。アイコンが奥行きをもって漂う。ギャラリー／棚の切りかえはなめらかに並びかわる | `mycon/mycon.css`・`mycon.js` | データは `mycon/data.js`（1行足せば1つ増える） |
-| `/movie/`（映画ブース・C-Log Web） | C-Log のデザインを引き継ぐ | `movie/movie.css`・`movie.js` | 話題の映画・検索は C-Log のサーバーから `/api/clog` 経由。感想は匿名掲示板「みんなの C-Log」（`/api/board`）。ヒーローの下にオープンチャット「映画を見る会」への参加リンク、フッターで iPhone 版（開発中）を紹介 |
+| `/movie/`（映画ブース・C-Log Web） | C-Log のデザインを引き継ぐ | `movie/movie.css`・`movie.js`・`movie/notebook.js` | 話題の映画・検索は C-Log のサーバーから `/api/clog` 経由。感想は匿名掲示板「みんなの C-Log」（`/api/board`）。マイノート（観た／観たい／好き／評価／感想）はログインなしで `localStorage` の `clog-notebook`。ヒーローの下にオープンチャット「映画を見る会」への参加リンク、フッターで iPhone 版（開発中）を紹介 |
 | `/bookmarks/`（ブックマークブース） | サイトの裏側・ターミナル | `bookmarks/bookmarks.css`・`bookmarks-term.js` | `bookmarks/bookmarks.js`。個人のアカウント・管理画面などは除外済み（183件） |
 | `/stamp/`（スタンプブース） | グループトーク風（GiveTex オリジナル。LINE のロゴや配色はまねない） | `stamp/stamp.css`・`stamp.js` | 送ったスタンプは画面内だけ（送信しない） |
 
@@ -349,6 +349,7 @@ python3 -I tools/migrate_note.py /tmp/note-data .
 - `api/_ai.js` の補足：使えたモデルを1日覚える（KV `ai:model`）。gpt-oss は reasoning_effort に none が使えない（400）ので low。考える途中の文も max_tokens に数えるので、上限は多め（1200）にして答えはこちらで切る。
 
 ## 映画ブースの見ごたえ・管理人の鑑賞記録
+- `movie/notebook.js`・`movie/notebook.css`：ログインなしのマイノート（`#notebook`）。観た／観たい／好き、星評価、感想、検索・しぼりこみ・ならべかえ、観た本数・評価の分布・年ごとの本数。保存は `localStorage` の `clog-notebook`。JSON の書き出し／読みこみあり。話題・検索・管理人の鑑賞記録のカードからワンタップで付けられる。
 - `movie/watched.js`：いま話題のスライド（`#hl`。話題の上位6本の背景画像を /api/clog?r=movie から）、話題の列の1〜10位（CSS）、管理人の鑑賞記録（`#watched`）。`movie/movie.js` が `window.CLog`（openMovie・card・poster）を出していて、それを使う。
 - 鑑賞記録の候補：`tools/movie_candidates.json`（洋画 yo／邦画 ho、[検索ことば, 公開年]）→ `node tools/build_watchlist.js` で C-Log を検索して `movie/watchlist.js` を作る（前の結果は引き継ぐ。題名一致＋年が近いものをえらぶ）。2009年までは旧作、2010年からは新作。
 - チェック：映画ブースのいちばん下の「管理人」→ パスワード（頭の中ブースと同じ `HEAD_ADMIN_HASH`）。ポスターを押すと「観た ✓」。リストにない映画は、管理人モードの検索から、いま開いているタブ（洋画／邦画）に足せる。
