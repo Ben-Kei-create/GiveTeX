@@ -82,6 +82,7 @@
     if (!show.length) { var e = el('div', 'empty'); e.appendChild(el('b', null, admin ? 'ここには映画がありません' : 'まだチェック中です')); e.appendChild(el('span', null, admin ? '上の検索から足せます。' : '観た映画を、これから少しずつ並べていきます。')); grid.appendChild(e); return; }
     show.forEach(function (m) {
       var c = el('button', 'mc wt-card' + (seen[m.id] ? ' on' : '')); c.type = 'button';
+      if (m.id) c.setAttribute('data-mid', String(m.id));
       if (C()) c.appendChild(C().poster(m.t, m.p, m.y)); else c.appendChild(el('div', 'poster', m.t));
       var tx = el('div', 'mc-tx'); tx.appendChild(el('b', null, m.t)); tx.appendChild(el('p', null, m.y + (m.y >= 2010 ? '　新作' : '　旧作')));
       c.appendChild(tx);
@@ -92,7 +93,7 @@
         var on = !seen[m.id]; if (on) { seen[m.id] = 1; at[m.id] = Date.now(); } else delete seen[m.id]; render(); // 先に見た目を変える
         api({ act: 'set', id: m.id, on: on }).then(function (j) { if (!j.ok) { if (on) delete seen[m.id]; else seen[m.id] = 1; render(); alert(j.error || '保存できませんでした'); } });
       });
-      grid.appendChild(c);
+      grid.appendChild(window.CLogNote && CLogNote.wrapCard ? CLogNote.wrapCard(c, { id: m.id, title: m.t, poster: m.p, date: String(m.y || ''), year: m.y }) : c);
     });
   }
   function api(b) { b.pass = pass; return fetch('/api/watched', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, error: '通信できませんでした' }; }); }

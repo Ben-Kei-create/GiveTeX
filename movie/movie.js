@@ -39,6 +39,7 @@
     t.appendChild(w);
     var mine = posts.filter(function (p) { return p.tm === m.id && !p.hidden; }).length;
     if (mine) t.appendChild(el('p', 'meta', 'みんなの感想：' + mine + ' 件（下の「みんなの C-Log」）'));
+    if (window.CLogNote && CLogNote.paintDetail) CLogNote.paintDetail(t, m);
     b.appendChild(t);
     if (dlg.showModal && !dlg.open) dlg.showModal();
     if (!m.runtime && !m._full) getJSON('/api/clog?r=movie&id=' + m.id).then(function (j) { if (j.ok && j.movie && dlg.open) { j.movie._full = true; j.movie.poster = j.movie.poster || m.poster; openMovie(j.movie); } });
@@ -48,11 +49,12 @@
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
   function card(m) {
     var c = el('button', 'mc'); c.type = 'button';
+    if (m.id) c.setAttribute('data-mid', String(m.id));
     c.appendChild(poster(m.title, m.poster, (m.date || '').slice(0, 4)));
     var tx = el('div', 'mc-tx'); tx.appendChild(el('b', null, m.title));
     tx.appendChild(el('p', null, [m.date ? fmtDate(m.date) : '', m.score ? '★' + m.score : ''].filter(Boolean).join('　')));
     c.appendChild(tx); c.addEventListener('click', function () { openMovie(m); });
-    return c;
+    return window.CLogNote && CLogNote.wrapCard ? CLogNote.wrapCard(c, m) : c;
   }
   function note(box, title, sub, retry) {
     var e = el('div', 'empty'); e.appendChild(el('b', null, title)); if (sub) e.appendChild(el('span', null, sub));
@@ -64,7 +66,7 @@
   var popBox = $('#pop-list'), popMore = $('#pop-more'), popPage = 0, popPages = 1, popTry = 0, popBusy = false, seen = {};
   function loadPop() {
     if (popBusy) return; popBusy = true;
-    if (!popPage) { popBox.textContent = ''; for (var i = 0; i < 6; i++) popBox.appendChild(el('div', 'mc sk')); }
+    if (!popPage) { popBox.textContent = ''; for (var i = 0; i < 6; i++) popBox.appendChild(el('div', 'mc-wrap sk')); }
     getJSON('/api/clog?r=popular&page=' + (popPage + 1)).then(function (j) {
       popBusy = false;
       if (!popPage) popBox.textContent = '';
@@ -247,4 +249,5 @@
   loadPop();
   onView($('#board'), loadBoard);
   window.CLog = { openMovie: openMovie, card: card, poster: poster, getJSON: getJSON }; // movie/watched.js などから使う
+  if (window.CLogNote && CLogNote.refresh) CLogNote.refresh();
 })();
