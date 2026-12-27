@@ -164,7 +164,7 @@ RELEASED = [
  ('/apps/doparika/', '/apps/doparika/images/icon.png?v=20261213', 'ドパリカ！', '地球・宇宙・深海をめぐりながら、2択クイズで中学理科を学ぼう。', 'https://apps.apple.com/us/app/%E3%83%89%E3%83%91%E3%83%AA%E3%82%AB/id6826456430'),
  ('/apps/ionstep/', '/apps/ionstep/images/icon.jpg', 'イオンステップ', '高校化学の電気分解と酸化・還元を、反応式を組み立てながら学ぶ。', 'https://apps.apple.com/jp/app/id6821881917'),
  ('/apps/heydrum/', '/apps/heydrum/images/icon.jpg', 'HeyDrum！', 'ドラムの合図のあとで文章を読み上げる。白い画面に大きな文字。', 'https://apps.apple.com/jp/app/id6824921157'),
- (None, '/assets/store/awstudy-clf.jpg', 'AWSTUDY(CLF)', 'AWSの基礎を2択クイズで。3ステージ・全60問、回答ごとにポイント解説。', 'https://apps.apple.com/jp/app/id6819971113'),
+ ('/apps/awsclistudy/', '/apps/awsclistudy/images/icon.jpg', 'AWSTUDY(CLF)', 'AWSの基礎を2択クイズで。3ステージ・全60問、回答ごとにポイント解説。', 'https://apps.apple.com/jp/app/id6819971113'),
  ('/apps/awstady-saa/', '/apps/awstady-saa/images/icon.jpg', 'AWSSTUDY(SAA)', 'AWSの設計判断を理由から学ぶ3択クイズ。', 'https://apps.apple.com/jp/app/id6829979446'),
  (None, '/assets/store/pokephysics.jpg', 'PokePhysics', '高校物理の公式を、記号の意味・成立条件・例題と一緒にすばやく確認。', 'https://apps.apple.com/jp/app/id6778082145'),
  ('/apps/linatex/', '/apps/linatex/images/icon.jpg', 'LinaTeX', 'Linuxコマンドを、レッスン・クイズ・実践シナリオで身につける。', 'https://apps.apple.com/jp/app/id6775100355'),
@@ -870,7 +870,7 @@ def sync_static_headers():
 # ================= アプリのページに「開発日記」 =================
 APP_WORDS = {'doparika': ['ドパリカ'], 'heydrum': ['ヘイドラム', 'HeyDrum'], 'kuragoyomi': ['蔵ごよみ', 'sakeQuiz'], 'linatex': ['LinaTeX'], 'onitan': ['OniTan'],
              'paperstory': ['PaperStory', '走れメロス'], 'terra': ['TERRA'], 'beerquiz': ['ビール雑学', 'beer_Server'], 'winequiz': ['ワイン'], 'minigamer': ['MiniGamer'],
-             'aws-saa-dojo': ['設計道場'], 'awstady-saa': ['AWSTUDY'], 'uzacal': ['UzaCal'], 'yomuemo': ['よむエモ'], 'zayping': ['Zayping'], 'ionstep': ['イオンステップ']}
+             'aws-saa-dojo': ['設計道場'], 'awstady-saa': ['AWSSTUDY(SAA)'], 'awsclistudy': ['AWSTUDY(CLF)'], 'uzacal': ['UzaCal'], 'yomuemo': ['よむエモ'], 'zayping': ['Zayping'], 'ionstep': ['イオンステップ']}
 def build_app_diaries():
     """アプリのページの「ページ一覧」の前に、そのアプリが出てくる開発日記（新しい5件）を入れる"""
     for slug, words in APP_WORDS.items():

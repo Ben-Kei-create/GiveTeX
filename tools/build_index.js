@@ -13,7 +13,7 @@ fs.readdirSync(path.join(R, 'apps')).forEach(d => {
   const f = path.join(R, 'apps', d, 'index.html'); if (!fs.existsSync(f)) return;
   const m = fs.readFileSync(f, 'utf8').match(/<title>([^<|]+)/); if (m) add(m[1], `/apps/${d}/`, 'アプリ');
 });
-add('AWSTUDY(CLF)', 'https://apps.apple.com/jp/app/id6819971113', 'アプリ'); add('PokePhysics', 'https://apps.apple.com/jp/app/id6778082145', 'アプリ');
+add('PokePhysics', 'https://apps.apple.com/jp/app/id6778082145', 'アプリ');
 // ドパ読！（Kindle）
 const books = JSON.parse(fs.readFileSync(path.join(__dirname, 'books_all.json'), 'utf8'));
 Object.values(books.books).forEach(list => list.forEach(([asin, title, sub]) => add(title + (sub ? '：' + sub : ''), `https://www.amazon.co.jp/dp/${asin}`, 'Kindle')));
