@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fbfaf7">
+<script>(function(){var r=document.documentElement;try{['theme','size','face'].forEach(function(k){var v=localStorage.getItem('givetex-note-'+k);if(v&&v!=='auto'&&!(k==='size'&&v==='m')&&!(k==='face'&&v==='serif'))r.setAttribute('data-'+k,v)})}catch(e){}})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;family=Noto+Serif+JP:wght@400;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/note/note.css">
+<script src="/note/posts.js" defer></script>
+<script src="/note/note.js" defer></script>
+<script src="/assets/img-fallback.js"></script>
+<script src="/assets/gt-menu.js" defer></script>
+<script src="/assets/ga.js" defer></script>
+<title>トレンチャードの論文読解001_勾配降下は解に届かない。LLMが重みを直接書いたlooped transformerが迷路を100%解き、同一アーキテクチャの学習は0%だった | NingentteWinner</title>
+<meta name="description" content="トレンチャードだ。今回から、最新のAI論文を専門家向けに読む。予備知識の説明は最後に回す。まず主張と数字だけを置く。 対象は2026年12月24日公開のプレプリント、Elsayed et al., &quot;Looped Wei">
+<meta property="og:title" content="トレンチャードの論文読解001_勾配降下は解に届かない。LLMが重みを直接書いたlooped transformerが迷路を100%解き、同一アーキテクチャの学習は0%だった | NingentteWinner">
+<meta property="og:description" content="トレンチャードだ。今回から、最新のAI論文を専門家向けに読む。予備知識の説明は最後に回す。まず主張と数字だけを置く。 対象は2026年12月24日公開のプレプリント、Elsayed et al., &quot;Looped Wei">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<link rel="canonical" href="https://note.com/benkein/n/nb47acefd8332">
+<!-- seo -->
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="/assets/icon/icon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest?v=2">
+<meta property="og:url" content="https://www.givetex.org/note/posts/nb47acefd8332.html">
+<meta property="og:site_name" content="GiveTex">
+<meta property="og:image" content="https://www.givetex.org/assets/ext/note/66b074670c92996a.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="トレンチャードの論文読解001_勾配降下は解に届かない。LLMが重みを直接書いたlooped transformerが迷路を100%解き、同一アーキテクチャの学習は0%だった | NingentteWinner">
+<meta name="twitter:description" content="トレンチャードだ。今回から、最新のAI論文を専門家向けに読む。予備知識の説明は最後に回す。まず主張と数字だけを置く。 対象は2026年12月24日公開のプレプリント、Elsayed et al., &quot;Looped Wei">
+<meta name="twitter:image" content="https://www.givetex.org/assets/ext/note/66b074670c92996a.webp">
+<link rel="stylesheet" href="/assets/gt-fx.css">
+<script src="/assets/gt-fx.js" defer></script>
+<script src="/assets/gt-phrase.js" defer></script>
+<script src="/assets/vfx.js" defer></script>
+<link rel="stylesheet" href="/assets/gt-ui.css">
+<script src="/assets/gt-ui.js" defer></script>
+<!-- /seo -->
+</head>
+<body>
+<a class="sr" href="#main">本文へ</a>
+<header class="nb-bar">
+  <div class="nb-bar-in">
+    <a class="nb-brand" href="/note/"><b>NingentteWinner</b><span>note ブース</span></a>
+    <nav aria-label="メニュー">
+      <a href="/note/">記事一覧</a>
+      <a class="opt" href="/">GiveTex</a>
+      <button class="nb-icon nb-settings-btn" type="button" aria-expanded="false" aria-controls="nb-settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>表示</span></button>
+    </nav>
+  </div>
+</header>
+<div class="nb-settings" id="nb-settings" role="dialog" aria-label="表示の設定" hidden>
+  <p>背景</p>
+  <div class="nb-seg"><button type="button" data-set="theme" data-val="auto">自動</button><button class="t-light" type="button" data-set="theme" data-val="light">白</button><button class="t-sepia" type="button" data-set="theme" data-val="sepia">セピア</button><button class="t-dark" type="button" data-set="theme" data-val="dark">黒</button></div>
+  <p>文字の大きさ</p>
+  <div class="nb-seg"><button type="button" data-set="size" data-val="s" style="font-size:13px">小</button><button type="button" data-set="size" data-val="m" style="font-size:15px">中</button><button type="button" data-set="size" data-val="l" style="font-size:18px">大</button></div>
+  <p>書体</p>
+  <div class="nb-seg"><button class="f-serif" type="button" data-set="face" data-val="serif">明朝</button><button type="button" data-set="face" data-val="sans">ゴシック</button></div>
+</div>
+<div class="nb-progress" aria-hidden="true"><span></span></div>
+<main id="main">
+  <article class="nb-article" data-slug="nb47acefd8332">
+    <header class="nb-head">
+      <div class="nb-tags"><a href="/note/?tag=AI">AI</a><a href="/note/?tag=研究">研究</a><a href="/note/?tag=論文">論文</a><a href="/note/?tag=機械学習">機械学習</a><a href="/note/?tag=transformer">transformer</a></div>
+      <h1>トレンチャードの論文読解001_勾配降下は解に届かない。LLMが重みを直接書いたlooped transformerが迷路を100%解き、同一アーキテクチャの学習は0%だった</h1>
+      <p class="nb-meta"><time datetime="2026-12-27">2026.12.27</time><span data-readtime></span></p>
+    </header>
+    <div class="nb-prose">
+<p>トレンチャードだ。今回から、最新のAI論文を専門家向けに読む。予備知識の説明は最後に回す。まず主張と数字だけを置く。</p><p>対象は2026年12月24日公開のプレプリント、Elsayed et al., "Looped Weight-Space Programming: LLM-Written Transformers for Long Algorithmic Reasoning"（arXiv:2612.41432、MBZUAI）である。査読前であることは明記しておく。だが、この論文の実験設計は、結果の解釈をめぐる通常の言い逃れをかなり潰してある。そこが読む価値だ。</p><h2>1. 主張：表現可能性と最適化可能性は、ここまで乖離する</h2><p>論文の核心は一文で言える。<strong>アルゴリズムを実行できる重みは存在する。しかし勾配降下は、その重みに到達できない。</strong></p><p>著者らはこれを、同一アーキテクチャに対する統制実験で示した。重み数約2万（19,936）のlooped transformer——重み共有された1ブロックを入力サイズに応じて反復適用する構成——について、LLM（Claude Opus 5.5）に重みを直接書かせたものはMaze-Hard（30×30迷路、テスト1,000件）で100%を達成した。一方、同一アーキテクチャを勾配降下で学習させたものは0%である。16倍幅にし、訓練計算量を最強の学習ベースライン（EBR 1,160 PFLOPs、LDT 1,300 PFLOPs）を超える1,690 PFLOPsまで積んでも0%だった。</p><p>比較対象として、学習済みlooped系モデルの最強はLDTの99.8%で、重み数は約90倍。フロンティアLLMのテキスト回答ではGPT-6.2 Solが94%、重みを書いた当のClaude Opus 5.5自身は26%（プロンプト改善後も最大50%）である。つまり「アルゴリズムを知っていること」と「アルゴリズムを実行できること」の間にある溝を、著者らは三方向から測っている。テキスト実行は失敗し、勾配学習は失敗し、重みへの直接記述だけが成功する。</p><h2>2. 手法：1ステップを書いて、ループに任せる</h2><p>looped weight-space programmingの手続きは次の通りだ。ビルダー（Claude Code上のClaude Opus 5.5）は、タスク記述と固定アーキテクチャと規則を受け取り、隠れ状態の各次元に意味論を先に割り当て——例えば「このセルに探索が到達したか」——そのうえで全重みを閉形式の式で設定するコードを書く。勾配の使用は禁止。開発セットでの検証は最大20回まで。テストセットは隠蔽され、最終モデルはループ数R、2R、4Rで同一回答を出すことが要求される。「都合のよいループ数で止める」自由度を封じる設計である。</p><p>迷路の実装は、ゴールからの幅優先探索の波面伝播と、ポインタ追跡による経路復元の二相構成だ。各セルは35次元の隠れ状態を持つ。注目すべきは距離の符号化で、距離そのものではなく距離mod 3をone-hotで保持する。隣接セルは距離が±1しか違わないため、剰余の比較で「どちらがゴールに近いか」が判定できる。距離が無界に伸びても状態は有界に保たれる。数学者としては、ここが一番美しい。無限を有限の状態に畳む、古典的な剰余の技法がそのまま重みの中に埋まっている。</p><p>誤差蓄積への対策も二つある。第一にexact lookup：各attention headは固定オフセットの隣接セルだけを読み、対象にスコア0、その他に−100以下を与えることで、softmax重みを1−n·e^−100以上に張り付かせる。第二にsnapping：τ(z)=ReLU(z)−ReLU(z−1)により活性化を0か1に吸着させ、正解側のマージンを0.5以上確保する。0.5未満の誤差はループを回しても増幅されず、毎回消える。連続値のネットワークの中に、離散の不変量を意図的に作っているわけだ。</p><h2>3. 結果の読み方：汎化は「学習の成果」ではなく「構成の帰結」</h2><p>ビルダーが検証したのは45×45までである。ところが同じブロック重みのまま、位置埋め込みを同じ式で拡張し64ビット数を使えば、100,000×100,000（100億セル、最短路119,395ステップ）の迷路まで解ける。著者らは厳密な数値演算のもとで、セル数10^40未満の任意の迷路に対する正しさを証明している。学習済みモデル（HRM、TRM、EBR）は60×60から512×512で一律0%に落ちる。</p><p>ここで注意すべきは、この汎化を「汎化性能が高い」と呼ぶのが不正確だということだ。重みが実装しているのは近似ではなくアルゴリズムそのものであり、サイズ外挿は定理の系に過ぎない。対照的に学習済みモデルの失敗は、30×30で99%近く解けても、内部表現がアルゴリズムと同型でないことの証拠になっている。精度の数字が似ていても、内部で起きていることは全く違う。この論文はその差を、サイズ外挿という操作で可視化した。</p><p>他の8ベンチマーク（Sudoku-Extreme、Tower of Hanoi、GraphWalks、BBH、BBEH、CLRS-Text、SATLIB、PlanBench）でも書かれたtransformerは全て100%で、構築コストは1件あたり1〜37ドル分のトークンである。Hanoiは6ディスクまでで検証し、20ディスク（100万手超）まで正確だった。GraphWalksでは100万トークンのプロンプトでF1 100%（既知のLLM最良は96.2%）。</p><h2>4. 勾配降下はどこで失敗するのか：三段の梯子</h2><p>本論文で最も情報量が多いのは第4節のablationである。書かれた重みの一部を固定し、残りを「1ループ分の遷移 h_t → h_{t+1}」の回帰として学習させる。</p><ul><li><p>全重みランダム初期化：0%</p></li><li><p>query/key重みだけ供与（各headが読む隣接セルが正しくなる）：45.4%</p></li><li><p>attention全体を供与（隣接セルからコピーされる数値まで正しくなる）：97.7%。ただし各ループ後の丸めが必要で、丸めなしでは誤差が蓄積して0%に戻る。</p></li></ul><p>つまり学習は、入力が正しく整列すればセルの更新規則（MLP）は学べる。しかし「どこを読むか」と「何をコピーするか」というattentionの離散的構造は学べない。1ループのセル変化を88〜99%正しく予測できても、迷路全体では0%になる。局所精度と大域的正しさの乖離は、逐次実行系では致命的だ。1ステップの誤り率εは、Tステップでほぼ確実に破綻へ変換される。</p><p>さらに、書かれた解は鋭い峰である。ランダム重みとの混合 W=(1−λ)W_written+λW_random は、λ≤10^−5で100%、λ≥10^−4で0%に落ちる。学習済みHRM/TRMはλ=10^−2まで耐える。解の近傍の体積がこれほど小さいなら、勾配法がランダム初期化からそこへ入る確率は、実質ゼロと見てよい。しかも書かれた重み自体から学習を開始しても、損失はreadoutのマージン拡大を報酬とするため、重みは峰から降りてアルゴリズムを壊す。最適化の目的関数と「正しい実行」は、ここでは整合していない。</p><h2>5. 解釈可能性への含意：正解が既知の重みは、測定器の校正に使える</h2><p>書かれた重みは意味論が既知であるため、解釈可能性手法のground truthになる。著者らの検証では、重みだけを渡された3つのフロンティアLLMが、タスクを知らされずに設計に関する11問全てに正答した（回転変換を施した重みでも同様、ランダム重みでは0/11）。一方、attribution patchingは、実際に答えに影響する86ニューロン中62個のうち12.9%しか検出できなかった。snappingにより微小摂動では出力が動かないため、局所微分に基づく帰属が原理的に盲目になる。integrated gradientsは全て検出した。</p><p>これは解釈可能性研究への静かな警告である。手法の評価が「もっともらしい回路が見つかった」ことに留まる限り、その手法が何を見落としているかは分からない。既知の回路を持つ重みは、測定器そのものを測るための標準試料になる。著者らが「written transformersを最適化と解釈可能性の既知解として使ってほしい」と述べるのは、この意味で正当だ。</p><h2>6. 批判的検討：この結果が言っていないこと</h2><p>専門家として、留保も同じ精度で置く。</p><p>第一に、タスクは全て「既知のアルゴリズムが存在する」領域である。言語モデリングのような開いたタスクには適用できない、と著者ら自身が認めている。重みを書くには、書くべき手続きが先に存在しなければならない。</p><p>第二に、ビルダーは単一のLLMであり、ベンチマーク自体を訓練データで知っている可能性がある。テスト隠蔽と開発セット制限はあるが、「アルゴリズムの知識の出所」は問われていない。ただし本論文の主張は知識の獲得ではなく実行の所在にあるため、この留保は主張を弱めはしても崩しはしない。</p><p>第三に、テキスト入力を読むtransformerはベンチマークの言い回しに依存する。分布外の表現への頑健性は未検証である。また複数モジュールの合成——書かれた部品同士をどう接続するか——は未解決で、ここが実用化の本丸になるだろう。</p><p>第四に、これはプレプリントである。100%という数字の列は、独立再現を待ってから評価すべきだ。コードと重みは公開されている。</p><h2>7. 結論：ボトルネックは容量ではなく、到達可能性だった</h2><p>この論文が突きつけるのは、スケーリングの前提への問いである。重み数928個——下限を課した再構築でも100%を維持した——で解ける問題に、90倍の重みと数十時間の学習を投じて99.8%で止まる。この差は容量の差ではない。解が存在する場所と、勾配が歩ける場所が、重み空間の中で一致していないという幾何の問題である。</p><p>LLMの役割についても再定義が起きている。LLMは実行者としては不安定だが、設計者としては正確だった。1ステップを設計し、小さい入力で検証し、反復は機械に任せる。実行コストは回答ごとから構築時の一度きりへ移り、テキスト出力長の上限も消える。私の言葉で言えば、証明の骨格を書くことと、場合分けを最後まで手で追うことは別の仕事であり、後者は機械の反復に委ねるべきだ、ということだ。</p><p>次回も、最新の論文をこの精度で読む。予備知識は以下に置いた。必要な者だけ読めばよい。</p><h2>付録：予備知識（後回しにしたもの）</h2><ul><li><p>looped transformer：同一のtransformerブロックを重み共有のまま複数回反復適用するアーキテクチャ。反復回数を入力サイズに応じて増やせるため、計算の深さとパラメータ数を分離できる。</p></li><li><p>weight-space programming：学習ではなく、プログラムや仕様から重みを直接構成する手法の総称。Tracrなどのコンパイラ方式が先行する。</p></li><li><p>Maze-Hard：30×30の迷路で最短路をマークさせるベンチマーク。訓練・テスト各1,000件。最短路が複数ある場合はいずれか1つで正解。</p></li><li><p>幅優先探索（BFS）：ゴールから波面状に探索を広げることで、各セルへの最短距離が得られる古典的アルゴリズム。</p></li><li><p>attribution patching／integrated gradients：ニューロンの寄与を推定する解釈可能性手法。前者は微小な置換の効果、後者は経路積分で寄与を測る。</p></li><li><p>PFLOPs：10^15回の浮動小数点演算。訓練計算量の単位。</p></li></ul><h2>出典</h2><p>Elsayed, A. et al. "Looped Weight-Space Programming: LLM-Written Transformers for Long Algorithmic Reasoning." arXiv:2612.41432 [cs.LG], 2026-12-24.</p><p class="note-embed"><a href="https://arxiv.org/abs/2612.41432" target="_blank" rel="noopener">🔗 リンク：https://arxiv.org/abs/2612.41432</a></p><p>トレンチャードの物語は、TALESで連載中である。</p><p class="note-embed"><a href="https://tales.note.com/benkein/wyisr4jwqt81i" target="_blank" rel="noopener">🔗 リンク：https://tales.note.com/benkein/wyisr4jwqt81i</a></p><p>【お知らせ】NingentteWinnerの「ブース」ができました</p><p>Webサイト「GiveTeX」に、NingentteWinnerのブースがオープンしました。noteで書いてきた記事をまとめた「noteブース」と、Kindle本96冊のギャラリー「ドパ読！」があります。他にもいろいろなコンテンツがあるので、よかったらのぞいてみてください。</p><p>noteブース（記事の置き場）</p><p class="note-embed"><a href="https://www.givetex.org/note/" target="_blank" rel="noopener">🔗 リンク：https://www.givetex.org/note/</a></p><p>Kindle本のギャラリー「ドパ読！」</p><p class="note-embed"><a href="https://www.givetex.org/books/" target="_blank" rel="noopener">🔗 リンク：https://www.givetex.org/books/</a></p>
+    </div>
+  </article>
+  <div class="nb-end">
+    <p class="nb-fin">おわり</p>
+    <div class="nb-origin"><span>この記事のオリジナルは note にあります。スキ・コメントは note でどうぞ。</span><a class="nb-btn primary" href="#" target="_blank" rel="noopener">note で読む ↗</a></div>
+  </div>
+  <nav class="nb-pager" aria-label="ほかの記事"></nav>
+</main>
+<footer class="nb-foot">
+  <div class="nb-foot-in">
+    <a href="/note/">記事一覧</a><a href="/">GiveTex ホーム</a><a href="/privacy.html">プライバシーポリシー</a>
+    <p>&copy; 2026 NingentteWinner / GiveTex</p>
+  </div>
+</footer>
+</body>
+</html>
