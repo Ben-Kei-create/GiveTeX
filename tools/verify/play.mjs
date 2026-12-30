@@ -42,6 +42,7 @@ for (let i = 0; i < argv.length; i++) {
 const allGames = fs.readdirSync(path.join(ROOT, 'game'), { withFileTypes: true })
   .filter((d) => d.isDirectory() && fs.existsSync(path.join(ROOT, 'game', d.name, 'index.html')) && d.name !== 'board' && d.name !== 'img')
   .map((d) => d.name);
+const FLAT = new Set(['zabuton-jump']); // 3D を使わない（2D canvas の）ゲーム。WebGL の確認をしない
 const slugs = opt.slugs.length ? opt.slugs : allGames;
 for (const s of slugs) if (!allGames.includes(s)) { console.error(`game/${s}/ がありません`); process.exit(2); }
 const profiles = opt.profiles.length ? opt.profiles : Object.keys(PROFILES);
@@ -130,7 +131,7 @@ async function smoke(browser, base, slug, profile, res, dir) {
     text: document.body.innerText.slice(0, 400),
   }));
   const glOk = info.gl.some((g) => g.ok);
-  if (!glOk) res.fail.push(`3D（WebGL）が動かない：${JSON.stringify(info.gl)}`);
+  if (!glOk && !FLAT.has(slug)) res.fail.push(`3D（WebGL）が動かない：${JSON.stringify(info.gl)}`);
   res.notes.push(`WebGL：${[...new Set(info.gl.filter((g) => g.ok).map((g) => g.type))].join(', ') || 'なし'}`);
   if (info.overflowX > 1) res.fail.push(`横にはみ出している（${info.overflowX}px）`);
   const fams = [...new Set(info.fonts)];
@@ -165,7 +166,7 @@ for (const slug of slugs) {
   const scenarioFile = path.join(HERE, 'games', `${slug}.mjs`);
   const full = !opt.smoke && opt.slugs.length > 0 && fs.existsSync(scenarioFile);
   const scenario = full ? await import(pathToFileURL(scenarioFile).href) : null;
-  {
+  if (!FLAT.has(slug)) {
     const res = { slug, profile: 'pc', kind: 'nowebgl', notes: [], warn: [], fail: [], shots: [] };
     const dir = path.join(opt.out, slug, 'nowebgl'); fs.mkdirSync(dir, { recursive: true });
     try { await noWebgl(browser, base, slug, res, dir); } catch (e) { res.fail.push(`止まった：${e.message.split('\n')[0]}`); }

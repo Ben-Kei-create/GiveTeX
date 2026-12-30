@@ -16,6 +16,14 @@ window.GAME = {
   "unityroomUrl": "https://unityroom.com/users/qtnhm79e0xd5plfw28c4",
   "games": [
     {
+      "title": "座布団ジャンプ（ZABUTON JUMP）",
+      "platform": "Web",
+      "year": 2026,
+      "url": "/game/zabuton-jump/",
+      "img": "/game/img/zabuton-jump.webp",
+      "desc": "左右からすべってくる座布団に、落語家がジャンプで乗って積み上げるワンタップゲーム（1回 約1分）。"
+    },
+    {
       "title": "関ヶ原 ― 生きて還れ（Sekigahara: Come Home Alive）",
       "platform": "Web",
       "year": 2026,

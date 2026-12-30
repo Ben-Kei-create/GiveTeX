@@ -1,0 +1,40 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;color:#2b1a12;font:500 16px/1.7 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* まわりは舞台の幕 */
+body{background:#7d1a2b repeating-linear-gradient(90deg,#6b1424 0 18px,#8a2032 18px 40px,#7a192a 40px 58px)}
+[hidden]{display:none!important}
+#stage{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100vw,75vh);width:min(100vw,75dvh);overflow:hidden;touch-action:none;cursor:pointer}
+#cv{display:block;width:100%;height:100%}
+#hud{position:absolute;top:calc(10px + env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none;color:#fff;font-family:"Potta One","Zen Maru Gothic",sans-serif;font-size:20px;line-height:1;-webkit-text-stroke:6px #2b1a12;paint-order:stroke fill}
+#hud b{font-size:60px;font-weight:400;margin-right:4px}
+#hud.pop b{display:inline-block;animation:pop .22s}
+@keyframes pop{40%{transform:scale(1.25)}}
+#snd{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;min-width:64px;min-height:40px;border:2px solid #2b1a12;border-radius:20px;background:#fff6e0;color:#2b1a12;font-family:inherit;font-weight:900;font-size:13px;cursor:pointer}
+.panel{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(300px,86%);max-height:92%;padding:20px 18px 22px;text-align:center;background:#fff6e0;border:4px solid #2b1a12;border-radius:20px;box-shadow:0 7px 0 #2b1a12;cursor:default}
+.panel p{margin:0 0 12px}
+h1{margin:0 0 10px;font:400 clamp(34px,11vmin,46px)/1.12 "Potta One","Zen Maru Gothic",sans-serif;color:#b3202f}
+h1 span{display:block;white-space:nowrap}
+.go,#jump{border:4px solid #2b1a12;color:#2b1a12;background:#ffc93c;font-family:"Potta One","Zen Maru Gothic",sans-serif;cursor:pointer;touch-action:none}
+.go{min-height:56px;padding:8px 30px;border-radius:30px;font-size:22px;box-shadow:0 5px 0 #2b1a12}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #2b1a12}
+.panel .best{margin:14px 0 0;font-size:14px}
+#over .best{margin:0 0 14px}
+#over .cnt{margin:0;font:400 24px/1.1 "Potta One","Zen Maru Gothic",sans-serif}
+#over .cnt b{font-size:64px;font-weight:400;color:#b3202f;margin-right:6px}
+#over .why{margin:0;font-size:15px}
+#over .rank{margin:4px 0 2px;font-weight:900;font-size:19px}
+#jump{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:128px;height:68px;border-radius:36px;font-size:27px;line-height:1;box-shadow:0 6px 0 #2b1a12}
+#jump.on{transform:translate(-50%,5px);box-shadow:0 1px 0 #2b1a12}
+button:focus-visible,.gt-back:focus-visible{outline:3px solid #1d7fc4;outline-offset:3px}
+.gt-back{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;padding:9px 12px;font-size:13px;line-height:1.4;color:#fff6e0;background:#2b1a12;border-radius:10px;text-decoration:none}
+body.playing .gt-back{display:none}
+@media(max-height:480px){
+  .panel{top:50%;padding:10px 14px 12px;border-width:3px}
+  .panel p{margin:0 0 6px;font-size:13px;line-height:1.5}
+  h1{font-size:28px;margin:0 0 4px}
+  .go{min-height:46px;font-size:18px;padding:4px 24px}
+  .panel .best,#over .best{margin:6px 0;font-size:12px}
+  #over .cnt b{font-size:42px}#over .rank{font-size:16px;margin:0}
+  #hud b{font-size:42px}#hud{font-size:15px}
+  #jump{height:48px;width:104px;font-size:20px;bottom:10px}
+}
