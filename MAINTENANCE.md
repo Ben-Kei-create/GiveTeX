@@ -167,6 +167,8 @@ python3 -I tools/migrate_note.py /tmp/note-data .
 
 ### GitHub の記録（日記）
 - `tools/github_diary.json`：公開リポジトリを、つくりはじめた月ごとにまとめた日記。コードや個人情報は入れない。
+  - 月が変わったら、前の月につくりはじめた公開リポジトリを1件にまとめて足す（2027-01-02 に 2026年12月ぶんを追加。ズラーシはコンテストの結果が出るまでサイトに出さないので、まだ入れていない）。空のリポジトリ・非公開のものは入れない。
+- `bookmarks/github.js`（裏口の `github`）：公開リポジトリの数・言語・年ごとの数。2027-01-02 に数え直した（公開 163 個。年は「つくった年」で数える）。
 
 ### 昔のホームページ機能（2026-11-16）
 - `assets/retro-extras.js`：BGM（オリジナル曲を Web Audio で。押したときだけ）、今日のおみくじ（1日1回）、Web拍手（`api/clap.js`、ひとことは管理人にメール）、隠しコマンド（↑↑↓↓←→←→BA／スマホはホームのロゴを7回タップ）、右クリックのジョーク（禁止はしない）。
@@ -221,7 +223,8 @@ python3 -I tools/migrate_note.py /tmp/note-data .
   2. `tools/update_feeds.py`：LINE スタンプの新作と TALES の新しい話を追加
   3. `tools/localize_images.py`：外部の画像を `assets/ext/` に保存して URL を書きかえ（対応表は `tools/ext_images.json`）
   4. `tools/build_retro.py` → `node tools/build_index.js` → `tools/seo.py`
-  5. 変わっていたら main にコミット（Vercel が自動で公開）。手動実行は Actions 画面の Run workflow。
+     - 2027-01-02 から、4 の前に `tools/gh_activity.py --discover --recent 45` も動く：ホームの「開発アクティビティ」を、ここ45日ぶんだけ数え直す（それより前の日は json のまま）。この1年につくった公開リポジトリで `gh_repos.txt` にないものは自動で足す。失敗してもほかの更新は続く。数えるのは公開リポジトリだけ（Actions からは非公開のものを読めない）。それまでは手で動かしていたので、12/10 で止まっていた。
+5. 変わっていたら main にコミット（Vercel が自動で公開）。手動実行は Actions 画面の Run workflow。
 - **手で作業したときも、最後に** `python3 -I tools/build_retro.py && node tools/build_index.js && python3 -I tools/seo.py` を実行してください（seo.py がシェア用タグ・RSS・サイトマップを入れます）。
 - **シェア用画像**：`assets/og/*.jpg`。デザインを大きく変えたら、ローカルでサイトを配信して `node tools/build_og.js http://127.0.0.1:8787` で撮り直し。note の記事は記事の表紙画像を使います。
   - ページ自身の画像（`assets/og/p/`）がないときは、いちばん近い親のブースの画像を使う（例：アプリのサポート・プライバシー → そのアプリの画像）。創作ブースとゲストブックは `og_shots.js` が撮らないので、`assets/og/sousaku.jpg`・`guestbook.jpg` を手で置いている（ゲストブックはみんなの書きこみが写らない上のほうだけ）。

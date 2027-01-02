@@ -1,21 +1,24 @@
-/* ブックマークブース — GitHub のざっくり概要（公開リポジトリだけ。2026-11-15 時点）
+/* ブックマークブース — GitHub のざっくり概要（公開リポジトリだけ。2027-01-02 時点）
    更新するときは数字と highlights を書きかえるだけ。非公開リポジトリは載せないこと。 */
 window.GITHUB = {
   user: "Ben-Kei-create",
   url: "https://github.com/Ben-Kei-create",
-  updated: "2026-11-15",
-  total: 153,
+  updated: "2027-01-02",
+  total: 163,
   since: 2022,
-  langs: [["Swift", 43], ["HTML", 17], ["Ruby", 13], ["C#", 12], ["TypeScript", 11], ["Python", 6], ["Java", 4], ["その他", 8]],
+  langs: [["Swift", 49], ["HTML", 18], ["TypeScript", 12], ["Ruby", 12], ["C#", 10], ["Python", 8], ["Java", 4], ["その他", 12]],
   years: [
-    ["2022", 13, "Ruby on Rails を一から学ぶ（Bookers・nagano_cake・Meshiterro など）"],
-    ["2023", 7, "映画レビューサイト C-Log（初代）。HTML/CSS の練習"],
-    ["2024", 10, "Unity（C#）でゲームを作りはじめる"],
-    ["2025", 28, "AI で動画・AITuber を自動化（Python）、Java の学習、Unity のゲーム"],
-    ["2026", 72, "SwiftUI の iPhone アプリを量産。Next.js のサイト、Godot の 3D ゲーム試作"]
+    ["2022", 26, "Ruby on Rails を一から学ぶ（Bookers・nagano_cake・Meshiterro など）"],
+    ["2023", 3, "映画レビューサイト C-Log（初代）。HTML/CSS の練習"],
+    ["2024", 13, "Unity（C#）でゲームを作りはじめる"],
+    ["2025", 31, "AI で動画・AITuber を自動化（Python）、Java の学習、Unity のゲーム"],
+    ["2026", 90, "SwiftUI の iPhone アプリを量産。Next.js のサイト、Godot の 3D ゲーム試作"]
   ],
   highlights: [
     ["GiveTeX", "HTML", "このサイト givetex.org そのもの"],
+    ["matope", "Swift", "MATOPE 日本のオノマトペ200語を作品として見せるギャラリー（iPhone）"],
+    ["telopper", "Swift", "テロッパー 会話をリアルタイムで番組風のテロップに（iPhone・開発中）"],
+    ["zabuton-jump", "Swift", "座布団ジャンプ 落語家が座布団を積み上げるワンタップゲーム"],
     ["rikarikastudy_app", "Swift", "ドパリカ！ 問題で世界をうごかす理科クイズ（iPhone）"],
     ["sakeQuiz", "Swift", "蔵ごよみ 日本酒を一日ひとつ学ぶ仕込み帳（iPhone）"],
     ["awsstudy_saa", "Swift", "AWS SAA の設計判断を学ぶ3択クイズ（iPhone）"],

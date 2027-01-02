@@ -1,4 +1,4 @@
-# 毎朝、note・LINE スタンプ・TALES の新作を取りに行き、変わっていたら main に反映する。
+# 毎朝、note・LINE スタンプ・TALES の新作と、GitHub の開発アクティビティを取りに行き、変わっていたら main に反映する。
 # 手動で動かすとき：GitHub の Actions → 「サイトの自動更新」→ Run workflow
 name: サイトの自動更新
 on:
@@ -51,6 +51,23 @@ jobs:
         run: python3 -I tools/update_feeds.py .
       - name: 画像を自サイトに保存
         run: python3 -I tools/localize_images.py .
+      - name: 数えたリポジトリの記録を読みこむ（キャッシュ）
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/givetex-gh
+          key: gh-${{ github.run_id }}
+          restore-keys: gh-
+      - name: ホームの「開発アクティビティ」を数え直す（ここ45日ぶん）
+        continue-on-error: true   # 数えられなくても、ほかの更新は続ける（json は前のまま）
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -I tools/gh_activity.py --discover --recent 45
+      - name: 数えたリポジトリの記録を保存（キャッシュ）
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/givetex-gh
+          key: gh-${{ github.run_id }}
       - name: ホーム・日記・検索・RSS・サイトマップを作り直す
         run: |
           python3 -I tools/build_retro.py .
@@ -62,5 +79,5 @@ jobs:
         run: |
           git add -A
           if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
-          git -c user.name="GiveTex 自動更新" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "自動更新：note・スタンプ・TALES の新作を反映"
+          git -c user.name="GiveTex 自動更新" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "自動更新：note・スタンプ・TALES の新作と開発アクティビティを反映"
           git push origin HEAD:main

@@ -194,5 +194,12 @@
   "tag": "GitHub",
   "title": "GitHub の記録（2026年11月）：awsstudy_saa・MiniGamer・siritoriesほか",
   "body": "<p>この月に GitHub でつくりはじめたもの（8個）。</p><ul class=\"r-list\"><li><a href=\"https://github.com/Ben-Kei-create/awsstudy_saa\" target=\"_blank\" rel=\"noopener\">awsstudy_saa</a>：AWS SAA の3択クイズ</li><li><a href=\"https://github.com/Ben-Kei-create/minigamer\" target=\"_blank\" rel=\"noopener\">minigamer</a>：ミニゲーム集「MiniGamer」</li><li><a href=\"https://github.com/Ben-Kei-create/siritories\" target=\"_blank\" rel=\"noopener\">siritories</a>：しりとりアプリの試作</li><li><a href=\"https://github.com/Ben-Kei-create/wine_quiz_seller\" target=\"_blank\" rel=\"noopener\">wine_quiz_seller</a>：ワイン雑学クイズ</li><li><a href=\"https://github.com/Ben-Kei-create/sakeQuiz\" target=\"_blank\" rel=\"noopener\">sakeQuiz</a>：日本酒アプリ「蔵ごよみ」</li><li><a href=\"https://github.com/Ben-Kei-create/dev_format\" target=\"_blank\" rel=\"noopener\">dev_format</a>：新しいアプリをつくるときの開発フォーマット集</li><li><a href=\"https://github.com/Ben-Kei-create/rhymegolf\" target=\"_blank\" rel=\"noopener\">rhymegolf</a>：韻でとぶゴルフ「ライムゴルフ」</li><li><a href=\"https://github.com/Ben-Kei-create/AoOniTan\" target=\"_blank\" rel=\"noopener\">AoOniTan</a>：OniTan の新シリーズの準備</li></ul>"
+ },
+ {
+  "date": "2026-12-02",
+  "when": "2026年12月",
+  "tag": "GitHub",
+  "title": "GitHub の記録（2026年12月）：telopper・Jakepa_2・ReverseOrigamiほか",
+  "body": "<p>この月に GitHub でつくりはじめたもの（7個）。</p><ul class=\"r-list\"><li><a href=\"https://github.com/Ben-Kei-create/telopper\" target=\"_blank\" rel=\"noopener\">telopper</a>：会話をリアルタイムで字幕にして、ことばの解説を番組風のテロップで出す「テロッパー」（iPhone）</li><li><a href=\"https://github.com/Ben-Kei-create/Jakepa_2\" target=\"_blank\" rel=\"noopener\">Jakepa_2</a>：じゃんけんでコインを積み上げるゲーム「ジャン・マネー」の試作</li><li><a href=\"https://github.com/Ben-Kei-create/ReverseOrigami\" target=\"_blank\" rel=\"noopener\">ReverseOrigami</a>：Swift の試作</li><li><a href=\"https://github.com/Ben-Kei-create/jinro_create\" target=\"_blank\" rel=\"noopener\">jinro_create</a>：Swift の試作</li><li><a href=\"https://github.com/Ben-Kei-create/matope\" target=\"_blank\" rel=\"noopener\">matope</a>：日本のオノマトペ200語を、1語ずつ作品として見せる「MATOPE」（iPhone）</li><li><a href=\"https://github.com/Ben-Kei-create/AoOniTan_ver2\" target=\"_blank\" rel=\"noopener\">AoOniTan_ver2</a>：10級〜2級の漢字を青オニと学ぶ「AoOniTan」</li><li><a href=\"https://github.com/Ben-Kei-create/zabuton-jump\" target=\"_blank\" rel=\"noopener\">zabuton-jump</a>：落語家が座布団を積み上げるワンタップゲーム「座布団ジャンプ」</li></ul>"
  }
 ]
