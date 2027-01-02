@@ -542,7 +542,7 @@ def build_index():
         ('2026-12-30', 'ゲームブースに<a href="/game/zabuton-jump/">「座布団ジャンプ」</a>！ 落語家が座布団を積み上げるワンタップゲーム（1回 約1分）', True),
         ('2026-12-27', '<a href="/movie/">映画ブース</a>に、ログインなしで使える「マイノート」（観た・観たい・評価・感想）。<a href="/apps/awsclistudy/">AWSTUDY(CLF)</a>の紹介ページも', False),
         ('2026-12-25', '<a href="/ramen/">食ブース</a>が居酒屋の店内風に！ のれん・ちょうちん・和紙の食券。アプリ置き場に<a href="/apps/aoonitan/">AoOniTan</a>', True),
-        ('2026-12-24', 'ゲームブースに<a href="/game/sekigahara/">「関ヶ原 ― 生きて還れ」</a>第一幕！ <a href="/apps/">アプリ置き場</a>に準備中のアプリ13本、<a href="/socafe/">素カフェ</a>に中1理科の教材', True),
+        ('2026-12-24', 'ゲームブースに<a href="/game/sekigahara/">「関ヶ原 ― 生きて還れ」</a>第一幕！ <a href="/apps/">アプリ置き場</a>に準備中のアプリ13本、<a href="/socafe/">素カフェ</a>に<span style="white-space:nowrap">中1理科</span>の教材', True),
         ('2026-12-22', 'ゲームブースに<a href="/game/ramen-manners/">「ラーメンマナー」</a>！ 群馬の国道沿いのラーメン屋で、店の掟を守って一杯を食べきるホラー', True),
         ('2026-12-21', '<a href="/manga/">マンガブース</a>に「くろい涙」（40ページ）と「ポリャンテ①」（22ページ）', True),
         ('2026-12-14', '<a href="/ramen/">ラーメンブース</a>が「食ブース」に！ 食べたものをなんでも食券に。サイト全体で、ことばの途中で改行しないように', True),
